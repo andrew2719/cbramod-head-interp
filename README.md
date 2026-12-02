@@ -21,3 +21,72 @@
         ├── test_scores.csv, authors_commit.txt
         └── seed_3407/  (train.log, gpu.txt, epoch..._acc_..._kappa_..._f1_....pth)
 ```
+
+## Head ablation on the local PC (notebook 04)
+
+`notebooks/04_CBraMod_MI_head_ablation.ipynb` ablates each of the 96 attention heads of the fine-tuned seed-3407
+classifier, one at a time and at inference only (zero ablation and positional mean ablation), after numerically
+verifying the intervention. It runs locally and does not use the HPC files.
+
+```text
+~/coding/
+├── cbramod-head-interp/        # this repo; CBraMod-MI/ (data, weights, results) sits inside it, ignored by git
+└── CBraMod/                    # official code: git checkout b9e961003214326972c567eff390e75b0287e32a (unmodified)
+```
+
+```bash
+conda activate ml               # dependencies: requirements.txt
+jupyter lab                     # open notebook 04, kernel "Python (ml)", Run All (default: full validation)
+
+# headless, from the repo root: pilot (3 validation subjects), then the full validation run
+ABLATION_MODE=pilot jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+    notebooks/04_CBraMod_MI_head_ablation.ipynb \
+    --output-dir CBraMod-MI/results/head_ablation/seed_3407/pilot --output 04_executed_pilot.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/04_CBraMod_MI_head_ablation.ipynb
+```
+
+Outputs go to `CBraMod-MI/results/head_ablation/seed_3407/{pilot,validation}/`, each with a `README.txt`. Re-running
+resumes finished conditions. The held-out test run is opt-in (`ABLATION_MODE=test ABLATION_CONFIRM_TEST=1`) and should
+only be run once the validation analysis is frozen. Paths, device, batch size and condition subsets can be changed with
+environment variables (see the notebook's configuration cell).
+
+## Group attention ablation (notebook 05, validation only)
+
+`notebooks/05_CBraMod_MI_group_ablation.ipynb` ablates whole groups of heads within one layer (all 4 spatial, all 4
+temporal, or all 8 heads; zero and mean; 72 conditions). It compares each group with the sum of notebook 04's saved
+single-head effects. It reuses notebook 04's checkpoint, means, baseline and functions (verified by hash/AST) and needs
+notebook 04's validation run to exist. There is no test-split mode.
+
+```bash
+conda activate ml
+GROUP_MODE=pilot jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+    notebooks/05_CBraMod_MI_group_ablation.ipynb \
+    --output-dir CBraMod-MI/results/group_ablation/seed_3407/pilot --output 05_executed_pilot.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/05_CBraMod_MI_group_ablation.ipynb
+# share for review (no EEG data or checkpoints)
+zip -r group_ablation_review.zip notebooks/05_CBraMod_MI_group_ablation.ipynb CBraMod-MI/results/group_ablation/seed_3407/validation/
+```
+
+Outputs: `CBraMod-MI/results/group_ablation/seed_3407/{pilot,validation}/` (README.txt in each).
+## Causal tracing (notebook 06, validation only)
+
+`notebooks/06_CBraMod_MI_causal_tracing.ipynb` adds Gaussian noise to the patch embedding (`E + α·σ·ε`), then restores one
+component at a time from the same trial's clean run (causal tracing, Meng et al. 2022, adapted). The components are 96 heads,
+36 branch groups, 12 FFN outputs and 11 layer states, plus controls. σ comes from the training embeddings. α is calibrated on
+corruption baselines of three validation subjects and frozen in `calibration/` before any restoration; the α grid was
+extended once, by a documented amendment. It needs notebook 04's validation run and notebook 05's run for the same mode. It
+has no test-split mode.
+
+```bash
+conda activate ml
+TRACE_MODE=pilot jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+    notebooks/06_CBraMod_MI_causal_tracing.ipynb \
+    --output-dir CBraMod-MI/results/causal_tracing/seed_3407/pilot --output 06_executed_pilot.ipynb
+TRACE_MODE=validation jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/06_CBraMod_MI_causal_tracing.ipynb
+# share for review (no EEG data, checkpoints or temporary chunks)
+zip -r causal_tracing_review.zip notebooks/06_CBraMod_MI_causal_tracing.ipynb \
+    CBraMod-MI/results/causal_tracing/seed_3407/calibration CBraMod-MI/results/causal_tracing/seed_3407/validation -x '*/chunks/*'
+```
+
+Outputs: `CBraMod-MI/results/causal_tracing/seed_3407/{calibration,pilot,validation}/` (README.txt in pilot/ and validation/).
+Re-running resumes from `chunks/`.

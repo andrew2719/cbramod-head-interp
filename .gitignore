@@ -1,1 +1,6 @@
 .ipynb_checkpoints/
+# data, weights, checkpoints and generated results (incl. per-trial logits): never in git
+CBraMod-MI/
+# local planning documents (plan.md, plan2.md, plan3.md, ...): never in git
+plan.md
+plan[0-9]*.md

@@ -1,0 +1,35 @@
+# Notebooks 04 (single-head ablation), 05 (group ablation) and 06 (causal tracing): 05 and 06 use the same dependencies as 04,
+# nothing new was installed
+# + the pinned official CBraMod code they import (https://github.com/wjq-learning/CBraMod @ b9e961003214326972c567eff390e75b0287e32a).
+#
+# Verified 2026-12-01 in the existing conda env `ml` on the local PC: Python 3.12.16, Linux, NVIDIA GeForce RTX 5060
+# Laptop GPU (compute capability 12.0), driver 595.99.02. All imports, a CUDA forward pass and `pip check` passed there.
+# NOT tested in a fresh environment.
+#
+# PyTorch: keep the CUDA build that is already installed. In `ml` it is torch 2.14.1+cu130 (CUDA 13.0 wheels, includes
+# sm_120 kernels for RTX 50-series GPUs). On a new machine install torch FIRST from the official PyTorch index, e.g.
+#     python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# and only then `python -m pip install -r requirements.txt`. The plain `torch==2.14.1` pin below is already satisfied by
+# 2.14.1+cu130 (local version labels are ignored when matching), so installing this file does not replace the GPU build.
+#
+# Not needed: mne / scipy-based EEG preprocessing (the notebook reads the existing LMDB and never re-runs
+# preprocessing_physio.py), and h5py, ptflops, pyEDFlib, torchinfo, umap_learn from the authors' requirements.txt
+# (not imported by the PhysioNet-MI model or loader).
+
+# deep learning / official CBraMod model and loader
+torch==2.14.1
+einops==0.8.2        # models/model_for_physio.py (einops.layers.torch.Rearrange)
+lmdb==3.0.0          # datasets/physio_dataset.py and this notebook's reader
+tqdm==4.70.1         # imported by the official utils/util.py and finetune_evaluator.py
+
+# analysis and figures
+numpy==2.5.4
+pandas==3.1.2
+scipy==1.18.1        # scipy.stats.spearmanr (descriptive zero-vs-mean rank correlation)
+scikit-learn==1.9.1  # balanced accuracy, Cohen's kappa, weighted F1, confusion matrix (same functions as the authors' evaluator)
+matplotlib==3.11.2
+
+# notebook execution
+ipykernel==7.4.0     # kernel "Python (ml)"
+jupyterlab==4.6.6    # interactive: jupyter lab
+nbconvert==7.17.2    # headless: jupyter nbconvert --execute
