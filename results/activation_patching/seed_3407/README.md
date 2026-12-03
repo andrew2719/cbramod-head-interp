@@ -9,42 +9,51 @@ No raw EEG data, LMDB files, or model checkpoints are included here—only light
 ```text
 results/activation_patching/seed_3407/
 ├── README.md
-├── top_heads_val.txt          # Top 3 heads frozen on val for test confirmation
-└── val/
-    ├── heads_val.csv          # 96 heads (48 spatial + 48 temporal), 30 pairs/subj
-    ├── blocks_val.csv         # 36 blocks (spatial attn, temporal attn, FFN × 12 layers)
-    ├── resid_channel_val.csv  # 13 residual depths × 64 electrodes (5 pairs/subj)
-    ├── resid_second_val.csv   # 13 residual depths × 4 one-second patches (5 pairs/subj)
-    ├── deep_val.csv           # Top-3 heads deep dive (pattern vs value, 64 ch, 4 sec)
-    └── pairs/                 # Same-subject, same-run real & control pair indices
-        ├── pairs_val_L_from_R.csv
-        ├── pairs_val_R_from_L.csv
-        ├── pairs_val_L_from_L.csv
-        └── pairs_val_R_from_R.csv
+├── top_heads_val.txt             # Top 3 heads frozen on val (t0.2, t3.3, t5.1) for test confirmation
+├── val/                          # 19 validation subjects (513 L<-R, 513 R<-L, 486 L<-L, 524 R<-R)
+│   ├── heads_val.csv             # 96 heads (48 spatial + 48 temporal), 30 pairs/subj
+│   ├── blocks_val.csv            # 36 blocks (spatial attn, temporal attn, FFN × 12 layers)
+│   ├── resid_channel_val.csv     # 13 residual depths × 64 electrodes (5 pairs/subj)
+│   ├── resid_second_val.csv      # 13 residual depths × 4 one-second patches (5 pairs/subj)
+│   ├── deep_val.csv              # Top-3 heads deep dive (pattern vs value, 64 ch, 4 sec)
+│   └── pairs/                    # Same-subject, same-run real & control pair indices
+└── test/                         # 20 held-out test subjects (594 L<-R, 594 R<-L, 588 L<-L, 572 R<-R)
+    ├── heads_test.csv
+    ├── blocks_test.csv
+    ├── resid_channel_test.csv
+    ├── resid_second_test.csv
+    ├── deep_test.csv             # Confirmed using frozen top_heads_val.txt
+    └── pairs/
 ```
 
-## Key Validation Findings (`val`, 19 subjects)
+## Val vs. Held-Out Test Confirmation (`seed_3407`)
 
-- **Topography (`resid_channel_val.csv`) — Horizontal EOG / lateral frontal dominance:**
-  - Top 8 channels at embedding (`r0`): `F7` (`0.079`), `FT7` (`0.076`), `F8` (`0.066`), `FT8` (`0.041`), `T10` (`0.033`), `AF7` (`0.032`), `T9` (`0.031`), `T8` (`0.027`) — all FDR-significant (`real=True`).
-  - Motor cortex channels are 6–9× weaker: `C3` (`0.0088`), `C4` (`0.0127`), `Cz` (`0.0025`).
-  - The scalp distribution stays virtually unchanged from `r0` to `r12` (`F7`: `0.079 → 0.075`), indicating minimal cross-channel routing of the left/right signal.
-- **Timing (`resid_second_val.csv`) — Cue-onset dominance (`0–1s`):**
-  - `sec0` (`0–1s`) carries **`0.787–0.797`** (~79–80% of the logit gap) across all depths (`r0..r12`).
-  - `sec1` (`1–2s`): `0.042–0.052`, `sec2` (`2–3s`): `0.014–0.027`, `sec3` (`3–4s`): `0.094–0.105`.
-  - Together with the `F7/FT7/F8/FT8` topography, this strongly points to horizontal eye-movement (EOG) responses to the left/right visual target at trial onset (`0–1s`) and return near trial end (`3–4s`).
-- **Heads (`heads_val.csv` & `deep_val.csv`) — Small, symmetric, value-driven temporal heads:**
-  - Top 3 frozen heads (`top_heads_val.txt`): `t0.2` (`effect=0.0161`), `t3.3` (`0.0124`), `t5.1` (`0.0077`).
-  - All top 10 heads are temporal (`t*`); `L<-R` vs. `R<-L` correlation across all 96 heads is `r = 0.988` (no strong asymmetric backup heads).
-  - All 3 top heads are **value-driven** (`value ≈ full`, `pattern ≈ 0`):
-    - `t0.2`: `full=0.0172`, `value=0.0169`, `pattern=-0.0002` — writes to **bilateral sensorimotor cortex (`C3`, `CP3`, `CP4`, `C4`)** across all 4 seconds (`0.0068, 0.0038, 0.0033, 0.0028`).
-    - `t3.3`: `full=0.0125`, `value=0.0131`, `pattern=0.0003` — writes to **lateral fronto-temporal/EOG (`FT7`, `T7`, `F7`, `FT8`, `T9`)**, peaking at `sec3` (`0.0045`) and `sec0` (`0.0030`).
-    - `t5.1`: `full=0.0069`, `value=0.0064`, `pattern=0.0004` — writes to **lateral fronto-temporal/EOG (`FT7`, `T9`, `T7`, `F7`, `FT8`)**, peaking at `sec0` (`0.0027`).
-- **Blocks (`blocks_val.csv`) & Full-Attention Ablation Check (`val`, 1,734 trials):**
-  - Patching `ffn0` alone yields `effect = 0.986` (`score = 0.966`, `90.1%` flips). All spatial attention blocks (`s0..s11`) have negative patching effects (`-0.001` to `-0.032`); all temporal attention blocks (`t0..t11`) are small positive (`+0.001` to `+0.035`).
-  - Complementary zero-ablation sanity check on `val`:
-    - Baseline (untouched): 4-class BA `58.02%` | L-vs-R `82.47%`
-    - Zero all 48 spatial heads: 4-class BA `55.19%` (`-2.83 pp`) | L-vs-R `79.82%`
-    - Zero all 48 temporal heads: 4-class BA `55.94%` (`-2.08 pp`) | L-vs-R `79.35%`
-    - Zero **all 96 attention heads**: 4-class BA `53.40%` (`-4.62 pp`) | L-vs-R `78.09%`
-    - Zero **all 12 FFNs**: 4-class BA `33.85%` (`-24.17 pp`) | L-vs-R `70.47%`
+Every major finding from `val` (19 subjects) replicated almost identically on unseen `test` subjects (20 subjects):
+
+| Metric / Finding | `val` (19 subj) | `test` (20 subj) | `val` ↔ `test` Corr. |
+|---|---:|---:|---:|
+| **All 96 heads** | Top 10 all temporal; `t0.2` = `+0.0161` | Exact same top-10 set (all temporal); `t0.2` = `+0.0135` | **`r = 0.9933`** |
+| **Direction symmetry (`L<-R` vs `R<-L`)** | `r = 0.9875` | `r = 0.9907` | — |
+| **All 36 blocks** | `ffn0` = `+0.986` (`90.1%` flips); all `s0..11 < 0` | `ffn0` = `+0.992` (`91.4%` flips); all `s0..11 < 0` | **`r = 0.9999`** |
+| **64-ch scalp map (`r0`)** | Top 4: `F7, FT7, F8, FT8` | Top 4: `F7, F8, FT7, FT8` | **`r = 0.9645`** |
+| **EOG (10 ch) vs. Motor (11 ch) share at `r0`** | **57.7%** EOG vs. 14.8% motor | **57.8%** EOG vs. 15.4% motor | — |
+| **Cross-channel routing (`r0` ↔ `r12`)** | `r = 0.9968` (frozen) | `r = 0.9976` (frozen) | — |
+| **Timing (`r0`: `sec0` / `sec1` / `sec2` / `sec3`)** | **`0.787`** (`62.6%` flips) / `0.042` / `0.014` / `0.098` | **`0.895`** (`80.0%` flips) / `0.013` / `0.021` / `0.046` | — |
+
+### Frozen Top-3 Heads Deep Dive (`top_heads_val.txt` confirmed on `test`)
+
+All 3 heads are **100% value-driven** (`value ≈ full`, `pattern ≈ 0`, `pattern real=False` on `test`):
+
+| Head | `val` full / pat / val | `test` full / pat / val (`p=0.001`) | Channel specialization (`val` → `test`) |
+|---|---|---|---|
+| **`t0.2`** | `0.0172` / `-0.0002` / `0.0169` | `0.0129` / `-0.0001` / `0.0128` | **Motor cortex (`C3/C4/CP3/CP4`)**: **43.9% → 38.4%** (sustained across `0–4s`) |
+| **`t3.3`** | `0.0125` / `+0.0003` / `0.0131` | `0.0095` / `+0.0000` / `0.0101` | **Horizontal EOG (`FT7/FT8/T7/F7`)**: **63.9% → 62.5%** (peaks at `sec3` & `sec0`) |
+| **`t5.1`** | `0.0069` / `+0.0004` / `0.0064` | `0.0056` / `-0.0001` / `0.0054` | **Horizontal EOG (`FT7/FT8/F7/T10`)**: **78.6% → 65.6%** (peaks at `sec0` & `sec3`) |
+
+## Complementary Full-Attention vs. FFN Zero-Ablation Check (`val`, 1,734 trials)
+
+- **Baseline (untouched):** 4-class BA `58.02%` | L-vs-R `82.47%`
+- **Zero all 48 spatial heads:** 4-class BA `55.19%` (`-2.83 pp`) | L-vs-R `79.82%`
+- **Zero all 48 temporal heads:** 4-class BA `55.94%` (`-2.08 pp`) | L-vs-R `79.35%`
+- **Zero all 96 attention heads:** 4-class BA `53.40%` (`-4.62 pp`) | L-vs-R `78.09%`
+- **Zero all 12 FFNs:** 4-class BA `33.85%` (`-24.17 pp`) | L-vs-R `70.47%`
