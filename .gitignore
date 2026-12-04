@@ -1,3 +1,5 @@
+# LaBraM-MI (LaBraM weights, logits and results; sits next to CBraMod-MI): never in git
+LaBraM-MI/
 .ipynb_checkpoints/
 # data, weights, checkpoints and generated results (incl. per-trial logits): never in git
 CBraMod-MI/
