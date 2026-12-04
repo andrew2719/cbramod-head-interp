@@ -1,0 +1,64 @@
+Independent recomputation of /home/andrew-b/coding/cbramod-head-interp/LaBraM-MI/results/final_three_methods/seed_3407/validation
+
+PASS  baseline: 1734 trials, 19 subjects, clean logits finite and in manifest order
+PASS  targets: 159 unique IDs, exact head / FFN membership implied by each ID, family sizes 120/12x3/1x3
+PASS  head column holds only blanks or 1-10 (no pandas method repr)
+
+== zero ablation
+PASS  zero: 159 targets in manifest order, logits [159, 1734, 4] finite, trial order, clean = baseline
+PASS  zero: subject_effects.csv rows = 159 targets x 19 subjects in order
+PASS  zero: confusion_matrices.csv = clean + 159 targets
+PASS  zero: nonadditivity.csv: 28 contrasts, components follow the declared rule
+PASS  zero/paired_contrasts.csv: primary contrasts are all FFNs vs all heads and L01 FFN vs L01 heads, tested on pp
+
+== mean ablation
+PASS  mean: 159 targets in manifest order, logits [159, 1734, 4] finite, trial order, clean = baseline
+PASS  mean: subject_effects.csv rows = 159 targets x 19 subjects in order
+PASS  mean: confusion_matrices.csv = clean + 159 targets
+PASS  mean: nonadditivity.csv: 28 contrasts, components follow the declared rule
+PASS  mean/paired_contrasts.csv: primary contrasts are all FFNs vs all heads and L01 FFN vs L01 heads, tested on pp
+
+== zero versus mean
+PASS  zero_vs_mean.csv: 159 targets x 2 metrics
+PASS  equal_size_attention_vs_ffn.csv: 2 methods x 13 pairs x 2 metrics, equal value counts
+
+== causal tracing
+PASS  tracing: 344 restorations = (alpha 3, 5) x (159 targets + 13 controls) in order; [344, 3, 1734, 4] and [2, 3, 1734, 4] finite
+PASS  tracing: fixed competitor = strongest incorrect clean class
+PASS  tracing: controls are never tested; every target row has p and q
+PASS  tracing: 26 control restorations recover the clean logits (FP32 tolerance) and IE = TE
+PASS  tracing/paired_contrasts.csv (alpha 3): primary contrasts are all FFNs vs all heads and L01 FFN vs L01 heads, tested on logit
+PASS  tracing/paired_contrasts.csv (alpha 5): primary contrasts are all FFNs vs all heads and L01 FFN vs L01 heads, tested on logit
+
+== consolidated files
+PASS  all_conditions.csv: 662 unique keys in order (159 zero, 159 mean, 172 + 172 tracing)
+PASS  all_conditions.csv: logits rows point to the right arrays
+PASS  coverage.csv: 159 / 159 / 172 / 172 completed, nothing failed or missing
+PASS  results_master.xlsx: tabs Zero, Mean, Tracing 3, Tracing 5, Coverage with one row per table row
+PASS  results_master.xlsx [Zero]: header of column W is ba_loss_subject_mean_pp
+PASS  results_master.xlsx [Mean]: header of column W is ba_loss_subject_mean_pp
+PASS  results_master.xlsx [Tracing 3]: header of column Y is ie_fixed_subject_mean_logit
+PASS  results_master.xlsx [Tracing 5]: header of column Y is ie_fixed_subject_mean_logit
+
+== clean logits vs notebook 01 (fine-tuning run, Explorer V100)
+PASS  clean logits: same trials and predictions as notebook 01, max |logit diff| 1.6e-05 (< 1e-4)
+
+263 recomputed quantities (146,789 values); largest deviations:
+                      table                               quantity  n_values  max_abs_deviation
+     zero/nonadditivity.csv             nonadditivity_ba_ci_low_pp        28       2.131628e-14
+           zero/summary.csv recall_loss_right_fist_subject_mean_pp       159       1.421085e-14
+           zero/summary.csv       recall_loss_left_fist_ci_high_pp       159       1.421085e-14
+           zero/summary.csv                     ba_loss_ci_high_pp       159       1.421085e-14
+     zero/nonadditivity.csv         sum_of_parts_ba_loss_pooled_pp        28       1.421085e-14
+     zero/nonadditivity.csv             nonadditivity_ba_pooled_pp        28       1.421085e-14
+           mean/summary.csv        recall_loss_left_fist_ci_low_pp       159       1.421085e-14
+           mean/summary.csv       recall_loss_left_fist_ci_high_pp       159       1.421085e-14
+tracing/subject_effects.csv                       prob_recovery_pp      6536       1.421085e-14
+        tracing/summary.csv               prob_recovery_ci_high_pp       344       1.065814e-14
+     mean/nonadditivity.csv         sum_of_parts_ba_loss_pooled_pp        28       7.105427e-15
+        tracing/summary.csv                 ba_recovery_ci_high_pp       344       7.105427e-15
+           mean/summary.csv  recall_loss_both_feet_subject_mean_pp       159       7.105427e-15
+           mean/summary.csv       recall_loss_both_feet_ci_high_pp       159       7.105427e-15
+           zero/summary.csv                      ba_loss_ci_low_pp       159       7.105427e-15
+
+VERIFIED: 263 quantities, worst deviation 2.13e-14 (tolerance 1e-09); structural checks failed: 0

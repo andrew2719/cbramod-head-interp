@@ -1,0 +1,16 @@
+results/ export check (14 checks)
+
+PASS  cbramod: local study complete and verified  (670 conditions)
+PASS  labram: local study complete and verified  (662 conditions)
+PASS  every exported file is byte-identical to its source (SHA-256 and full comparison)  (145 files, 19.9 MiB)
+PASS  cbramod: every result file except raw logits / arrays / chunks exported  (74 files)
+PASS  labram: every result file except raw logits / arrays / chunks exported  (71 files)
+PASS  no raw logits, activation arrays or checkpoints exported
+PASS  cbramod: completed conditions = 670, none failed or missing
+PASS  cbramod: all_conditions.csv has 670 unique keys
+PASS  cbramod: comparison ablation values equal all_conditions.csv  (78 rows)
+PASS  cbramod: comparison tracing values equal all_conditions.csv  (78 rows)
+PASS  labram: completed conditions = 662, none failed or missing
+PASS  labram: all_conditions.csv has 662 unique keys
+PASS  labram: comparison ablation values equal all_conditions.csv  (78 rows)
+PASS  labram: comparison tracing values equal all_conditions.csv  (78 rows)

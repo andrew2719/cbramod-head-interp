@@ -1,5 +1,34 @@
 # cbramod-head-interp
 
+## Causal Intervention Results
+
+Zero ablation, mean ablation and causal tracing of the fine-tuned CBraMod and LaBraM-Base classifiers (PhysioNet-MI, seed 3407),
+validation split only (1734 trials, 19 subjects); the test split was not used. Tables, figures, configurations and verification
+reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
+
+**Baseline: clean validation performance** ([baseline.csv](results/comparison/baseline.csv))
+
+| model | checkpoint | BA, pooled | BA, subject mean | weighted F1, pooled | Cohen's kappa, pooled |
+|---|---|---:|---:|---:|---:|
+| CBraMod | epoch 32 | 0.5825 | 0.5855 | 0.5817 | 0.4433 |
+| LaBraM-Base | epoch 49 | 0.5935 | 0.5971 | 0.5946 | 0.4579 |
+
+**Completed conditions:** CBraMod 670 (161 zero, 161 mean, 174 + 174 tracing); LaBraM-Base 662 (159 zero, 159 mean, 172 + 172
+tracing); none failed or missing ([condition_counts.csv](results/comparison/condition_counts.csv)).
+
+| | CBraMod | LaBraM-Base |
+|---|---|---|
+| Zero ablation | [results](results/cbramod/zero_ablation/) · [summary.csv](results/cbramod/zero_ablation/summary.csv) · [figures](results/cbramod/zero_ablation/figures/) · [notebook](notebooks/final_reproduction/01_zero_ablation.ipynb) | [results](results/labram/zero_ablation/) · [summary.csv](results/labram/zero_ablation/summary.csv) · [figures](results/labram/zero_ablation/figures/) · [notebook](notebooks/labram/02_zero_ablation.ipynb) |
+| Mean ablation | [results](results/cbramod/mean_ablation/) · [summary.csv](results/cbramod/mean_ablation/summary.csv) · [figures](results/cbramod/mean_ablation/figures/) · [notebook](notebooks/final_reproduction/02_mean_ablation.ipynb) | [results](results/labram/mean_ablation/) · [summary.csv](results/labram/mean_ablation/summary.csv) · [figures](results/labram/mean_ablation/figures/) · [notebook](notebooks/labram/03_mean_ablation.ipynb) |
+| Causal tracing | [results](results/cbramod/causal_tracing/) · [summary.csv](results/cbramod/causal_tracing/summary.csv) · [figures](results/cbramod/causal_tracing/figures/) · [notebook](notebooks/final_reproduction/03_causal_tracing.ipynb) | [results](results/labram/causal_tracing/) · [summary.csv](results/labram/causal_tracing/summary.csv) · [figures](results/labram/causal_tracing/figures/) · [notebook](notebooks/labram/04_causal_tracing.ipynb) |
+| All conditions | [all_conditions.csv](results/cbramod/all_conditions.csv) · [coverage.csv](results/cbramod/coverage.csv) · [targets.csv](results/cbramod/targets.csv) | [all_conditions.csv](results/labram/all_conditions.csv) · [coverage.csv](results/labram/coverage.csv) · [targets.csv](results/labram/targets.csv) |
+| Verification | [verification.txt](results/cbramod/verification.txt) · [run_config.json](results/cbramod/run_config.json) | [verification.txt](results/labram/verification.txt) · [run_config.json](results/labram/run_config.json) |
+| Fine-tuning | [notebook 03](notebooks/03_CBraMod_MI_explorer_simple_seeds.ipynb) | [notebook 01](notebooks/labram/01_LaBraM_MI_finetune.ipynb) |
+
+Causal tracing uses the same noise multipliers for both models (α = 3 and 5 times each model's own patch-embedding SD), but they
+cause different corruption-induced degradation: pooled validation balanced accuracy drops by 8.5 and 14.4 pp for CBraMod and by
+20.1 and 27.5 pp for LaBraM-Base ([tracing_corruption.csv](results/comparison/tracing_corruption.csv)).
+
 ## LaBraM-Base comparison model: fine-tuning (notebooks/labram)
 
 `notebooks/labram/01_LaBraM_MI_finetune.ipynb` fully fine-tunes the official LaBraM-Base encoder

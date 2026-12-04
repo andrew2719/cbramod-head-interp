@@ -1,0 +1,35 @@
+{
+  "split": "train",
+  "n_trials": 6300,
+  "trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+  "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+  "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+  "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+  "files_sha256": {
+    "head_means.npz": "98e5a45a46d0375b4ff7606a4641876810b899987c431ad232160a76799faa57",
+    "ffn_means.npz": "d2aa03b1393754214e4afe6ab5cb92c255d7b19168bcd8ae811f4d4bc36f1259"
+  },
+  "heads": {
+    "file": "head_means.npz",
+    "keys": "head IDs L01-S-H01 ... L12-T-H04",
+    "quantity": "Z_h before concatenation and out_proj",
+    "shape_spatial": "[patch 4, channel 64, 25]",
+    "shape_temporal": "[channel 64, patch 4, 25]",
+    "values_per_head": 6400
+  },
+  "ffn": {
+    "file": "ffn_means.npz",
+    "quantity": "linear2 output (FFN contribution incl. bias, before the residual addition)",
+    "shape": "[layer 12, channel 64, patch 4, feature 200]",
+    "values_per_layer": 51200
+  },
+  "estimator": "intact model, eval mode; float64 sum over training trials / number of trials, per position (no class, no validation or test data)",
+  "batch_size": 64,
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "runtime_s": 8.646273852005834,
+  "created_utc": "2026-12-04T02:41:44+00:00",
+  "archived_comparison": {
+    "notebook04_head_means_max_abs_diff": 0.0,
+    "notebook07_ffn_means_max_abs_diff": 0.0
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "split": "train",
+  "n_trials": 6300,
+  "trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+  "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+  "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+  "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+  "files_sha256": {
+    "head_means.npz": "0b6df2ff2f9f516034cdc3d71bc9ac1cd72f947baa3657307a84481b91160cfd",
+    "ffn_means.npz": "c3e2b013ca5f10a22d5f8d8d751b85438abd41653ca4e6ecb94712fdbddae950"
+  },
+  "heads": {
+    "file": "head_means.npz",
+    "keys": "head IDs L01-H01 ... L12-H10",
+    "quantity": "Z_h at the input of attn.proj (before the output projection)",
+    "shape": "[token 257 (class token, then 4c + s), 20]",
+    "values_per_head": 5140
+  },
+  "ffn": {
+    "file": "ffn_means.npz",
+    "quantity": "mlp output (FFN output incl. the fc2 bias, before gamma_2 and the residual addition)",
+    "shape": "[block 12, token 257, feature 200]",
+    "values_per_layer": 51400
+  },
+  "estimator": "intact model, eval mode; float64 sum over training trials / number of trials, per position (no class, no validation or test data)",
+  "batch_size": 64,
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "runtime_s": 11.237890037999023,
+  "created_utc": "2026-12-04T20:51:15+00:00",
+  "independent_recomputation_first_64_trials": {
+    "heads": 0.0,
+    "ffn": 0.0
+  }
+}
