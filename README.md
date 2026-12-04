@@ -157,3 +157,23 @@ done
 
 Outputs and index: `CBraMod-MI/results/final_three_methods/seed_3407/validation/START_HERE.md`. Independent check (fresh
 process): `python notebooks/final_reproduction/verify_results.py CBraMod-MI/results/final_three_methods/seed_3407/validation CBraMod-MI/results`.
+
+## LaBraM-Base three-method study (notebooks/labram 02-04, validation only)
+
+The same zero ablation, mean ablation and causal tracing (α = 3 and 5) on the fine-tuned LaBraM-Base checkpoint of notebook 01, run
+on the local PC. LaBraM has one 10-head attention per block, so the target list has 159 entries: 120 single heads, every block's 10
+heads, every FFN, every block's heads + FFN, and 3 network-wide targets (662 conditions). Heads are replaced at the input of
+`attn.proj`, FFNs at the `mlp` output (before the layer scale), noise is added to the `patch_embed` output; data, trial order, metrics,
+statistics, noise draws and output layout are the CBraMod study's. Shared code is in `labram_engine.py` (functions reused verbatim from
+`notebooks/final_reproduction`, checked by syntax tree). The checkpoint is copied from Explorer into `LaBraM-MI/` (next to
+`CBraMod-MI/`, never in git): `rsync -a explorer:<course folder>/LaBraM-MI/results/physionet_mi_4class/seed_3407 LaBraM-MI/results/physionet_mi_4class/`.
+
+```bash
+conda activate ml
+for nb in 02_zero_ablation 03_mean_ablation 04_causal_tracing; do
+    jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/labram/$nb.ipynb
+done
+```
+
+Outputs and index: `LaBraM-MI/results/final_three_methods/seed_3407/validation/START_HERE.md`. Independent check (fresh process):
+`python notebooks/labram/verify_results.py LaBraM-MI/results/final_three_methods/seed_3407/validation LaBraM-MI/results/physionet_mi_4class/seed_3407`.
