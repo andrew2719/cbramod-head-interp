@@ -90,3 +90,46 @@ zip -r causal_tracing_review.zip notebooks/06_CBraMod_MI_causal_tracing.ipynb \
 
 Outputs: `CBraMod-MI/results/causal_tracing/seed_3407/{calibration,pilot,validation}/` (README.txt in pilot/ and validation/).
 Re-running resumes from `chunks/`.
+
+## FFN / network-wide ablation and cue-position masks (notebook 07, validation only)
+
+`notebooks/07_CBraMod_MI_ffn_and_cue_ablation.ipynb` (seed 3407, epoch-32 checkpoint) runs two exploratory diagnostics.
+**A** removes FFN contributions and attention heads from the clean model: each layer's FFN, all 48 spatial, all 48
+temporal or all 96 heads, or all 12 FFNs, each zeroed or replaced by its training mean. **B** replaces predefined positions with
+their training mean: one-second patches, F7/FT7/F8/FT8, C3/CP3/C4/CP4 and 8 random 4-electrode sets, each applied at the
+patch embedding and at the scaled input. The channel order and trial timing are verified against the raw EDF files. It needs
+notebook 04's validation run and head means, notebook 05's run for the same mode, and notebook 06's validation run. It has no
+test-split mode.
+
+```bash
+conda activate ml
+DIAG_MODE=pilot jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+    notebooks/07_CBraMod_MI_ffn_and_cue_ablation.ipynb \
+    --output-dir CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/pilot --output 07_executed_pilot.ipynb
+DIAG_MODE=validation jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 \
+    notebooks/07_CBraMod_MI_ffn_and_cue_ablation.ipynb
+# share for review (no EEG data, checkpoints or temporary chunks)
+zip -r final_diagnostics_review.zip notebooks/07_CBraMod_MI_ffn_and_cue_ablation.ipynb \
+    CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/validation \
+    CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/means/train_means.json -x '*/chunks/*'
+```
+
+Outputs: `CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/{means,pilot,validation}/` (README.txt in pilot/ and
+validation/). Re-running resumes from `chunks/`.
+
+## Final three-method reproduction (notebooks/final_reproduction, validation only)
+
+Zero ablation, mean ablation and causal tracing (α = 3 and 5) over one fixed list of 161 targets: every single head, every
+layer's spatial / temporal / all heads, every FFN, every layer's heads + FFN, and 5 network-wide targets (670 conditions).
+Shared code is in `final_engine.py` (functions reused verbatim from notebooks 04-07, checked by syntax tree). Run in order;
+each notebook resumes only from chunks with a matching fingerprint. No test-split mode.
+
+```bash
+conda activate ml
+for nb in 01_zero_ablation 02_mean_ablation 03_causal_tracing; do
+    jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/final_reproduction/$nb.ipynb
+done
+```
+
+Outputs and index: `CBraMod-MI/results/final_three_methods/seed_3407/validation/START_HERE.md`. Independent check (fresh
+process): `python notebooks/final_reproduction/verify_results.py CBraMod-MI/results/final_three_methods/seed_3407/validation CBraMod-MI/results`.
