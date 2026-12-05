@@ -20,6 +20,9 @@ in the 4 primary directions), each with a control row from matched same-class do
 failed, no direction empty
 ([coverage.csv](results/cbramod/activation_patching/coverage.csv), [coverage.csv](results/labram/activation_patching/coverage.csv));
 2 of 228 subject strata are empty and 88 are below the cap of 30 pairs ([strata.csv](results/cbramod/activation_patching/pairs/strata.csv)).
+LaBraM-Base head-group supplement: 416 further target conditions (26 zero, 26 mean, 52 tracing, 312 patching rows) for fixed head
+groups A (heads 1–5) and B (heads 6–10) of every block and of all blocks at once, a separate exploratory test family; the groups
+match the size of CBraMod's spatial and temporal head groups, not their function ([results](results/labram/head_group_supplement/README.md)).
 
 | | CBraMod | LaBraM-Base |
 |---|---|---|
@@ -27,6 +30,7 @@ failed, no direction empty
 | Mean ablation | [results](results/cbramod/mean_ablation/) · [summary.csv](results/cbramod/mean_ablation/summary.csv) · [figures](results/cbramod/mean_ablation/figures/) · [notebook](notebooks/final_reproduction/02_mean_ablation.ipynb) | [results](results/labram/mean_ablation/) · [summary.csv](results/labram/mean_ablation/summary.csv) · [figures](results/labram/mean_ablation/figures/) · [notebook](notebooks/labram/03_mean_ablation.ipynb) |
 | Causal tracing | [results](results/cbramod/causal_tracing/) · [summary.csv](results/cbramod/causal_tracing/summary.csv) · [figures](results/cbramod/causal_tracing/figures/) · [notebook](notebooks/final_reproduction/03_causal_tracing.ipynb) | [results](results/labram/causal_tracing/) · [summary.csv](results/labram/causal_tracing/summary.csv) · [figures](results/labram/causal_tracing/figures/) · [notebook](notebooks/labram/04_causal_tracing.ipynb) |
 | Activation patching | [results](results/cbramod/activation_patching/) · [aggregate_primary.csv](results/cbramod/activation_patching/main_primary/aggregate_primary.csv) · [figures](results/cbramod/activation_patching/figures/) · [notebook](notebooks/final_reproduction/04_activation_patching.ipynb) | [results](results/labram/activation_patching/) · [aggregate_primary.csv](results/labram/activation_patching/main_primary/aggregate_primary.csv) · [figures](results/labram/activation_patching/figures/) · [notebook](notebooks/labram/05_activation_patching.ipynb) |
+| Head groups A / B (supplement) | — | [results](results/labram/head_group_supplement/) · [all_conditions.csv](results/labram/head_group_supplement/all_conditions.csv) · [coverage.csv](results/labram/head_group_supplement/coverage.csv) · [notebook](notebooks/labram/06_head_group_supplement.ipynb) |
 | All conditions | [all_conditions.csv](results/cbramod/all_conditions.csv) · [coverage.csv](results/cbramod/coverage.csv) · [targets.csv](results/cbramod/targets.csv) | [all_conditions.csv](results/labram/all_conditions.csv) · [coverage.csv](results/labram/coverage.csv) · [targets.csv](results/labram/targets.csv) |
 | Verification | [verification.txt](results/cbramod/verification.txt) · [run_config.json](results/cbramod/run_config.json) | [verification.txt](results/labram/verification.txt) · [run_config.json](results/labram/run_config.json) |
 | Fine-tuning | [notebook 03](notebooks/03_CBraMod_MI_explorer_simple_seeds.ipynb) | [notebook 01](notebooks/labram/01_LaBraM_MI_finetune.ipynb) |
@@ -234,3 +238,19 @@ python results/export_results.py                            # export to results/
 ```
 
 Outputs (local only): `CBraMod-MI/results/activation_patching/seed_3407/validation/` and `LaBraM-MI/results/activation_patching/seed_3407/validation/`.
+
+## LaBraM-Base head-group supplement (notebooks/labram/06, validation only)
+
+Fixed head groups A (heads 1–5) and B (heads 6–10) of every LaBraM-Base block and of all 12 blocks at once (26 targets), run with the
+four completed methods on the completed studies' checkpoint, data, training means, noise draws, pairs and control donors: 416 target
+conditions in a separate test family. `head_groups.py` reuses `labram_engine.py`, notebook 04's and 05's cells and `patching_common.py`
+unchanged; the notebook resumes from chunks with a matching fingerprint.
+
+```bash
+conda activate ml
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/labram/06_head_group_supplement.ipynb
+python notebooks/labram/verify_head_groups.py               # independent recomputation (also run by the notebook)
+python results/export_results.py                            # export to results/ and verify
+```
+
+Outputs (local only): `LaBraM-MI/results/head_group_supplement/seed_3407/validation/`.

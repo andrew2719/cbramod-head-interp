@@ -6,8 +6,10 @@ Files are copied byte for byte (same numbers, column names and condition IDs); n
 training-mean arrays (.npz) and resume chunks stay local. Folder mapping: zero -> zero_ablation, mean -> mean_ablation,
 tracing -> causal_tracing, means/means_provenance.json -> mean_ablation/. Activation patching (the fourth method): each model's
 activation_patching/seed_3407/validation/ -> <model>/activation_patching/, the cross-model tables and figures (written by the
-LaBraM notebook in its comparison/ folder) -> comparison/activation_patching/. Every results file that existed before an export
-must be byte-identical afterwards, except the index files this script rewrites. Run from the repository root (conda env `ml`):
+LaBraM notebook in its comparison/ folder) -> comparison/activation_patching/. The LaBraM-Base head-group supplement (notebook
+labram/06: groups A / B, all four methods): head_group_supplement/seed_3407/validation/ -> labram/head_group_supplement/, with the
+same folder names (zero -> zero_ablation, mean -> mean_ablation, tracing -> causal_tracing). Every results file that existed before an
+export must be byte-identical afterwards, except the index files this script rewrites. Run from the repository root (conda env `ml`):
 
     python results/export_results.py
 """
@@ -30,6 +32,9 @@ EXPECTED_CONDITIONS = {'cbramod': 670, 'labram': 662}
 PATCHING = {k: v.parent.parent.parent / 'activation_patching' / 'seed_3407' / 'validation' for k, v in STUDIES.items()}
 PATCHING_COMPARISON = PATCHING['labram'] / 'comparison'
 EXPECTED_PATCH_ROWS = {'cbramod': 6384, 'labram': 6360}          # target-direction rows of the plan (real patches)
+SUPPLEMENT = ROOT / 'LaBraM-MI' / 'results' / 'head_group_supplement' / 'seed_3407' / 'validation'      # LaBraM head groups A / B
+SUPPLEMENT_DIR = {'zero': 'zero_ablation', 'mean': 'mean_ablation', 'tracing': 'causal_tracing', 'activation_patching': 'activation_patching'}
+EXPECTED_SUPPLEMENT = {'zero': 26, 'mean': 26, 'tracing': 52, 'activation_patching': 312, 'all': 416}     # target conditions
 REWRITTEN = {'manifest.csv', 'export_verification.txt', 'comparison/README.md'}           # index files this script rewrites
 FOLDERS = {'baseline': 'baseline', 'zero': 'zero_ablation', 'mean': 'mean_ablation', 'tracing': 'causal_tracing', 'means': 'mean_ablation'}
 METHOD_DIR = {'zero': 'zero_ablation', 'mean': 'mean_ablation'}
@@ -94,6 +99,19 @@ def export():
             shutil.copy2(path, dest)
             rows.append(dict(file=dest.relative_to(OUT).as_posix(), source=path.relative_to(ROOT).as_posix(), bytes=path.stat().st_size,
                              sha256=sha256(path)))
+    config = json.loads((SUPPLEMENT / 'run_config.json').read_text())
+    check('labram: head-group supplement complete and independently verified', config['final']['status'] == 'complete'
+          and config['final']['all_checks_passed'] and config['verification']['passed'],
+          f"{config['final']['n_target_conditions']} target conditions, {config['verification']['n_checks']} verification checks")
+    for path in sorted(p for p in SUPPLEMENT.rglob('*') if p.is_file()):
+        rel = path.relative_to(SUPPLEMENT)
+        if local_only(rel):
+            continue
+        dest = OUT / 'labram' / 'head_group_supplement' / (Path(SUPPLEMENT_DIR[rel.parts[0]], *rel.parts[1:]) if len(rel.parts) > 1 else rel)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dest)
+        rows.append(dict(file=dest.relative_to(OUT).as_posix(), source=path.relative_to(ROOT).as_posix(), bytes=path.stat().st_size,
+                         sha256=sha256(path)))
     manifest = pd.DataFrame(rows)
     manifest.to_csv(OUT / 'manifest.csv', index=False)
     return manifest
@@ -296,7 +314,8 @@ def verify(manifest, tables, before, before_manifest):
     for key, src in STUDIES.items():
         expected = {p.relative_to(src).as_posix() for p in src.rglob('*') if p.is_file() and 'chunks' not in p.relative_to(src).parts
                     and p.suffix not in ('.npz', '.tmp')}
-        exported = set(manifest[manifest.file.str.startswith(f'{key}/') & ~manifest.file.str.startswith(f'{key}/activation_patching/')]
+        exported = set(manifest[manifest.file.str.startswith(f'{key}/') & ~manifest.file.str.startswith(f'{key}/activation_patching/')
+                                & ~manifest.file.str.startswith(f'{key}/head_group_supplement/')]
                        .source.str.replace(src.relative_to(ROOT).as_posix() + '/', '', regex=False))
         check(f'{key}: every result file except raw logits / arrays / chunks exported', expected == exported, f'{len(exported)} files')
     for key, src in PATCHING.items():
@@ -308,6 +327,15 @@ def verify(manifest, tables, before, before_manifest):
         check(f'{key}: activation patching {EXPECTED_PATCH_ROWS[key]} target-direction rows, all complete or flagged empty, none failed',
               int(cov.planned_rows.sum()) == int(cov.rows.sum()) == EXPECTED_PATCH_ROWS[key] and int((cov.complete + cov['empty']).sum()) == EXPECTED_PATCH_ROWS[key]
               and int(cov.failed.sum()) == 0 and int(cov.not_run.sum()) == 0, f'{int(cov.complete.sum())} complete, {int(cov["empty"].sum())} empty')
+    expected = {p.relative_to(SUPPLEMENT).as_posix() for p in SUPPLEMENT.rglob('*') if p.is_file() and not local_only(p.relative_to(SUPPLEMENT))}
+    exported = set(manifest.source[manifest.source.str.startswith(SUPPLEMENT.relative_to(ROOT).as_posix() + '/')]
+                   .str.replace(SUPPLEMENT.relative_to(ROOT).as_posix() + '/', '', regex=False))
+    check('labram: every head-group supplement file except logits, chunks and arrays exported', expected == exported, f'{len(exported)} files')
+    cov = pd.read_csv(OUT / 'labram' / 'head_group_supplement' / 'coverage.csv', keep_default_na=False)
+    tot = cov[cov.family == 'total'].groupby('method', sort=False)[['expected', 'completed']].sum()
+    check('labram: head-group supplement 26 zero + 26 mean + 52 tracing + 312 patching = 416 target conditions, none failed or missing',
+          {m: int(r.completed) for m, r in tot.iterrows()} == EXPECTED_SUPPLEMENT == {m: int(r.expected) for m, r in tot.iterrows()}
+          and int(cov.failed.sum()) == 0 and int(cov.missing.sum()) == 0, ', '.join(f'{m} {int(r.completed)}' for m, r in tot.iterrows()))
     after = snapshot()
     previous = pd.read_csv(io.StringIO(before_manifest)) if before_manifest else pd.DataFrame(columns=['file', 'sha256'])
     check('every file of the previous manifest.csv still has its recorded SHA-256', all(after.get(r.file) == r.sha256 for r in previous.itertuples()),

@@ -18,11 +18,12 @@ Every file in `cbramod/` and `labram/` is a byte-identical copy of the local stu
 | mean ablation | [mean_ablation/](cbramod/mean_ablation/) | [mean_ablation/](labram/mean_ablation/) |
 | causal tracing | [causal_tracing/](cbramod/causal_tracing/) | [causal_tracing/](labram/causal_tracing/) |
 | activation patching | [activation_patching/](cbramod/activation_patching/README.md) | [activation_patching/](labram/activation_patching/README.md) |
+| head groups A / B (supplement, 416 target conditions = 26 zero + 26 mean + 52 tracing + 312 patching rows) | — | [head_group_supplement/](labram/head_group_supplement/README.md) |
 | configuration and hashes | [run_config.json](cbramod/run_config.json) | [run_config.json](labram/run_config.json) |
 | verification report | [verification.txt](cbramod/verification.txt) | [verification.txt](labram/verification.txt) |
 | numerical summary, study index | [RESULTS.md](cbramod/RESULTS.md), [START_HERE.md](cbramod/START_HERE.md) | [RESULTS.md](labram/RESULTS.md), [START_HERE.md](labram/START_HERE.md) |
 | workbook (same tables) | [results_master.xlsx](cbramod/results_master.xlsx) | [results_master.xlsx](labram/results_master.xlsx) |
-| notebooks | [01 zero](../notebooks/final_reproduction/01_zero_ablation.ipynb), [02 mean](../notebooks/final_reproduction/02_mean_ablation.ipynb), [03 tracing](../notebooks/final_reproduction/03_causal_tracing.ipynb), [04 patching](../notebooks/final_reproduction/04_activation_patching.ipynb) | [02 zero](../notebooks/labram/02_zero_ablation.ipynb), [03 mean](../notebooks/labram/03_mean_ablation.ipynb), [04 tracing](../notebooks/labram/04_causal_tracing.ipynb), [05 patching](../notebooks/labram/05_activation_patching.ipynb) |
+| notebooks | [01 zero](../notebooks/final_reproduction/01_zero_ablation.ipynb), [02 mean](../notebooks/final_reproduction/02_mean_ablation.ipynb), [03 tracing](../notebooks/final_reproduction/03_causal_tracing.ipynb), [04 patching](../notebooks/final_reproduction/04_activation_patching.ipynb) | [02 zero](../notebooks/labram/02_zero_ablation.ipynb), [03 mean](../notebooks/labram/03_mean_ablation.ipynb), [04 tracing](../notebooks/labram/04_causal_tracing.ipynb), [05 patching](../notebooks/labram/05_activation_patching.ipynb), [06 head groups](../notebooks/labram/06_head_group_supplement.ipynb) |
 
 Side-by-side tables of both models: [`comparison/`](comparison/README.md); activation patching on identical pairs, with paired
 differences and shared figure scales: [`comparison/activation_patching/`](comparison/activation_patching/).
@@ -49,6 +50,12 @@ selection bias), `targets/`, one folder per family (`main_primary/`, `main_explo
 plus `pilot/`, `figures/`, `checks.json`, `run_config.json`, `verification.txt` and `README.md` (definitions, limitations).
 Normalized transfer = Σ transfer / Σ clean gap (`_pooled`) or the ratio of equally weighted subject means (`_subject_balanced`);
 `_adjusted` = minus the matched same-class control.
+
+**Head-group supplement (LaBraM-Base).** `labram/head_group_supplement/`: fixed, arbitrary head groups A (heads 1–5) and B
+(heads 6–10) of every block and of all blocks at once, run with all four methods on the completed studies' data, means, noise and
+pairs. Each method folder has the columns of its counterpart above; plus `targets.csv`, `coverage.csv`, `all_conditions.csv`,
+`run_config.json`, `checks.json` and `verification.txt`. The 26 targets form a separate test family (`test_family =
+supplement_head_groups`); the original q values are unchanged.
 
 **Folder names.** The study folders' `zero/`, `mean/` and `tracing/` are exported as `zero_ablation/`, `mean_ablation/` and
 `causal_tracing/`; `means/means_provenance.json` is in `mean_ablation/`. The copied `README.md`, `RESULTS.md` and `START_HERE.md`

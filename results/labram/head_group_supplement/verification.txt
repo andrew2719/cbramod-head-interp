@@ -1,0 +1,51 @@
+Independent verification of the LaBraM-Base head-group supplement, 2026-12-05T04:05:12+00:00 (47 checks, all passed)
+
+PASS  notebook 06: every check recorded so far passed  (88 checks)
+PASS  targets: the 26 IDs in order, heads implied by each ID, 25,700 / 308,400 values per trial, one separate test family
+PASS  targets: A and B disjoint and together exactly the completed study's 10-head block targets and ALL-HEADS
+PASS  zero: 26 targets in order, logits [26, 1734, 4] finite, trial order, clean = the completed baseline (bit for bit)
+PASS  zero: summary rows carry the supplement test family and exploratory p note
+PASS  zero/summary.csv: 53 quantities recomputed  (max abs deviation 2.7e-15)
+PASS  zero: subject_effects.csv = 26 targets x 19 subjects in order
+PASS  zero/subject_effects.csv: 10 quantities recomputed  (max abs deviation 6.7e-16)
+PASS  zero: confusion_matrices.csv = clean + 26 targets
+PASS  zero/confusion_matrices.csv: 1 quantities recomputed  (max abs deviation 0.0e+00)
+PASS  mean: 26 targets in order, logits [26, 1734, 4] finite, trial order, clean = the completed baseline (bit for bit)
+PASS  mean: summary rows carry the supplement test family and exploratory p note
+PASS  mean/summary.csv: 53 quantities recomputed  (max abs deviation 7.1e-15)
+PASS  mean: subject_effects.csv = 26 targets x 19 subjects in order
+PASS  mean/subject_effects.csv: 10 quantities recomputed  (max abs deviation 6.7e-16)
+PASS  mean: confusion_matrices.csv = clean + 26 targets
+PASS  mean/confusion_matrices.csv: 1 quantities recomputed  (max abs deviation 0.0e+00)
+PASS  tracing: 78 restorations = (alpha 3, 5) x (26 targets + 13 controls) in order; [78, 3, 1734, 4] and [2, 3, 1734, 4] finite
+PASS  tracing: corrupted runs, fixed competitor and the 26 control restorations bit-identical to the completed run's
+PASS  tracing: fixed competitor = strongest incorrect clean class
+PASS  tracing/summary.csv: 53 quantities recomputed  (max abs deviation 1.1e-14)
+PASS  tracing: controls never tested; every target row has p and q in the supplement family
+PASS  tracing/subject_effects.csv: 6 quantities recomputed  (max abs deviation 1.4e-14)
+PASS  tracing/class_recovery.csv: 7 quantities recomputed  (max abs deviation 4.4e-16)
+PASS  tracing/sensitivity_correct_only.csv: 4 quantities recomputed  (max abs deviation 4.4e-16)
+PASS  tracing/controls.csv: 2 quantities recomputed  (max abs deviation 0.0e+00)
+PASS  tracing/confusion_matrices.csv: 1 quantities recomputed  (max abs deviation 0.0e+00)
+PASS  activation patching: pairs and control donors = the completed study's manifest (SHA-256, identical in both models)  (5564 pairs)
+PASS  supplement/main_primary: logits file hash, chunks merge to it, pair order and shapes  (1866 pairs x 26 targets, 59 chunks)
+PASS  supplement/main_primary: control logits NaN exactly for unmatched pairs
+PASS  supplement/main_primary: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.9e-10)
+PASS  supplement/main_primary: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 3.0e-10)
+PASS  supplement/main_primary: exact sign-flip p (independent algorithm) and BH q recomputed  (p 4.9e-11, q 4.9e-11)
+PASS  supplement/main_primary: equal-weight aggregate of the 4 primary directions recomputed  (point 3.2e-10, CI 3.4e-10)
+PASS  supplement/main_primary: coverage 26 targets x 4 directions = 104 rows  (104 complete)
+PASS  supplement/main_primary: the 26 targets in every direction, all in the supplement test family
+PASS  supplement/main_exploratory: logits file hash, chunks merge to it, pair order and shapes  (3698 pairs x 26 targets, 116 chunks)
+PASS  supplement/main_exploratory: control logits NaN exactly for unmatched pairs
+PASS  supplement/main_exploratory: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.8e-10)
+PASS  supplement/main_exploratory: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.5e-10)
+PASS  supplement/main_exploratory: exact sign-flip p (independent algorithm) and BH q recomputed  (p 4.9e-11, q 5.0e-11)
+PASS  supplement/main_exploratory: coverage 26 targets x 8 directions = 208 rows  (208 complete)
+PASS  supplement/main_exploratory: the 26 targets in every direction, all in the supplement test family
+PASS  all_conditions.csv: 130 unique keys in order, the completed study's columns
+PASS  all_conditions.csv: 2 quantities recomputed  (max abs deviation 0.0e+00)
+PASS  coverage.csv: zero 26, mean 26, tracing 26 + 26, patching 312 = 416 target conditions; 26 control restorations; none failed or missing
+PASS  completed studies: every file unchanged since the supplement started (combined SHA-256)  (2608 files in 5 folders)
+
+203 recomputed quantities (30,630 values), worst absolute deviation 1.4e-14 (tolerance 1e-09; activation patching: relative 1e-9, CIs 1e-8).

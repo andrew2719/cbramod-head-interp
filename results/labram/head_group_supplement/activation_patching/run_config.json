@@ -1,0 +1,83 @@
+{
+  "family_main_primary": {
+    "fingerprint_id": "521ef896123c7101",
+    "run_key": {
+      "model": "labram",
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "val_trial_ids_sha256": "95a56a968557f11549075a43e2dba16124881b866755c13c7be4d285c2414f59",
+      "val_data_sha256": "3b958f75fd795c943b88950a5a18052d2755276a9844aef4a69fdda760138318",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "pairs_sha256": "2844a62c239e3fef57ad7d53551f0446ace3307dd09e5d86f30272568fad81ae",
+      "family": "main_primary",
+      "pair_ids_sha256": "52f9e42ca228b21cc6679d98cdbc44a6da54ec8ffc7e06cd9ca3d468fabf30b0",
+      "targets_sha256": "14c853fe5a4b8ea7190b1d53460ca0665d6085cfe17abd3e0ec683758d96017d",
+      "n_pairs": 1866,
+      "n_targets": 26,
+      "batch_size": 32,
+      "patch_seed": 7150,
+      "torch": "2.14.1+cu130",
+      "code_sha256": "1bd00749cbd4845502866a0c03269909af2b217067a75146d46014f5e93df4d1"
+    },
+    "n_batches": 59,
+    "resumed_batches": 59,
+    "seconds": 160.20167028723517,
+    "max_peak_vram_mib": 1365.67919921875,
+    "logits": "logits/main_primary.npz",
+    "logits_sha256": "06b721eb64391e8f1e6b519dd37e1fec7c873d466637f983b6efa91bd1254cc6"
+  },
+  "family_main_exploratory": {
+    "fingerprint_id": "dd1aa2dec46ac0f2",
+    "run_key": {
+      "model": "labram",
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "val_trial_ids_sha256": "95a56a968557f11549075a43e2dba16124881b866755c13c7be4d285c2414f59",
+      "val_data_sha256": "3b958f75fd795c943b88950a5a18052d2755276a9844aef4a69fdda760138318",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "pairs_sha256": "2844a62c239e3fef57ad7d53551f0446ace3307dd09e5d86f30272568fad81ae",
+      "family": "main_exploratory",
+      "pair_ids_sha256": "1bb9a8d18b7aa9902bcd36142dfb1b9eb299abf8017d4ebb95ae1784a7361880",
+      "targets_sha256": "14c853fe5a4b8ea7190b1d53460ca0665d6085cfe17abd3e0ec683758d96017d",
+      "n_pairs": 3698,
+      "n_targets": 26,
+      "batch_size": 32,
+      "patch_seed": 7150,
+      "torch": "2.14.1+cu130",
+      "code_sha256": "1bd00749cbd4845502866a0c03269909af2b217067a75146d46014f5e93df4d1"
+    },
+    "n_batches": 116,
+    "resumed_batches": 116,
+    "seconds": 318.306609685882,
+    "max_peak_vram_mib": 1365.67919921875,
+    "logits": "logits/main_exploratory.npz",
+    "logits_sha256": "23271fdca8b3ded235abb4201266ae05af8675da22d74d47bcc55488e6cfa944"
+  },
+  "final": {
+    "status": "complete",
+    "all_checks_passed": true,
+    "n_checks": 84,
+    "complete_rows": {
+      "main_primary": 104,
+      "main_exploratory": 208
+    },
+    "pairs": "LaBraM-MI/results/activation_patching/seed_3407/validation/pairs/pair_manifest.csv",
+    "pairs_sha256": "2844a62c239e3fef57ad7d53551f0446ace3307dd09e5d86f30272568fad81ae",
+    "targets": "../targets.csv",
+    "targets_sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669",
+    "code_sha256": "1bd00749cbd4845502866a0c03269909af2b217067a75146d46014f5e93df4d1",
+    "helper_sha256": "9c66226bc3944f1f43aa60357f35bc126ffd990f880f32e96034281e8b2d2067",
+    "notebook_05_cell": {
+      "notebook": "notebooks/labram/05_activation_patching.ipynb",
+      "first_line": "# LaBraM-Base: residual state",
+      "source_sha256": "900c0998472037d76f5f3c05e753d785f0a4cdd5a1453870f89a2971142f4b4a"
+    },
+    "gpu_minutes": {
+      "main_primary": 2.67,
+      "main_exploratory": 5.31
+    },
+    "peak_vram_mib": 1365.67919921875,
+    "finished_utc": "2026-12-05T04:05:07+00:00",
+    "test_split": "never read"
+  }
+}

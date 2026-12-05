@@ -1,18 +1,21 @@
-results/ export check (22 checks)
+results/ export check (25 checks)
 
 PASS  cbramod: local study complete and verified  (670 conditions)
 PASS  labram: local study complete and verified  (662 conditions)
 PASS  cbramod: activation patching complete and independently verified  (32 verification checks)
 PASS  labram: activation patching complete and independently verified  (33 verification checks)
-PASS  every exported file is byte-identical to its source (SHA-256 and full comparison)  (234 files, 58.0 MiB)
+PASS  labram: head-group supplement complete and independently verified  (416 target conditions, 47 verification checks)
+PASS  every exported file is byte-identical to its source (SHA-256 and full comparison)  (276 files, 59.9 MiB)
 PASS  cbramod: every result file except raw logits / arrays / chunks exported  (74 files)
 PASS  labram: every result file except raw logits / arrays / chunks exported  (71 files)
 PASS  cbramod: every activation-patching file except logits, chunks and arrays exported  (38 files)
 PASS  cbramod: activation patching 6384 target-direction rows, all complete or flagged empty, none failed  (6384 complete, 0 empty)
 PASS  labram: every activation-patching file except logits, chunks and arrays exported  (51 files)
 PASS  labram: activation patching 6360 target-direction rows, all complete or flagged empty, none failed  (6360 complete, 0 empty)
-PASS  every file of the previous manifest.csv still has its recorded SHA-256  (145 files)
-PASS  every results file that existed before this export is unchanged (except the index files it rewrites)  (157 files before; changed: [])
+PASS  labram: every head-group supplement file except logits, chunks and arrays exported  (42 files)
+PASS  labram: head-group supplement 26 zero + 26 mean + 52 tracing + 312 patching = 416 target conditions, none failed or missing  (zero 26, mean 26, tracing 52, activation_patching 312, all 416)
+PASS  every file of the previous manifest.csv still has its recorded SHA-256  (234 files)
+PASS  every results file that existed before this export is unchanged (except the index files it rewrites)  (246 files before; changed: [])
 PASS  no raw logits, activation arrays or checkpoints exported
 PASS  cbramod: completed conditions = 670, none failed or missing
 PASS  cbramod: all_conditions.csv has 670 unique keys
