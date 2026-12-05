@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBraMod × LaBraM · inside two EEG models</title>
+<meta name="description" content="Interactive demo of zero ablation, mean ablation, causal tracing and activation patching in two fine-tuned EEG foundation models, with the recorded results.">
+<link rel="stylesheet" href="assets/css/explorer.css">
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="#/zero" title="start">CBraMod <span class="x">×</span> LaBraM</a>
+  <nav class="chapters" aria-label="chapters">
+    <a data-page="zero" href="#/zero"><b>01</b> <span class="full">Zero ablation</span></a>
+    <a data-page="mean" href="#/mean"><b>02</b> <span class="full">Mean ablation</span></a>
+    <a data-page="tracing" href="#/tracing"><b>03</b> <span class="full">Causal tracing</span></a>
+    <a data-page="patching" href="#/patching"><b>04</b> <span class="full">Activation patching</span></a>
+    <a data-page="findings" href="#/findings"><b>05</b> <span class="full">Findings</span></a>
+  </nav>
+  <button class="btn present" id="present-btn" title="step through this page in fullscreen (arrow keys)">Present</button>
+</header>
+<main id="page" tabindex="-1"><p class="muted" style="padding:40px 0">Loading the recorded results…</p></main>
+<footer class="site-foot">
+  <button class="linkbtn" data-drawer="intro">How the two models are built</button>
+  <button class="linkbtn" data-drawer="library">All result files</button>
+  <button class="linkbtn" data-drawer="verify">Verification</button>
+  <span class="muted" id="build-flag"></span>
+  <span class="muted">Recorded results of completed experiments (validation data); nothing is computed live.</span>
+</footer>
+<aside id="drawer" hidden aria-label="details"></aside>
+<div id="tooltip" role="tooltip" hidden></div>
+<noscript><p style="padding:40px">This explorer needs JavaScript (no network access is used).</p></noscript>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/arch.js"></script>
+<script src="assets/js/page_common.js"></script>
+<script src="assets/js/demo.js"></script>
+<script src="assets/js/findings.js"></script>
+<script src="assets/js/drawers.js"></script>
+<script src="assets/js/present.js"></script>
+<script src="assets/js/verify.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
