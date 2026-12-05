@@ -4,12 +4,16 @@ results/comparison/, and verify everything.
 
 Files are copied byte for byte (same numbers, column names and condition IDs); nothing is recomputed or rerun. Raw logits and
 training-mean arrays (.npz) and resume chunks stay local. Folder mapping: zero -> zero_ablation, mean -> mean_ablation,
-tracing -> causal_tracing, means/means_provenance.json -> mean_ablation/. Run from the repository root (conda env `ml`):
+tracing -> causal_tracing, means/means_provenance.json -> mean_ablation/. Activation patching (the fourth method): each model's
+activation_patching/seed_3407/validation/ -> <model>/activation_patching/, the cross-model tables and figures (written by the
+LaBraM notebook in its comparison/ folder) -> comparison/activation_patching/. Every results file that existed before an export
+must be byte-identical afterwards, except the index files this script rewrites. Run from the repository root (conda env `ml`):
 
     python results/export_results.py
 """
 import filecmp
 import hashlib
+import io
 import json
 import shutil
 from pathlib import Path
@@ -23,6 +27,10 @@ STUDIES = {'cbramod': ROOT / 'CBraMod-MI' / 'results' / 'final_three_methods' / 
            'labram': ROOT / 'LaBraM-MI' / 'results' / 'final_three_methods' / 'seed_3407' / 'validation'}
 MODEL = {'cbramod': 'CBraMod', 'labram': 'LaBraM-Base'}
 EXPECTED_CONDITIONS = {'cbramod': 670, 'labram': 662}
+PATCHING = {k: v.parent.parent.parent / 'activation_patching' / 'seed_3407' / 'validation' for k, v in STUDIES.items()}
+PATCHING_COMPARISON = PATCHING['labram'] / 'comparison'
+EXPECTED_PATCH_ROWS = {'cbramod': 6384, 'labram': 6360}          # target-direction rows of the plan (real patches)
+REWRITTEN = {'manifest.csv', 'export_verification.txt', 'comparison/README.md'}           # index files this script rewrites
 FOLDERS = {'baseline': 'baseline', 'zero': 'zero_ablation', 'mean': 'mean_ablation', 'tracing': 'causal_tracing', 'means': 'mean_ablation'}
 METHOD_DIR = {'zero': 'zero_ablation', 'mean': 'mean_ablation'}
 CLASSES = ['left_fist', 'right_fist', 'both_fists', 'both_feet']
@@ -47,6 +55,15 @@ def sha256(path):
 
 
 # ---- 1. byte-for-byte export --------------------------------------------------------------------------------------------
+def local_only(rel):
+    return 'chunks' in rel.parts or 'logits' in rel.parts or rel.suffix in ('.npz', '.tmp')
+
+
+def snapshot():
+    """SHA-256 of every file now in results/ (to prove that an export leaves earlier results unchanged)."""
+    return {p.relative_to(OUT).as_posix(): sha256(p) for p in OUT.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+
+
 def export():
     rows = []
     for key, src in STUDIES.items():
@@ -58,6 +75,21 @@ def export():
             if 'chunks' in rel.parts or path.suffix in ('.npz', '.tmp'):
                 continue                                         # raw logits, activation arrays, resume chunks: local only
             dest = OUT / key / (Path(FOLDERS[rel.parts[0]], *rel.parts[1:]) if len(rel.parts) > 1 else rel)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dest)
+            rows.append(dict(file=dest.relative_to(OUT).as_posix(), source=path.relative_to(ROOT).as_posix(), bytes=path.stat().st_size,
+                             sha256=sha256(path)))
+    for key, src in PATCHING.items():
+        config = json.loads((src / 'run_config.json').read_text())
+        check(f'{key}: activation patching complete and independently verified', config['final']['status'] == 'complete'
+              and config['final']['all_checks_passed'] and config['verification']['passed'],
+              f"{config['verification']['n_checks']} verification checks")
+        for path in sorted(p for p in src.rglob('*') if p.is_file()):
+            rel = path.relative_to(src)
+            if local_only(rel):
+                continue
+            dest = (OUT / 'comparison' / 'activation_patching' / Path(*rel.parts[1:]) if rel.parts[0] == 'comparison'
+                    else OUT / key / 'activation_patching' / rel)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, dest)
             rows.append(dict(file=dest.relative_to(OUT).as_posix(), source=path.relative_to(ROOT).as_posix(), bytes=path.stat().st_size,
@@ -225,7 +257,10 @@ def comparison_readme(tables):
              '| `single_heads.csv` | summary over each model\'s single heads (CBraMod 96, LaBraM 120) per method and α |',
              '| `tracing_corruption.csv` | causal-tracing noise and the corruption it causes, per model and α |',
              '| `tracing_components.csv` | causal-tracing restoration of the same components, plus the 13 positive controls |',
-             '| `paired_contrasts.csv` | the two predefined contrasts (all FFNs − all heads; L01 FFN − L01 heads) per method and α |', '',
+             '| `paired_contrasts.csv` | the two predefined contrasts (all FFNs − all heads; L01 FFN − L01 heads) per method and α |',
+             '| `activation_patching/` | activation patching: `cohort.csv` (identical pairs in both models), `main_primary.csv`, `main_exploratory.csv`, '
+             '`residual_primary_mean.csv` (common targets: each model, LaBraM − CBraMod difference, paired subject-bootstrap CI), '
+             '`selected_heads.csv`, `figures/` (both models on shared scales); copied from the LaBraM notebook\'s output |', '',
              '**Components.** CBraMod attention per layer = 4 spatial + 4 temporal heads (`Lxx-ST-ALL`); LaBraM-Base attention per block = 10 heads '
              '(`Lxx-HEADS`). In each model, a layer\'s heads replace as many values per trial as that layer\'s FFN (CBraMod 51,200; '
              'LaBraM-Base 51,400). '
@@ -254,15 +289,32 @@ def build_comparison():
 
 
 # ---- 3. verification ----------------------------------------------------------------------------------------------------
-def verify(manifest, tables):
+def verify(manifest, tables, before, before_manifest):
     same = [filecmp.cmp(ROOT / r.source, OUT / r.file, shallow=False) and sha256(OUT / r.file) == r.sha256 for r in manifest.itertuples()]
     check('every exported file is byte-identical to its source (SHA-256 and full comparison)', all(same),
           f'{len(manifest)} files, {manifest.bytes.sum() / 2**20:.1f} MiB')
     for key, src in STUDIES.items():
         expected = {p.relative_to(src).as_posix() for p in src.rglob('*') if p.is_file() and 'chunks' not in p.relative_to(src).parts
                     and p.suffix not in ('.npz', '.tmp')}
-        exported = set(manifest[manifest.file.str.startswith(f'{key}/')].source.str.replace(src.relative_to(ROOT).as_posix() + '/', '', regex=False))
+        exported = set(manifest[manifest.file.str.startswith(f'{key}/') & ~manifest.file.str.startswith(f'{key}/activation_patching/')]
+                       .source.str.replace(src.relative_to(ROOT).as_posix() + '/', '', regex=False))
         check(f'{key}: every result file except raw logits / arrays / chunks exported', expected == exported, f'{len(exported)} files')
+    for key, src in PATCHING.items():
+        expected = {p.relative_to(src).as_posix() for p in src.rglob('*') if p.is_file() and not local_only(p.relative_to(src))}
+        exported = set(manifest.source[manifest.source.str.startswith(src.relative_to(ROOT).as_posix() + '/')]
+                       .str.replace(src.relative_to(ROOT).as_posix() + '/', '', regex=False))
+        check(f'{key}: every activation-patching file except logits, chunks and arrays exported', expected == exported, f'{len(exported)} files')
+        cov = pd.read_csv(OUT / key / 'activation_patching' / 'coverage.csv')
+        check(f'{key}: activation patching {EXPECTED_PATCH_ROWS[key]} target-direction rows, all complete or flagged empty, none failed',
+              int(cov.planned_rows.sum()) == int(cov.rows.sum()) == EXPECTED_PATCH_ROWS[key] and int((cov.complete + cov['empty']).sum()) == EXPECTED_PATCH_ROWS[key]
+              and int(cov.failed.sum()) == 0 and int(cov.not_run.sum()) == 0, f'{int(cov.complete.sum())} complete, {int(cov["empty"].sum())} empty')
+    after = snapshot()
+    previous = pd.read_csv(io.StringIO(before_manifest)) if before_manifest else pd.DataFrame(columns=['file', 'sha256'])
+    check('every file of the previous manifest.csv still has its recorded SHA-256', all(after.get(r.file) == r.sha256 for r in previous.itertuples()),
+          f'{len(previous)} files')
+    changed = sorted(f for f, h in before.items() if f not in REWRITTEN and after.get(f) != h)
+    check('every results file that existed before this export is unchanged (except the index files it rewrites)', not changed,
+          f'{len(before)} files before; changed: {changed[:5]}')
     check('no raw logits, activation arrays or checkpoints exported',
           not any(p.suffix in ('.npz', '.npy', '.pth', '.pt', '.mdb', '.zip') for p in OUT.rglob('*') if p.is_file()))
     cc = tables['condition_counts.csv']
@@ -288,7 +340,9 @@ def verify(manifest, tables):
 
 
 if __name__ == '__main__':
+    BEFORE = snapshot()
+    BEFORE_MANIFEST = (OUT / 'manifest.csv').read_text() if (OUT / 'manifest.csv').is_file() else ''
     MANIFEST = export()
     TABLES = build_comparison()
-    verify(MANIFEST, TABLES)
+    verify(MANIFEST, TABLES, BEFORE, BEFORE_MANIFEST)
     print(f'exported {len(MANIFEST)} files; comparison tables: {", ".join(TABLES)}')

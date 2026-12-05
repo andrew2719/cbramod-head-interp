@@ -2,8 +2,8 @@
 
 ## Causal Intervention Results
 
-Zero ablation, mean ablation and causal tracing of the fine-tuned CBraMod and LaBraM-Base classifiers (PhysioNet-MI, seed 3407),
-validation split only (1734 trials, 19 subjects); the test split was not used. Tables, figures, configurations and verification
+Zero ablation, mean ablation, causal tracing and activation patching of the fine-tuned CBraMod and LaBraM-Base classifiers
+(PhysioNet-MI, seed 3407), validation split only (1734 trials, 19 subjects); the test split was not used. Tables, figures, configurations and verification
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
 
 **Baseline: clean validation performance** ([baseline.csv](results/comparison/baseline.csv))
@@ -14,13 +14,19 @@ reports are in [`results/`](results/README.md); side-by-side tables of both mode
 | LaBraM-Base | epoch 49 | 0.5935 | 0.5971 | 0.5946 | 0.4579 |
 
 **Completed conditions:** CBraMod 670 (161 zero, 161 mean, 174 + 174 tracing); LaBraM-Base 662 (159 zero, 159 mean, 172 + 172
-tracing); none failed or missing ([condition_counts.csv](results/comparison/condition_counts.csv)).
+tracing); none failed or missing ([condition_counts.csv](results/comparison/condition_counts.csv)). Activation patching: CBraMod 6384
+and LaBraM-Base 6360 target-direction rows (main sweep 4 primary + 8 exploratory directions, residual stream and 3 selected heads
+in the 4 primary directions), each with a control row from matched same-class donors (5357 of 5564 pairs matched); none
+failed, no direction empty
+([coverage.csv](results/cbramod/activation_patching/coverage.csv), [coverage.csv](results/labram/activation_patching/coverage.csv));
+2 of 228 subject strata are empty and 88 are below the cap of 30 pairs ([strata.csv](results/cbramod/activation_patching/pairs/strata.csv)).
 
 | | CBraMod | LaBraM-Base |
 |---|---|---|
 | Zero ablation | [results](results/cbramod/zero_ablation/) · [summary.csv](results/cbramod/zero_ablation/summary.csv) · [figures](results/cbramod/zero_ablation/figures/) · [notebook](notebooks/final_reproduction/01_zero_ablation.ipynb) | [results](results/labram/zero_ablation/) · [summary.csv](results/labram/zero_ablation/summary.csv) · [figures](results/labram/zero_ablation/figures/) · [notebook](notebooks/labram/02_zero_ablation.ipynb) |
 | Mean ablation | [results](results/cbramod/mean_ablation/) · [summary.csv](results/cbramod/mean_ablation/summary.csv) · [figures](results/cbramod/mean_ablation/figures/) · [notebook](notebooks/final_reproduction/02_mean_ablation.ipynb) | [results](results/labram/mean_ablation/) · [summary.csv](results/labram/mean_ablation/summary.csv) · [figures](results/labram/mean_ablation/figures/) · [notebook](notebooks/labram/03_mean_ablation.ipynb) |
 | Causal tracing | [results](results/cbramod/causal_tracing/) · [summary.csv](results/cbramod/causal_tracing/summary.csv) · [figures](results/cbramod/causal_tracing/figures/) · [notebook](notebooks/final_reproduction/03_causal_tracing.ipynb) | [results](results/labram/causal_tracing/) · [summary.csv](results/labram/causal_tracing/summary.csv) · [figures](results/labram/causal_tracing/figures/) · [notebook](notebooks/labram/04_causal_tracing.ipynb) |
+| Activation patching | [results](results/cbramod/activation_patching/) · [aggregate_primary.csv](results/cbramod/activation_patching/main_primary/aggregate_primary.csv) · [figures](results/cbramod/activation_patching/figures/) · [notebook](notebooks/final_reproduction/04_activation_patching.ipynb) | [results](results/labram/activation_patching/) · [aggregate_primary.csv](results/labram/activation_patching/main_primary/aggregate_primary.csv) · [figures](results/labram/activation_patching/figures/) · [notebook](notebooks/labram/05_activation_patching.ipynb) |
 | All conditions | [all_conditions.csv](results/cbramod/all_conditions.csv) · [coverage.csv](results/cbramod/coverage.csv) · [targets.csv](results/cbramod/targets.csv) | [all_conditions.csv](results/labram/all_conditions.csv) · [coverage.csv](results/labram/coverage.csv) · [targets.csv](results/labram/targets.csv) |
 | Verification | [verification.txt](results/cbramod/verification.txt) · [run_config.json](results/cbramod/run_config.json) | [verification.txt](results/labram/verification.txt) · [run_config.json](results/labram/run_config.json) |
 | Fine-tuning | [notebook 03](notebooks/03_CBraMod_MI_explorer_simple_seeds.ipynb) | [notebook 01](notebooks/labram/01_LaBraM_MI_finetune.ipynb) |
@@ -28,6 +34,10 @@ tracing); none failed or missing ([condition_counts.csv](results/comparison/cond
 Causal tracing uses the same noise multipliers for both models (α = 3 and 5 times each model's own patch-embedding SD), but they
 cause different corruption-induced degradation: pooled validation balanced accuracy drops by 8.5 and 14.4 pp for CBraMod and by
 20.1 and 27.5 pp for LaBraM-Base ([tracing_corruption.csv](results/comparison/tracing_corruption.csv)).
+
+Activation patching uses one pair manifest for both models (same subject, base and source correctly classified by both models,
+margin gap ≥ 1 logit in both); transfer is reported as a fraction of each pair's clean gap. Both models side by side, with paired
+subject-bootstrap differences and shared figure scales: [`results/comparison/activation_patching/`](results/comparison/activation_patching/).
 
 ## LaBraM-Base comparison model: fine-tuning (notebooks/labram)
 
@@ -206,3 +216,21 @@ done
 
 Outputs and index: `LaBraM-MI/results/final_three_methods/seed_3407/validation/START_HERE.md`. Independent check (fresh process):
 `python notebooks/labram/verify_results.py LaBraM-MI/results/final_three_methods/seed_3407/validation LaBraM-MI/results/physionet_mi_4class/seed_3407`.
+
+## Activation patching (notebooks final_reproduction/04 and labram/05, validation only)
+
+Natural cross-trial activation patching ([plan](activation_patching_plan.md)): a clean source trial's activations replace one target
+of a base trial of another class (same subject); a same-class donor gives the matched control. Main sweep over each model's
+`targets.csv` (4 primary directions, left ↔ right fist and both fists ↔ both feet within a run, and 8 exploratory cross-run
+directions), residual stream at 13 depths × (full, 64 electrodes, 4 seconds), and 3 selected heads (pattern / value / position
+patches). Shared code: `final_reproduction/patching_common.py`; each notebook resumes from chunks with a matching fingerprint.
+
+```bash
+conda activate ml
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/final_reproduction/04_activation_patching.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/labram/05_activation_patching.ipynb
+python notebooks/final_reproduction/verify_patching.py      # independent recomputation from the saved logits
+python results/export_results.py                            # export to results/ and verify
+```
+
+Outputs (local only): `CBraMod-MI/results/activation_patching/seed_3407/validation/` and `LaBraM-MI/results/activation_patching/seed_3407/validation/`.

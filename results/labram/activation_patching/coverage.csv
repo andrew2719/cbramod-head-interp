@@ -1,0 +1,5 @@
+family,directions,targets_per_direction,planned_rows,rows,complete,empty,not_run,failed,control_rows,pairs,matched_pairs
+main_primary,4,159,636,636,636,0,0,0,636,1866,1810
+residual,4,897,3588,3588,3588,0,0,0,3588,360,339
+selected_heads,4,216,864,864,864,0,0,0,864,694,660
+main_exploratory,8,159,1272,1272,1272,0,0,0,1272,3698,3547

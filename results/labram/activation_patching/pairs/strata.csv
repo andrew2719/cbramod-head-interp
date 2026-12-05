@@ -1,0 +1,229 @@
+family,direction,subject_id,n_same_run_candidates,n_jointly_correct,n_gap_below_1_cbramod_only,n_gap_below_1_labram_only,n_gap_below_1_both,n_eligible,n_selected,n_matched_control,n_residual_subset,n_selected_head_subset,stratum_status
+primary,left_fist<-right_fist,S071,168,97,0,0,0,97,30,30,5,10,full
+primary,left_fist<-right_fist,S072,168,54,0,0,0,54,30,30,5,10,full
+primary,left_fist<-right_fist,S073,168,89,0,0,0,89,30,30,5,10,full
+primary,left_fist<-right_fist,S074,168,82,0,0,0,82,30,30,5,10,full
+primary,left_fist<-right_fist,S075,168,48,0,0,0,48,30,30,5,10,full
+primary,left_fist<-right_fist,S076,168,32,0,0,0,32,30,30,5,10,full
+primary,left_fist<-right_fist,S077,168,53,0,0,0,53,30,27,5,10,full
+primary,left_fist<-right_fist,S078,168,4,0,0,0,4,4,4,4,4,undersized (< 30 eligible)
+primary,left_fist<-right_fist,S079,168,63,0,0,0,63,30,30,5,10,full
+primary,left_fist<-right_fist,S080,168,30,0,0,0,30,30,30,5,10,full
+primary,left_fist<-right_fist,S081,168,99,0,0,0,99,30,30,5,10,full
+primary,left_fist<-right_fist,S082,168,77,0,0,0,77,30,30,5,10,full
+primary,left_fist<-right_fist,S083,168,0,0,0,0,0,0,0,0,0,empty
+primary,left_fist<-right_fist,S084,168,56,0,0,0,56,30,25,5,10,full
+primary,left_fist<-right_fist,S085,168,79,0,0,0,79,30,30,5,10,full
+primary,left_fist<-right_fist,S086,168,134,0,0,0,134,30,30,5,10,full
+primary,left_fist<-right_fist,S087,168,4,0,0,0,4,4,2,4,4,undersized (< 30 eligible)
+primary,left_fist<-right_fist,S088,270,31,0,0,0,31,30,30,5,10,full
+primary,left_fist<-right_fist,S089,168,86,0,0,0,86,30,30,5,10,full
+primary,right_fist<-left_fist,S071,168,97,0,0,0,97,30,30,5,10,full
+primary,right_fist<-left_fist,S072,168,54,0,0,0,54,30,30,5,10,full
+primary,right_fist<-left_fist,S073,168,89,0,0,0,89,30,30,5,10,full
+primary,right_fist<-left_fist,S074,168,82,0,0,0,82,30,30,5,10,full
+primary,right_fist<-left_fist,S075,168,48,0,0,0,48,30,26,5,10,full
+primary,right_fist<-left_fist,S076,168,32,0,0,0,32,30,30,5,10,full
+primary,right_fist<-left_fist,S077,168,53,0,0,0,53,30,30,5,10,full
+primary,right_fist<-left_fist,S078,168,4,0,0,0,4,4,4,4,4,undersized (< 30 eligible)
+primary,right_fist<-left_fist,S079,168,63,0,0,0,63,30,30,5,10,full
+primary,right_fist<-left_fist,S080,168,30,0,0,0,30,30,30,5,10,full
+primary,right_fist<-left_fist,S081,168,99,0,0,0,99,30,30,5,10,full
+primary,right_fist<-left_fist,S082,168,77,0,0,0,77,30,30,5,10,full
+primary,right_fist<-left_fist,S083,168,0,0,0,0,0,0,0,0,0,empty
+primary,right_fist<-left_fist,S084,168,56,0,0,0,56,30,30,5,10,full
+primary,right_fist<-left_fist,S085,168,79,0,0,0,79,30,30,5,10,full
+primary,right_fist<-left_fist,S086,168,134,0,0,0,134,30,30,5,10,full
+primary,right_fist<-left_fist,S087,168,4,0,0,0,4,4,2,4,4,undersized (< 30 eligible)
+primary,right_fist<-left_fist,S088,270,31,0,0,0,31,30,30,5,10,full
+primary,right_fist<-left_fist,S089,168,86,0,0,0,86,30,30,5,10,full
+primary,both_fists<-both_feet,S071,168,26,0,0,0,26,26,26,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S072,168,50,0,0,0,50,30,30,5,10,full
+primary,both_fists<-both_feet,S073,168,12,0,0,0,12,12,8,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S074,168,24,0,0,0,24,24,20,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S075,168,2,0,0,0,2,2,0,2,2,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S076,168,7,0,0,0,7,7,2,5,7,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S077,168,15,0,0,0,15,15,15,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S078,168,35,3,0,0,32,30,30,5,10,full
+primary,both_fists<-both_feet,S079,168,24,0,0,0,24,24,18,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S080,168,28,0,0,0,28,28,28,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S081,168,54,0,1,0,53,30,30,5,10,full
+primary,both_fists<-both_feet,S082,168,47,0,0,0,47,30,30,5,10,full
+primary,both_fists<-both_feet,S083,168,82,1,0,0,81,30,30,5,10,full
+primary,both_fists<-both_feet,S084,168,51,0,0,0,51,30,30,5,10,full
+primary,both_fists<-both_feet,S085,168,49,0,0,0,49,30,30,5,10,full
+primary,both_fists<-both_feet,S086,168,56,0,0,0,56,30,30,5,10,full
+primary,both_fists<-both_feet,S087,168,19,0,0,0,19,19,19,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S088,270,18,0,0,0,18,18,18,5,10,undersized (< 30 eligible)
+primary,both_fists<-both_feet,S089,168,61,0,0,0,61,30,30,5,10,full
+primary,both_feet<-both_fists,S071,168,26,0,0,0,26,26,26,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S072,168,50,0,0,0,50,30,30,5,10,full
+primary,both_feet<-both_fists,S073,168,12,0,0,0,12,12,10,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S074,168,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S075,168,2,0,0,0,2,2,2,2,2,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S076,168,7,0,0,0,7,7,5,5,7,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S077,168,15,0,0,0,15,15,10,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S078,168,35,3,0,0,32,30,30,5,10,full
+primary,both_feet<-both_fists,S079,168,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S080,168,28,0,0,0,28,28,24,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S081,168,54,0,1,0,53,30,30,5,10,full
+primary,both_feet<-both_fists,S082,168,47,0,0,0,47,30,30,5,10,full
+primary,both_feet<-both_fists,S083,168,82,1,0,0,81,30,30,5,10,full
+primary,both_feet<-both_fists,S084,168,51,0,0,0,51,30,30,5,10,full
+primary,both_feet<-both_fists,S085,168,49,0,0,0,49,30,30,5,10,full
+primary,both_feet<-both_fists,S086,168,56,0,0,0,56,30,30,5,10,full
+primary,both_feet<-both_fists,S087,168,19,0,0,0,19,19,13,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S088,270,18,0,0,0,18,18,18,5,10,undersized (< 30 eligible)
+primary,both_feet<-both_fists,S089,168,61,0,0,0,61,30,30,5,10,full
+exploratory,left_fist<-both_fists,S071,169,29,0,0,0,29,29,29,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S072,162,70,0,0,0,70,30,30,5,10,full
+exploratory,left_fist<-both_fists,S073,176,26,0,0,0,26,26,26,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S074,184,39,0,0,0,39,30,30,5,10,full
+exploratory,left_fist<-both_fists,S075,154,8,0,0,0,8,8,8,5,8,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S076,177,11,0,0,0,11,11,11,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S077,154,30,0,0,0,30,30,30,5,10,full
+exploratory,left_fist<-both_fists,S078,169,8,1,0,0,7,7,7,5,7,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S079,154,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S080,184,42,0,0,0,42,30,30,5,10,full
+exploratory,left_fist<-both_fists,S081,161,89,0,0,0,89,30,30,5,10,full
+exploratory,left_fist<-both_fists,S082,184,60,0,0,0,60,30,30,5,10,full
+exploratory,left_fist<-both_fists,S083,162,5,0,0,0,5,5,0,5,5,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S084,168,45,0,1,0,44,30,29,5,10,full
+exploratory,left_fist<-both_fists,S085,176,32,0,0,0,32,30,30,5,10,full
+exploratory,left_fist<-both_fists,S086,154,94,0,0,0,94,30,30,5,10,full
+exploratory,left_fist<-both_fists,S087,168,17,2,0,0,15,15,10,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S088,281,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_fists,S089,192,78,0,0,0,78,30,30,5,10,full
+exploratory,left_fist<-both_feet,S071,161,100,0,0,0,100,30,30,5,10,full
+exploratory,left_fist<-both_feet,S072,168,74,1,0,0,73,30,30,5,10,full
+exploratory,left_fist<-both_feet,S073,169,49,0,0,0,49,30,30,5,10,full
+exploratory,left_fist<-both_feet,S074,176,76,0,0,0,76,30,30,5,10,full
+exploratory,left_fist<-both_feet,S075,176,18,0,0,0,18,18,18,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S076,168,20,0,0,0,20,20,20,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S077,161,34,0,0,0,34,30,26,5,10,full
+exploratory,left_fist<-both_feet,S078,176,4,0,0,0,4,4,4,4,4,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S079,176,52,0,0,0,52,30,30,5,10,full
+exploratory,left_fist<-both_feet,S080,161,29,0,0,0,29,29,29,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S081,169,52,0,0,0,52,30,30,5,10,full
+exploratory,left_fist<-both_feet,S082,161,89,0,0,0,89,30,30,5,10,full
+exploratory,left_fist<-both_feet,S083,168,2,0,0,0,2,2,0,2,2,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S084,177,33,1,0,0,32,30,25,5,10,full
+exploratory,left_fist<-both_feet,S085,169,91,0,0,0,91,30,30,5,10,full
+exploratory,left_fist<-both_feet,S086,176,81,0,0,0,81,30,30,5,10,full
+exploratory,left_fist<-both_feet,S087,162,7,0,0,0,7,7,2,5,7,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S088,270,18,0,0,0,18,18,18,5,10,undersized (< 30 eligible)
+exploratory,left_fist<-both_feet,S089,168,68,0,0,0,68,30,30,5,10,full
+exploratory,right_fist<-both_fists,S071,176,22,0,0,0,22,22,22,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S072,168,33,0,0,0,33,30,30,5,10,full
+exploratory,right_fist<-both_fists,S073,169,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S074,161,22,0,0,0,22,22,22,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S075,161,4,0,0,0,4,4,3,4,4,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S076,168,14,0,0,0,14,14,14,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S077,176,37,0,0,0,37,30,30,5,10,full
+exploratory,right_fist<-both_fists,S078,161,26,0,1,0,25,25,25,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S079,161,29,0,0,0,29,29,29,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S080,176,32,0,0,0,32,30,30,5,10,full
+exploratory,right_fist<-both_fists,S081,169,97,0,0,0,97,30,30,5,10,full
+exploratory,right_fist<-both_fists,S082,176,43,0,0,0,43,30,30,5,10,full
+exploratory,right_fist<-both_fists,S083,168,19,0,0,0,19,19,12,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S084,162,74,1,0,0,73,30,30,5,10,full
+exploratory,right_fist<-both_fists,S085,169,40,0,0,0,40,30,30,5,10,full
+exploratory,right_fist<-both_fists,S086,161,96,0,1,0,95,30,30,5,10,full
+exploratory,right_fist<-both_fists,S087,177,10,0,0,0,10,10,4,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_fists,S088,270,30,0,0,0,30,30,30,5,10,full
+exploratory,right_fist<-both_fists,S089,168,76,0,0,0,76,30,30,5,10,full
+exploratory,right_fist<-both_feet,S071,169,86,0,0,0,86,30,30,5,10,full
+exploratory,right_fist<-both_feet,S072,177,36,0,0,0,36,30,30,5,10,full
+exploratory,right_fist<-both_feet,S073,161,41,0,0,0,41,30,30,5,10,full
+exploratory,right_fist<-both_feet,S074,154,52,0,0,0,52,30,30,5,10,full
+exploratory,right_fist<-both_feet,S075,184,8,0,0,0,8,8,6,5,8,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S076,162,21,0,0,0,21,21,21,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S077,184,50,0,0,0,50,30,30,5,10,full
+exploratory,right_fist<-both_feet,S078,169,16,0,0,0,16,16,16,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S079,184,70,0,0,0,70,30,30,5,10,full
+exploratory,right_fist<-both_feet,S080,154,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S081,176,64,0,0,0,64,30,30,5,10,full
+exploratory,right_fist<-both_feet,S082,154,58,0,0,0,58,30,30,5,10,full
+exploratory,right_fist<-both_feet,S083,177,16,0,0,0,16,16,10,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S084,168,69,2,0,0,67,30,30,5,10,full
+exploratory,right_fist<-both_feet,S085,161,119,0,0,0,119,30,30,5,10,full
+exploratory,right_fist<-both_feet,S086,184,80,0,0,0,80,30,30,5,10,full
+exploratory,right_fist<-both_feet,S087,168,5,0,1,0,4,4,3,4,4,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S088,262,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,right_fist<-both_feet,S089,147,71,0,0,0,71,30,30,5,10,full
+exploratory,both_fists<-left_fist,S071,169,29,0,0,0,29,29,29,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S072,162,70,0,0,0,70,30,30,5,10,full
+exploratory,both_fists<-left_fist,S073,176,26,0,0,0,26,26,18,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S074,184,39,0,0,0,39,30,26,5,10,full
+exploratory,both_fists<-left_fist,S075,154,8,0,0,0,8,8,0,5,8,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S076,177,11,0,0,0,11,11,4,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S077,154,30,0,0,0,30,30,30,5,10,full
+exploratory,both_fists<-left_fist,S078,169,8,1,0,0,7,7,7,5,7,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S079,154,24,0,0,0,24,24,19,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S080,184,42,0,0,0,42,30,30,5,10,full
+exploratory,both_fists<-left_fist,S081,161,89,0,0,0,89,30,30,5,10,full
+exploratory,both_fists<-left_fist,S082,184,60,0,0,0,60,30,30,5,10,full
+exploratory,both_fists<-left_fist,S083,162,5,0,0,0,5,5,5,5,5,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S084,168,45,0,1,0,44,30,30,5,10,full
+exploratory,both_fists<-left_fist,S085,176,32,0,0,0,32,30,30,5,10,full
+exploratory,both_fists<-left_fist,S086,154,94,0,0,0,94,30,30,5,10,full
+exploratory,both_fists<-left_fist,S087,168,17,2,0,0,15,15,15,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S088,281,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-left_fist,S089,192,78,0,0,0,78,30,30,5,10,full
+exploratory,both_fists<-right_fist,S071,176,22,0,0,0,22,22,22,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S072,168,33,0,0,0,33,30,30,5,10,full
+exploratory,both_fists<-right_fist,S073,169,24,0,0,0,24,24,18,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S074,161,22,0,0,0,22,22,16,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S075,161,4,0,0,0,4,4,0,4,4,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S076,168,14,0,0,0,14,14,6,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S077,176,37,0,0,0,37,30,30,5,10,full
+exploratory,both_fists<-right_fist,S078,161,26,0,1,0,25,25,25,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S079,161,29,0,0,0,29,29,23,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S080,176,32,0,0,0,32,30,30,5,10,full
+exploratory,both_fists<-right_fist,S081,169,97,0,0,0,97,30,30,5,10,full
+exploratory,both_fists<-right_fist,S082,176,43,0,0,0,43,30,30,5,10,full
+exploratory,both_fists<-right_fist,S083,168,19,0,0,0,19,19,19,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S084,162,74,1,0,0,73,30,30,5,10,full
+exploratory,both_fists<-right_fist,S085,169,40,0,0,0,40,30,30,5,10,full
+exploratory,both_fists<-right_fist,S086,161,96,0,1,0,95,30,30,5,10,full
+exploratory,both_fists<-right_fist,S087,177,10,0,0,0,10,10,10,5,10,undersized (< 30 eligible)
+exploratory,both_fists<-right_fist,S088,270,30,0,0,0,30,30,30,5,10,full
+exploratory,both_fists<-right_fist,S089,168,76,0,0,0,76,30,30,5,10,full
+exploratory,both_feet<-left_fist,S071,161,100,0,0,0,100,30,30,5,10,full
+exploratory,both_feet<-left_fist,S072,168,74,1,0,0,73,30,30,5,10,full
+exploratory,both_feet<-left_fist,S073,169,49,0,0,0,49,30,28,5,10,full
+exploratory,both_feet<-left_fist,S074,176,76,0,0,0,76,30,30,5,10,full
+exploratory,both_feet<-left_fist,S075,176,18,0,0,0,18,18,12,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S076,168,20,0,0,0,20,20,18,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S077,161,34,0,0,0,34,30,27,5,10,full
+exploratory,both_feet<-left_fist,S078,176,4,0,0,0,4,4,4,4,4,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S079,176,52,0,0,0,52,30,30,5,10,full
+exploratory,both_feet<-left_fist,S080,161,29,0,0,0,29,29,26,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S081,169,52,0,0,0,52,30,30,5,10,full
+exploratory,both_feet<-left_fist,S082,161,89,0,0,0,89,30,30,5,10,full
+exploratory,both_feet<-left_fist,S083,168,2,0,0,0,2,2,2,2,2,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S084,177,33,1,0,0,32,30,30,5,10,full
+exploratory,both_feet<-left_fist,S085,169,91,0,0,0,91,30,30,5,10,full
+exploratory,both_feet<-left_fist,S086,176,81,0,0,0,81,30,30,5,10,full
+exploratory,both_feet<-left_fist,S087,162,7,0,0,0,7,7,5,5,7,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S088,270,18,0,0,0,18,18,18,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-left_fist,S089,168,68,0,0,0,68,30,30,5,10,full
+exploratory,both_feet<-right_fist,S071,169,86,0,0,0,86,30,30,5,10,full
+exploratory,both_feet<-right_fist,S072,177,36,0,0,0,36,30,30,5,10,full
+exploratory,both_feet<-right_fist,S073,161,41,0,0,0,41,30,25,5,10,full
+exploratory,both_feet<-right_fist,S074,154,52,0,0,0,52,30,30,5,10,full
+exploratory,both_feet<-right_fist,S075,184,8,0,0,0,8,8,2,5,8,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S076,162,21,0,0,0,21,21,18,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S077,184,50,0,0,0,50,30,26,5,10,full
+exploratory,both_feet<-right_fist,S078,169,16,0,0,0,16,16,16,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S079,184,70,0,0,0,70,30,30,5,10,full
+exploratory,both_feet<-right_fist,S080,154,24,0,0,0,24,24,22,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S081,176,64,0,0,0,64,30,30,5,10,full
+exploratory,both_feet<-right_fist,S082,154,58,0,0,0,58,30,30,5,10,full
+exploratory,both_feet<-right_fist,S083,177,16,0,0,0,16,16,16,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S084,168,69,2,0,0,67,30,30,5,10,full
+exploratory,both_feet<-right_fist,S085,161,119,0,0,0,119,30,30,5,10,full
+exploratory,both_feet<-right_fist,S086,184,80,0,0,0,80,30,30,5,10,full
+exploratory,both_feet<-right_fist,S087,168,5,0,1,0,4,4,3,4,4,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S088,262,24,0,0,0,24,24,24,5,10,undersized (< 30 eligible)
+exploratory,both_feet<-right_fist,S089,147,71,0,0,0,71,30,30,5,10,full

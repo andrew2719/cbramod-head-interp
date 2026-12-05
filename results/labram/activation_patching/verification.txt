@@ -1,0 +1,35 @@
+Independent verification of the labram activation-patching results, 2026-12-05T00:49:31+00:00 (33 checks, all passed)
+
+PASS  labram: notebook checks all passed and run complete  (51 notebook checks)
+PASS  labram: pairs jointly correct, same subject, run rule, gap >= 1 in both models (recomputed)  (5564 pairs)
+PASS  labram: control donors distinct, same class / subject / run, jointly correct  (5357 matched, 207 unmatched)
+PASS  labram: pair manifest identical in both model folders
+PASS  labram/main_primary: logits file hash, chunks merge to it, pair order and shapes  (1866 pairs x 159 targets, 59 chunks)
+PASS  labram/main_primary: control logits NaN exactly for unmatched pairs
+PASS  labram/main_primary: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.9e-10)
+PASS  labram/main_primary: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.9e-10)
+PASS  labram/main_primary: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  labram/main_primary: equal-weight aggregate of the 4 primary directions recomputed  (point 3.6e-10, CI 4.1e-10)
+PASS  labram/main_primary: coverage 159 targets x 4 directions = 636 rows  (636 complete)
+PASS  labram/residual: logits file hash, chunks merge to it, pair order and shapes  (360 pairs x 897 targets, 12 chunks)
+PASS  labram/residual: control logits NaN exactly for unmatched pairs
+PASS  labram/residual: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.9e-10)
+PASS  labram/residual: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.4e-10)
+PASS  labram/residual: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  labram/residual: equal-weight aggregate of the 4 primary directions recomputed  (point 9.0e-11, CI 1.4e-10)
+PASS  labram/residual: coverage 897 targets x 4 directions = 3588 rows  (3588 complete)
+PASS  labram/selected_heads: logits file hash, chunks merge to it, pair order and shapes  (694 pairs x 216 targets, 22 chunks)
+PASS  labram/selected_heads: control logits NaN exactly for unmatched pairs
+PASS  labram/selected_heads: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.7e-10)
+PASS  labram/selected_heads: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 9.7e-11)
+PASS  labram/selected_heads: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  labram/selected_heads: equal-weight aggregate of the 4 primary directions recomputed  (point 4.9e-11, CI 4.7e-11)
+PASS  labram/selected_heads: coverage 216 targets x 4 directions = 864 rows  (864 complete)
+PASS  labram/main_exploratory: logits file hash, chunks merge to it, pair order and shapes  (3698 pairs x 159 targets, 116 chunks)
+PASS  labram/main_exploratory: control logits NaN exactly for unmatched pairs
+PASS  labram/main_exploratory: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 5.0e-10)
+PASS  labram/main_exploratory: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.8e-10)
+PASS  labram/main_exploratory: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  labram/main_exploratory: coverage 159 targets x 8 directions = 1272 rows  (1272 complete)
+PASS  labram: selected heads = top 3 of the recomputed ranking  (L05-H10, L05-H03, L06-H06)
+PASS  comparison: both models and the paired-bootstrap difference (main primary, common targets) recomputed  (max relative deviation 2.7e-10)

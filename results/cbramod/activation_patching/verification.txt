@@ -1,0 +1,34 @@
+Independent verification of the cbramod activation-patching results, 2026-12-05T00:49:31+00:00 (32 checks, all passed)
+
+PASS  cbramod: notebook checks all passed and run complete  (47 notebook checks)
+PASS  cbramod: pairs jointly correct, same subject, run rule, gap >= 1 in both models (recomputed)  (5564 pairs)
+PASS  cbramod: control donors distinct, same class / subject / run, jointly correct  (5357 matched, 207 unmatched)
+PASS  cbramod: pair manifest identical in both model folders
+PASS  cbramod/main_primary: logits file hash, chunks merge to it, pair order and shapes  (1866 pairs x 161 targets, 59 chunks)
+PASS  cbramod/main_primary: control logits NaN exactly for unmatched pairs
+PASS  cbramod/main_primary: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.9e-10)
+PASS  cbramod/main_primary: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.9e-10)
+PASS  cbramod/main_primary: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 4.9e-11)
+PASS  cbramod/main_primary: equal-weight aggregate of the 4 primary directions recomputed  (point 4.6e-10, CI 4.8e-10)
+PASS  cbramod/main_primary: coverage 161 targets x 4 directions = 644 rows  (644 complete)
+PASS  cbramod/residual: logits file hash, chunks merge to it, pair order and shapes  (360 pairs x 897 targets, 12 chunks)
+PASS  cbramod/residual: control logits NaN exactly for unmatched pairs
+PASS  cbramod/residual: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 5.0e-10)
+PASS  cbramod/residual: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.5e-10)
+PASS  cbramod/residual: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  cbramod/residual: equal-weight aggregate of the 4 primary directions recomputed  (point 4.4e-10, CI 4.3e-10)
+PASS  cbramod/residual: coverage 897 targets x 4 directions = 3588 rows  (3588 complete)
+PASS  cbramod/selected_heads: logits file hash, chunks merge to it, pair order and shapes  (694 pairs x 216 targets, 22 chunks)
+PASS  cbramod/selected_heads: control logits NaN exactly for unmatched pairs
+PASS  cbramod/selected_heads: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 4.6e-10)
+PASS  cbramod/selected_heads: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 5.0e-11)
+PASS  cbramod/selected_heads: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  cbramod/selected_heads: equal-weight aggregate of the 4 primary directions recomputed  (point 4.8e-11, CI 4.4e-11)
+PASS  cbramod/selected_heads: coverage 216 targets x 4 directions = 864 rows  (864 complete)
+PASS  cbramod/main_exploratory: logits file hash, chunks merge to it, pair order and shapes  (3698 pairs x 161 targets, 116 chunks)
+PASS  cbramod/main_exploratory: control logits NaN exactly for unmatched pairs
+PASS  cbramod/main_exploratory: summary point estimates, counts, flip rates and subject sums recomputed  (max relative deviation 5.0e-10)
+PASS  cbramod/main_exploratory: subject-bootstrap CIs recomputed (10,000 resamples, seed 7150)  (max 4.9e-10)
+PASS  cbramod/main_exploratory: exact sign-flip p (independent algorithm) and BH q recomputed  (p 5.0e-11, q 5.0e-11)
+PASS  cbramod/main_exploratory: coverage 161 targets x 8 directions = 1288 rows  (1288 complete)
+PASS  cbramod: selected heads = top 3 of the recomputed ranking  (L01-T-H03, L04-T-H04, L10-T-H03)

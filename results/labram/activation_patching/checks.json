@@ -1,0 +1,579 @@
+{
+  "split": "val",
+  "model": "labram",
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "n_checks": 51,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "official_code_cbramod_and_labram_at_pinned_commits_unmodified",
+      "passed": true,
+      "cbramod": "b9e961003214326972c567eff390e75b0287e32a",
+      "labram": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+      "unmodified": {
+        "cbramod": true,
+        "labram": true
+      }
+    },
+    {
+      "name": "architecture_statements_in_pinned_source",
+      "passed": true,
+      "missing": {},
+      "loader_divides_by_100": true
+    },
+    {
+      "name": "checkpoint_is_notebook01_selected_epoch49_file",
+      "passed": true,
+      "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+      "sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf"
+    },
+    {
+      "name": "finetuning_run_complete_full_mode_all_checks_passed",
+      "passed": true,
+      "n_checks": 21,
+      "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548"
+    },
+    {
+      "name": "validation_ids_labels_data_and_manifest_identical_to_the_cbramod_study",
+      "passed": true,
+      "manifest_identical": true,
+      "val_trial_ids_sha256": "95a56a968557f11549075a43e2dba16124881b866755c13c7be4d285c2414f59",
+      "val_data_sha256": "3b958f75fd795c943b88950a5a18052d2755276a9844aef4a69fdda760138318",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4"
+    },
+    {
+      "name": "split_sizes_6300_1734_19_no_overlap",
+      "passed": true,
+      "train_trials": 6300,
+      "val_trials": 1734,
+      "val_subjects": 19,
+      "eligible_subjects": 19
+    },
+    {
+      "name": "architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits",
+      "passed": true,
+      "input": [
+        64,
+        4,
+        200
+      ],
+      "patch_embedding": [
+        256,
+        200
+      ],
+      "tokens": 257,
+      "features": 200,
+      "layers": 12,
+      "heads": [
+        10
+      ],
+      "head_dim": 20,
+      "ffn_hidden": 800,
+      "classifier_input": [
+        64,
+        4,
+        200
+      ],
+      "logits": [
+        4
+      ]
+    },
+    {
+      "name": "strict_load_weights_equal_the_checkpoint",
+      "passed": true,
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "tensors": 227
+    },
+    {
+      "name": "clean_baseline_matches_notebook01_validation_logits",
+      "passed": true,
+      "max_abs_err": 1.621246337890625e-05,
+      "bitwise": false,
+      "note": "notebook 01 ran on the Explorer V100 (batch 64); here the local GPU (batch 32)"
+    },
+    {
+      "name": "clean_validation_ba_f1_kappa_reproduce",
+      "passed": true,
+      "ours": {
+        "ba": "0.59347",
+        "f1": "0.59458",
+        "kappa": "0.45792"
+      },
+      "expected": {
+        "ba": "0.59347",
+        "f1": "0.59458",
+        "kappa": "0.45792"
+      }
+    },
+    {
+      "name": "clean_logits_bit_identical_to_saved_baseline",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/validation/baseline/clean_logits.npz"
+    },
+    {
+      "name": "target_manifest_159_unique_ids_exact_membership",
+      "passed": true,
+      "n_targets": 159,
+      "families": {
+        "single_head": 120,
+        "layer_all_heads": 12,
+        "layer_ffn": 12,
+        "layer_heads_and_ffn": 12,
+        "network_all_heads": 1,
+        "network_ffn": 1,
+        "network_heads_and_ffn": 1
+      }
+    },
+    {
+      "name": "targets_csv_identical_to_rebuilt_manifest",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/validation/targets.csv",
+      "sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "shared_configuration_matches_run_config",
+      "passed": true,
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "targets_sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "reused_functions_identical_to_the_cbramod_study",
+      "passed": true,
+      "n_functions": 72,
+      "by_source": {
+        "final_engine": 52,
+        "03_causal_tracing": 20
+      },
+      "differing": [],
+      "adapted_or_new": [
+        "git_in",
+        "check_environment",
+        "check_provenance",
+        "load_data",
+        "load_model",
+        "clean_baseline",
+        "build_targets",
+        "shared_config",
+        "head_id",
+        "heads_view",
+        "attention_heads",
+        "intervene",
+        "capture_heads",
+        "group_heads",
+        "group_intervention",
+        "ffn_replacement",
+        "ablation_ok",
+        "branch_change",
+        "without_docstring",
+        "code_functions",
+        "check_reuse",
+        "ablation_checks",
+        "run_pilot",
+        "merge_sweep",
+        "nonadditivity_definitions",
+        "paired_contrasts",
+        "site_module",
+        "site_name",
+        "restoration",
+        "restoration_ok",
+        "encoder_input",
+        "site_magnitudes",
+        "head_grid",
+        "family_grid",
+        "draw_head_grid",
+        "draw_family_grid",
+        "draw_layers",
+        "ablation_figures",
+        "ablation_readme"
+      ],
+      "source_sha256": {
+        "final_engine": "afe3a561c41a7fa353f7f757bdac4230f743d7b0ff6bd73b2f0b622c692a0550",
+        "03_causal_tracing": "ce0d31e2282aabaacf99433a9084435b76f67d72715d456c60fdf3258f1f60aa"
+      }
+    },
+    {
+      "name": "validation_ids_and_data_identical_to_the_plan_and_both_completed_studies",
+      "passed": true,
+      "val_trial_ids_sha256": "95a56a968557f11549075a43e2dba16124881b866755c13c7be4d285c2414f59",
+      "val_data_sha256": "3b958f75fd795c943b88950a5a18052d2755276a9844aef4a69fdda760138318",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "note": "the plan prints the data SHA-256 without the 4 characters \"ef4a\" (60 hex digits); the 64-digit value recorded by both completed studies is verified"
+    },
+    {
+      "name": "main_targets_are_the_completed_studys_targets_csv",
+      "passed": true,
+      "n_targets": 159,
+      "sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "position_test_electrode_order_equals_the_labram_channel_mapping",
+      "passed": true,
+      "electrodes": [
+        "FC5",
+        "FC3",
+        "FC1",
+        "FCz",
+        "FC2",
+        "FC4",
+        "FC6",
+        "C5",
+        "C3",
+        "C1",
+        "Cz",
+        "C2",
+        "C4",
+        "C6",
+        "CP5",
+        "CP3",
+        "CP1",
+        "CPz",
+        "CP2",
+        "CP4",
+        "CP6",
+        "Fp1",
+        "Fpz",
+        "Fp2",
+        "AF7",
+        "AF3",
+        "AFz",
+        "AF4",
+        "AF8",
+        "F7",
+        "F5",
+        "F3",
+        "F1",
+        "Fz",
+        "F2",
+        "F4",
+        "F6",
+        "F8",
+        "FT7",
+        "FT8",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "TP7",
+        "TP8",
+        "P7",
+        "P5",
+        "P3",
+        "P1",
+        "Pz",
+        "P2",
+        "P4",
+        "P6",
+        "P8",
+        "PO7",
+        "PO3",
+        "POz",
+        "PO4",
+        "PO8",
+        "O1",
+        "Oz",
+        "O2",
+        "Iz"
+      ]
+    },
+    {
+      "name": "position_test_block1_token_1_plus_4c_plus_s_is_electrode_c_second_s",
+      "passed": true,
+      "max_abs_err": 1.1641532182693481e-07
+    },
+    {
+      "name": "position_test_input_patch_c_s_moves_patch_token_4c_plus_s_most",
+      "passed": true,
+      "moved": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          1,
+          21
+        ],
+        [
+          31,
+          2,
+          126
+        ],
+        [
+          40,
+          0,
+          160
+        ],
+        [
+          63,
+          3,
+          255
+        ],
+        [
+          12,
+          3,
+          51
+        ]
+      ]
+    },
+    {
+      "name": "position_test_slices_and_classifier_reshape_use_token_1_plus_4c_plus_s",
+      "passed": true
+    },
+    {
+      "name": "cbramod_saved_clean_logits_match_its_run_config",
+      "passed": true,
+      "file": "CBraMod-MI/results/final_three_methods/seed_3407/validation/baseline/clean_logits.npz",
+      "sha256": "275daed1d27a80278c25904230c995b696b53462beb0156bbc3e596f8fa000bd"
+    },
+    {
+      "name": "labram_saved_clean_logits_match_its_run_config",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/validation/baseline/clean_logits.npz",
+      "sha256": "33dd0e95ef373a2cdea9c6beb37f0e45f5fc9a02f51258b8d11a31155503b57f"
+    },
+    {
+      "name": "own_clean_logits_recomputed_bit_identical_to_the_saved_ones",
+      "passed": true
+    },
+    {
+      "name": "pairs_jointly_correct_same_subject_run_rule_gap_at_least_1_unique_capped",
+      "passed": true,
+      "n_pairs": 5564,
+      "per_family": {
+        "exploratory": 3698,
+        "primary": 1866
+      }
+    },
+    {
+      "name": "control_donors_distinct_same_class_subject_run_jointly_correct",
+      "passed": true,
+      "n_matched": 5357,
+      "n_unmatched": 207
+    },
+    {
+      "name": "nested_subsets_5_within_10_within_30",
+      "passed": true
+    },
+    {
+      "name": "pair_manifest_identical_across_models",
+      "passed": true,
+      "sha256": "2844a62c239e3fef57ad7d53551f0446ace3307dd09e5d86f30272568fad81ae",
+      "other_model_manifest": "CBraMod-MI/results/activation_patching/seed_3407/validation/pairs/pair_manifest.csv"
+    },
+    {
+      "name": "pilot_hook_reconstruction_noop_all_heads",
+      "passed": true,
+      "max_abs_err": 0.0,
+      "bitwise": true
+    },
+    {
+      "name": "pilot_every_patched_run_checked_and_hooks_removed",
+      "passed": true,
+      "n_targets": 34,
+      "n_pairs": 16
+    },
+    {
+      "name": "pilot_base_to_base_identity",
+      "passed": true,
+      "max_abs_err": 0.0,
+      "bitwise_state_and_ffn_patches": true,
+      "bitwise_all": true
+    },
+    {
+      "name": "pilot_full_state_patch_recovers_source_logits_at_all_13_depths",
+      "passed": true,
+      "max_abs_err": 0.0,
+      "bitwise_depths": 13
+    },
+    {
+      "name": "pilot_clean_caches_unchanged_by_patched_runs",
+      "passed": true
+    },
+    {
+      "name": "pilot_conditions_independent_of_order",
+      "passed": true
+    },
+    {
+      "name": "pilot_weights_unchanged_and_no_hooks_left",
+      "passed": true
+    },
+    {
+      "name": "main_primary_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 1866,
+      "n_targets": 159,
+      "fingerprint_id": "79a704e0a5266420",
+      "batches": 59,
+      "resumed": 59
+    },
+    {
+      "name": "main_primary_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 2.0265579223632812e-06
+    },
+    {
+      "name": "residual_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 360,
+      "n_targets": 897,
+      "fingerprint_id": "cb3221d59327b09b",
+      "batches": 12,
+      "resumed": 12
+    },
+    {
+      "name": "residual_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 1.7881393432617188e-06
+    },
+    {
+      "name": "selected_heads_ranked_on_4_primary_directions_with_positive_denominators",
+      "passed": true,
+      "selected": [
+        "L05-H10",
+        "L05-H03",
+        "L06-H06"
+      ]
+    },
+    {
+      "name": "selected_heads_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 694,
+      "n_targets": 216,
+      "fingerprint_id": "4bc581bcd4944239",
+      "batches": 22,
+      "resumed": 22
+    },
+    {
+      "name": "selected_heads_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 2.384185791015625e-07
+    },
+    {
+      "name": "main_exploratory_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 3698,
+      "n_targets": 159,
+      "fingerprint_id": "5482630b0548340d",
+      "batches": 116,
+      "resumed": 116
+    },
+    {
+      "name": "main_exploratory_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 2.0265579223632812e-06
+    },
+    {
+      "name": "coverage_every_planned_target_direction_row_complete_or_flagged_empty",
+      "passed": true,
+      "coverage": [
+        {
+          "family": "main_primary",
+          "directions": 4,
+          "targets_per_direction": 159,
+          "planned_rows": 636,
+          "rows": 636,
+          "complete": 636,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 636,
+          "pairs": 1866,
+          "matched_pairs": 1810
+        },
+        {
+          "family": "residual",
+          "directions": 4,
+          "targets_per_direction": 897,
+          "planned_rows": 3588,
+          "rows": 3588,
+          "complete": 3588,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 3588,
+          "pairs": 360,
+          "matched_pairs": 339
+        },
+        {
+          "family": "selected_heads",
+          "directions": 4,
+          "targets_per_direction": 216,
+          "planned_rows": 864,
+          "rows": 864,
+          "complete": 864,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 864,
+          "pairs": 694,
+          "matched_pairs": 660
+        },
+        {
+          "family": "main_exploratory",
+          "directions": 8,
+          "targets_per_direction": 159,
+          "planned_rows": 1272,
+          "rows": 1272,
+          "complete": 1272,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 1272,
+          "pairs": 3698,
+          "matched_pairs": 3547
+        }
+      ]
+    },
+    {
+      "name": "selected_heads_pattern_plus_value_equals_full_source_AV",
+      "passed": true,
+      "max_abs_err": {
+        "L05-H10": 0.0,
+        "L05-H03": 0.0,
+        "L06-H06": 0.0
+      },
+      "bitwise": {
+        "L05-H10": true,
+        "L05-H03": true,
+        "L06-H06": true
+      },
+      "checked_in_sweep_batches": 6,
+      "max_abs_err_in_sweep": 0.0
+    },
+    {
+      "name": "pilot_logits_reproduced_by_the_full_sweeps",
+      "passed": true,
+      "n_logit_rows": 832,
+      "max_abs_err": 4.470348358154297e-06,
+      "bitwise": false
+    },
+    {
+      "name": "weights_unchanged_and_no_hooks_left_after_all_sweeps",
+      "passed": true
+    },
+    {
+      "name": "completed_study_files_all_older_than_the_first_patching_batch",
+      "passed": true,
+      "study": "LaBraM-MI/results/final_three_methods/seed_3407/validation"
+    },
+    {
+      "name": "both_models_complete_before_the_comparison",
+      "passed": true,
+      "models": [
+        "cbramod",
+        "labram"
+      ]
+    },
+    {
+      "name": "comparison_uses_the_identical_pair_manifest_of_both_models",
+      "passed": true,
+      "sha256": "2844a62c239e3fef57ad7d53551f0446ace3307dd09e5d86f30272568fad81ae"
+    }
+  ],
+  "updated_utc": "2026-12-05T00:49:29+00:00"
+}

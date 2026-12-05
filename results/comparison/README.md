@@ -13,6 +13,7 @@ Side-by-side values taken from the exported per-model tables (`../cbramod/`, `..
 | `tracing_corruption.csv` | causal-tracing noise and the corruption it causes, per model and α |
 | `tracing_components.csv` | causal-tracing restoration of the same components, plus the 13 positive controls |
 | `paired_contrasts.csv` | the two predefined contrasts (all FFNs − all heads; L01 FFN − L01 heads) per method and α |
+| `activation_patching/` | activation patching: `cohort.csv` (identical pairs in both models), `main_primary.csv`, `main_exploratory.csv`, `residual_primary_mean.csv` (common targets: each model, LaBraM − CBraMod difference, paired subject-bootstrap CI), `selected_heads.csv`, `figures/` (both models on shared scales); copied from the LaBraM notebook's output |
 
 **Components.** CBraMod attention per layer = 4 spatial + 4 temporal heads (`Lxx-ST-ALL`); LaBraM-Base attention per block = 10 heads (`Lxx-HEADS`). In each model, a layer's heads replace as many values per trial as that layer's FFN (CBraMod 51,200; LaBraM-Base 51,400). CBraMod's spatial-only and temporal-only targets have no LaBraM counterpart; they are in `../cbramod/`.
 
