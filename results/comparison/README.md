@@ -13,6 +13,8 @@ Side-by-side values taken from the exported per-model tables (`../cbramod/`, `..
 | `tracing_corruption.csv` | causal-tracing noise and the corruption it causes, per model and α |
 | `tracing_components.csv` | causal-tracing restoration of the same components, plus the 13 positive controls |
 | `paired_contrasts.csv` | the two predefined contrasts (all FFNs − all heads; L01 FFN − L01 heads) per method and α |
+| `head_groups.csv` | size-matched head groups, every method: CBraMod's spatial / temporal branches and LaBraM-Base's arbitrary groups A (heads 1-5) / B (heads 6-10) of the head-group supplement, per layer and network-wide, beside each model's all-heads target (values, CIs, p, q and test family as recorded) |
+| `head_group_collective.csv` | all heads minus the sum of the two halves (S + T; A + B), per layer and network-wide, every method: the original nonadditivity definition, subject-paired bootstrap CIs, descriptive (no test) |
 | `activation_patching/` | activation patching: `cohort.csv` (identical pairs in both models), `main_primary.csv`, `main_exploratory.csv`, `residual_primary_mean.csv` (common targets: each model, LaBraM − CBraMod difference, paired subject-bootstrap CI), `selected_heads.csv`, `figures/` (both models on shared scales); copied from the LaBraM notebook's output |
 
 **Components.** CBraMod attention per layer = 4 spatial + 4 temporal heads (`Lxx-ST-ALL`); LaBraM-Base attention per block = 10 heads (`Lxx-HEADS`). In each model, a layer's heads replace as many values per trial as that layer's FFN (CBraMod 51,200; LaBraM-Base 51,400). CBraMod's spatial-only and temporal-only targets have no LaBraM counterpart; they are in `../cbramod/`.
@@ -27,3 +29,5 @@ Side-by-side values taken from the exported per-model tables (`../cbramod/`, `..
 | LaBraM-Base | 5 | 0.4837 | 0.5935 | 0.3186 | 27.49 | 27.82 | 0.599 |
 
 Recovery percentages (`recovery_fixed_pct`) are relative to each model's own total effect (TE) at that α.
+
+**Head groups (supplement).** LaBraM-Base's groups A / B are fixed, arbitrary halves of each block's 10 heads, chosen before any result; they match the size of CBraMod's spatial / temporal branches (100 features per token) but are not spatial, temporal or otherwise functional counterparts. Their p / q values come from the supplement's own exploratory test family (`supplement_head_groups`, 26 targets), separate from every original family; no family is pooled with another. `head_group_collective.csv` is descriptive.

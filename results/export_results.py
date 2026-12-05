@@ -255,6 +255,176 @@ def paired_contrasts():
     return pd.DataFrame(rows)
 
 
+# ---- head groups: CBraMod's spatial / temporal branches beside LaBraM's arbitrary halves A / B (supplement) ---------------------
+SUP = OUT / 'labram' / 'head_group_supplement'
+HALVES = {'cbramod': [('spatial heads', 'genuine spatial branch', 'L{:02d}-S-ALL', 'ALL-S-HEADS', 'original study'),
+                      ('temporal heads', 'genuine temporal branch', 'L{:02d}-T-ALL', 'ALL-T-HEADS', 'original study')],
+          'labram': [('group A: heads 1-5', 'arbitrary fixed half', 'L{:02d}-HEADS-A', 'ALL-HEADS-A', 'head-group supplement'),
+                     ('group B: heads 6-10', 'arbitrary fixed half', 'L{:02d}-HEADS-B', 'ALL-HEADS-B', 'head-group supplement')]}
+WHOLE = {'cbramod': ('L{:02d}-ST-ALL', 'ALL-HEADS'), 'labram': ('L{:02d}-HEADS', 'ALL-HEADS')}
+HEADS_PER_HALF = {'cbramod': 4, 'labram': 5}                 # x 25 / x 20 dimensions = 100 features per token in both models
+SEED, PATCH_SEED, N_BOOT = 3407, 7150, 10_000
+PRIMARY_DIRECTIONS = ['left_fist<-right_fist', 'right_fist<-left_fist', 'both_fists<-both_feet', 'both_feet<-both_fists']
+GROUP_MEASURES = {  # method -> (folder, file, [(measure, unit, estimator, column, ci low, ci high, tested column)])
+    m: (f, 'summary.csv', [('BA loss', 'pp', 'subject mean', 'ba_loss_subject_mean_pp', 'ba_loss_ci_low_pp', 'ba_loss_ci_high_pp', True),
+                           ('BA loss', 'pp', 'pooled', 'ba_loss_pooled_pp', None, None, False),
+                           ('true-class margin drop', 'logit', 'subject mean', 'margin_drop_subject_mean_logit', 'margin_drop_ci_low_logit',
+                            'margin_drop_ci_high_logit', False)]) for m, f in METHOD_DIR.items()}
+GROUP_MEASURES['tracing'] = ('causal_tracing', 'summary.csv', [
+    ('indirect effect IE, fixed margin', 'logit', 'subject mean', 'ie_fixed_subject_mean_logit', 'ie_fixed_ci_low_logit', 'ie_fixed_ci_high_logit', True),
+    ('recovery, fixed margin', '% of TE', 'ratio of subject means', 'recovery_fixed_pct', None, None, False),
+    ('BA recovery', 'pp', 'subject mean', 'ba_recovery_subject_mean_pp', 'ba_recovery_ci_low_pp', 'ba_recovery_ci_high_pp', False)])
+GROUP_MEASURES['activation_patching'] = ('activation_patching/main_primary', 'aggregate_primary.csv', [
+    ('normalized transfer', 'fraction of clean gap', 'pooled; equal-weight mean of the 4 primary directions', 'normalized_transfer_pooled',
+     'normalized_transfer_pooled_ci_low', 'normalized_transfer_pooled_ci_high', False),
+    ('control-adjusted normalized transfer', 'fraction of clean gap', 'pooled over matched pairs; equal-weight mean of the 4 primary directions',
+     'normalized_adjusted_pooled', 'normalized_adjusted_pooled_ci_low', 'normalized_adjusted_pooled_ci_high', False),
+    ('source-class flip rate', 'fraction of pairs', 'pair-pooled; equal-weight mean of the 4 primary directions', 'source_flip_rate', None, None, False)])
+_CACHE = {}
+
+
+def read(path):
+    if path not in _CACHE:
+        _CACHE[path] = pd.read_csv(path, keep_default_na=False, na_values=[''])
+    return _CACHE[path]
+
+
+def method_dir(key, study, folder):
+    return (SUP if study == 'head-group supplement' else OUT / key) / folder
+
+
+def group_targets():
+    """(model key, scope, layer, grouping, kind, target_id, study, n_heads) of each size-matched half and each model's all-heads target."""
+    rows = []
+    for key in STUDIES:
+        for layer in list(range(1, 13)) + ['']:
+            scope, n = ('network', 12) if layer == '' else ('layer', 1)
+            for name, kind, lid, nid, study in HALVES[key]:
+                rows.append((key, scope, layer, name, kind, nid if layer == '' else lid.format(layer), study, HEADS_PER_HALF[key] * n))
+            whole = WHOLE[key][1] if layer == '' else WHOLE[key][0].format(layer)
+            rows.append((key, scope, layer, 'all heads', 'all heads of the layer / network', whole, 'original study', 2 * HEADS_PER_HALF[key] * n))
+    return rows
+
+
+def head_groups():
+    """Size-matched head groups of both models, every method: values looked up in the exported tables (no recomputation)."""
+    rows = []
+    for method, (folder, file, measures) in GROUP_MEASURES.items():
+        for key, scope, layer, grouping, kind, tid, study, n_heads in group_targets():
+            path = method_dir(key, study, folder) / file
+            t = read(path)
+            for alpha in ((3.0, 5.0) if method == 'tracing' else ('',)):
+                sel = t[t.target_id == tid] if alpha == '' else t[(t.target_id == tid) & (t.alpha == alpha)]
+                assert len(sel) == 1, (key, method, tid, alpha)
+                r = sel.iloc[0]
+                for measure, unit, estimator, col, lo, hi, tested in measures:
+                    rows.append(dict(model=MODEL[key], method=method, alpha=alpha, scope=scope, layer=layer, grouping=grouping, grouping_kind=kind,
+                                     target_id=tid, study=study, n_heads=n_heads, features_per_token=200 if grouping == 'all heads' else 100,
+                                     measure=measure, unit=unit, estimator=estimator, value=r[col], ci_low=r[lo] if lo else np.nan,
+                                     ci_high=r[hi] if hi else np.nan, p_sign_flip=r['p_sign_flip'] if tested else np.nan,
+                                     q_bh=r['q_bh'] if tested else np.nan, test_family=r['test_family'] if tested else '',
+                                     test_family_size=r['test_family_size'] if tested else np.nan, source_file=path.relative_to(OUT).as_posix()))
+    return pd.DataFrame(rows)
+
+
+def boot_ci(v):
+    """The engines' bootstrap_ci: 95% percentile CI of the subject mean, 10,000 subject resamples, numpy default_rng(3407)."""
+    v = np.asarray(v, dtype=float).reshape(len(v), -1)
+    v = v[~np.isnan(v).any(axis=1)]
+    n = len(v)
+    draws = np.random.default_rng(SEED).integers(0, n, size=(N_BOOT, n))
+    counts = np.zeros((N_BOOT, n))
+    np.add.at(counts, (np.repeat(np.arange(N_BOOT), n), draws.ravel()), 1)
+    boot = counts @ v / n
+    return np.percentile(boot, 2.5, axis=0)[0], np.percentile(boot, 97.5, axis=0)[0]
+
+
+def patch_weights(n):
+    """patching_common.boot_weights: the shared [10,000, subjects] resample counts (default_rng(7150))."""
+    draws = np.random.default_rng(PATCH_SEED).integers(0, n, size=(N_BOOT, n))
+    w = np.zeros((N_BOOT, n))
+    np.add.at(w, (np.repeat(np.arange(N_BOOT), n), draws.ravel()), 1)
+    return w
+
+
+def head_group_collective():
+    """Collective minus the sum of the two halves (all heads - (half 1 + half 2)), per layer and network-wide, each method: the
+    original nonadditivity definition (subject mean of within-subject contrasts, paired subject-bootstrap CI; descriptive, no
+    test), from the exported subject-level tables. Patching: normalized transfer, pooled per direction, equal-weight mean of the
+    4 primary directions, CI from the shared subject resamples (seed 7150), as the original aggregates."""
+    subjects = sorted(pd.read_csv(OUT / 'labram' / 'baseline' / 'trial_manifest.csv').subject_id.unique())
+    W = patch_weights(len(subjects))
+    rows = []
+    for key in STUDIES:
+        (n1, _, l1, g1, s1), (n2, _, l2, g2, s2) = HALVES[key]
+        for layer in list(range(1, 13)) + ['']:
+            whole = WHOLE[key][1] if layer == '' else WHOLE[key][0].format(layer)
+            h1, h2 = (g1, g2) if layer == '' else (l1.format(layer), l2.format(layer))
+            parts = ((whole, 'original study'), (h1, s1), (h2, s2))
+            base = dict(model=MODEL[key], scope='network' if layer == '' else 'layer', layer=layer, halves=f'{n1} + {n2}',
+                        halves_kind='genuine spatial / temporal branches' if key == 'cbramod' else 'arbitrary fixed halves (heads 1-5 / 6-10)',
+                        collective_target=whole, half_targets=f'{h1};{h2}')
+            for method, folder in METHOD_DIR.items():
+                v = {}
+                for t, s in parts:
+                    e = read(method_dir(key, s, folder) / 'subject_effects.csv')
+                    v[t] = e[e.target_id == t].set_index('subject_id').loc[subjects, 'ba_loss_pp'].to_numpy()
+                pooled = {t: read(method_dir(key, s, folder) / 'summary.csv').set_index('target_id').loc[t, 'ba_loss_pooled_pp'] for t, s in parts}
+                d = v[whole] - v[h1] - v[h2]
+                lo, hi = boot_ci(d)
+                rows.append(dict(base, method=method, alpha='', measure='BA loss', unit='pp', estimator='subject mean of within-subject contrasts',
+                                 collective=v[whole].mean(), half_1=v[h1].mean(), half_2=v[h2].mean(), sum_of_halves=(v[h1] + v[h2]).mean(),
+                                 collective_minus_sum=d.mean(), ci_low=lo, ci_high=hi, n_subjects=len(d),
+                                 collective_minus_sum_pooled=pooled[whole] - pooled[h1] - pooled[h2],
+                                 source_files=';'.join(sorted({(method_dir(key, s, folder) / 'subject_effects.csv').relative_to(OUT).as_posix() for _, s in parts}))))
+            for alpha in (3.0, 5.0):
+                v, te = {}, None
+                for t, s in parts:
+                    e = read(method_dir(key, s, 'causal_tracing') / 'subject_effects.csv')
+                    v[t] = e[(e.target_id == t) & (e.alpha == alpha)].set_index('subject_id').loc[subjects, 'ie_fixed_logit'].to_numpy()
+                    sm = read(method_dir(key, s, 'causal_tracing') / 'summary.csv')
+                    srow = sm[(sm.target_id == t) & (sm.alpha == alpha)].iloc[0]
+                    te = srow.te_fixed_subject_mean_logit if te is None else te
+                    assert np.isclose(te, srow.te_fixed_subject_mean_logit, rtol=0, atol=1e-12)
+                d = v[whole] - v[h1] - v[h2]
+                lo, hi = boot_ci(d)
+                rows.append(dict(base, method='tracing', alpha=alpha, measure='indirect effect IE, fixed margin', unit='logit',
+                                 estimator='subject mean of within-subject contrasts', collective=v[whole].mean(), half_1=v[h1].mean(), half_2=v[h2].mean(),
+                                 sum_of_halves=(v[h1] + v[h2]).mean(), collective_minus_sum=d.mean(), ci_low=lo, ci_high=hi, n_subjects=len(d),
+                                 collective_minus_sum_pct_of_te=100 * d.mean() / te, te_fixed_subject_mean_logit=te,
+                                 source_files=';'.join(sorted({(method_dir(key, s, 'causal_tracing') / 'subject_effects.csv').relative_to(OUT).as_posix() for _, s in parts}))))
+            point, boot = {t: 0.0 for t in (*dict(parts), 'difference')}, 0.0
+            for direction in PRIMARY_DIRECTIONS:
+                sums = {}
+                for t, s in parts:
+                    e = read(method_dir(key, s, 'activation_patching/main_primary') / 'subject_effects.csv')
+                    e = e[(e.direction == direction) & (e.target_id == t)].set_index('subject_id').transfer_sum_logit
+                    sums[t] = e.reindex(subjects).fillna(0.0).to_numpy()              # subjects without pairs: zero rows, as the original
+                gaps = {}
+                for _, s in parts:
+                    sp = read(method_dir(key, s, 'activation_patching/main_primary') / 'subject_pairs.csv')
+                    gaps[s] = sp[sp.direction == direction].set_index('subject_id').gap_sum_logit.reindex(subjects).fillna(0.0).to_numpy()
+                g = gaps['original study']
+                assert all(np.allclose(x, g, rtol=1e-9, atol=0) for x in gaps.values())
+                for t in sums:
+                    point[t] += sums[t].sum() / g.sum() / len(PRIMARY_DIRECTIONS)
+                num = sums[whole] - sums[h1] - sums[h2]
+                point['difference'] += num.sum() / g.sum() / len(PRIMARY_DIRECTIONS)
+                boot = boot + (W @ num) / (W @ g) / len(PRIMARY_DIRECTIONS)
+            lo, hi = np.nanpercentile(boot, [2.5, 97.5])
+            rows.append(dict(base, method='activation_patching', alpha='', measure='normalized transfer', unit='fraction of clean gap',
+                             estimator='pooled per direction; equal-weight mean of the 4 primary directions', collective=point[whole], half_1=point[h1],
+                             half_2=point[h2], sum_of_halves=point[h1] + point[h2], collective_minus_sum=point['difference'], ci_low=lo, ci_high=hi,
+                             n_subjects=len(subjects),
+                             source_files=';'.join(sorted({(method_dir(key, s, 'activation_patching/main_primary') / f).relative_to(OUT).as_posix()
+                                                           for _, s in parts for f in ('subject_effects.csv', 'subject_pairs.csv')}))))
+    table = pd.DataFrame(rows)
+    table['note'] = ('descriptive (original nonadditivity definition, as in nonadditivity.csv): collective - (half 1 + half 2); CBraMod halves '
+                     'are its genuine spatial / temporal branches, LaBraM halves arbitrary fixed groups of 5 heads; equal size is not functional '
+                     'equivalence; not a test')
+    return table
+
+
 def comparison_readme(tables):
     tc = tables['tracing_corruption.csv'].set_index(['model', 'alpha'])
     cc = tables['condition_counts.csv']
@@ -276,6 +446,11 @@ def comparison_readme(tables):
              '| `tracing_corruption.csv` | causal-tracing noise and the corruption it causes, per model and α |',
              '| `tracing_components.csv` | causal-tracing restoration of the same components, plus the 13 positive controls |',
              '| `paired_contrasts.csv` | the two predefined contrasts (all FFNs − all heads; L01 FFN − L01 heads) per method and α |',
+             '| `head_groups.csv` | size-matched head groups, every method: CBraMod\'s spatial / temporal branches and LaBraM-Base\'s arbitrary '
+             'groups A (heads 1-5) / B (heads 6-10) of the head-group supplement, per layer and network-wide, beside each model\'s all-heads '
+             'target (values, CIs, p, q and test family as recorded) |',
+             '| `head_group_collective.csv` | all heads minus the sum of the two halves (S + T; A + B), per layer and network-wide, every method: the '
+             'original nonadditivity definition, subject-paired bootstrap CIs, descriptive (no test) |',
              '| `activation_patching/` | activation patching: `cohort.csv` (identical pairs in both models), `main_primary.csv`, `main_exploratory.csv`, '
              '`residual_primary_mean.csv` (common targets: each model, LaBraM − CBraMod difference, paired subject-bootstrap CI), '
              '`selected_heads.csv`, `figures/` (both models on shared scales); copied from the LaBraM notebook\'s output |', '',
@@ -291,7 +466,12 @@ def comparison_readme(tables):
     for (model, alpha), r in tc.iterrows():
         lines.append(f'| {model} | {alpha:g} | {r.noise_std:.4f} | {r.clean_ba_pooled_frac:.4f} | {r.corrupted_ba_pooled_frac:.4f} | '
                      f'{r.ba_drop_pooled_pp:.2f} | {r.ba_drop_subject_mean_pp:.2f} | {r.te_fixed_subject_mean_logit:.3f} |')
-    lines += ['', 'Recovery percentages (`recovery_fixed_pct`) are relative to each model\'s own total effect (TE) at that α.', '']
+    lines += ['', 'Recovery percentages (`recovery_fixed_pct`) are relative to each model\'s own total effect (TE) at that α.', '',
+              '**Head groups (supplement).** LaBraM-Base\'s groups A / B are fixed, arbitrary halves of each block\'s 10 heads, chosen before any '
+              'result; they match the size of CBraMod\'s spatial / temporal branches (100 features per token) but are not spatial, temporal or '
+              'otherwise functional counterparts. Their p / q values come from the supplement\'s own exploratory test family '
+              '(`supplement_head_groups`, 26 targets), separate from every original family; no family is pooled with another. '
+              '`head_group_collective.csv` is descriptive.', '']
     return '\n'.join(lines)
 
 
@@ -299,7 +479,7 @@ def build_comparison():
     (OUT / 'comparison').mkdir(exist_ok=True)
     tables = {'baseline.csv': baseline_table(), 'condition_counts.csv': condition_counts(), 'ablation_components.csv': ablation_components(),
               'single_heads.csv': single_heads(), 'tracing_corruption.csv': tracing_corruption(), 'tracing_components.csv': tracing_components(),
-              'paired_contrasts.csv': paired_contrasts()}
+              'paired_contrasts.csv': paired_contrasts(), 'head_groups.csv': head_groups(), 'head_group_collective.csv': head_group_collective()}
     for name, table in tables.items():
         table.to_csv(OUT / 'comparison' / name, index=False)
     (OUT / 'comparison' / 'README.md').write_text(comparison_readme(tables))
@@ -362,6 +542,37 @@ def verify(manifest, tables, before, before_manifest):
         dev = max(max(abs(r[c] - ac.loc[f'tracing/alpha{r.alpha:g}/{r.target_id}', c]) for c in ('ie_fixed_subject_mean_logit', 'ba_recovery_pooled_pp', 'q_bh'))
                   for _, r in tr.iterrows())
         check(f'{key}: comparison tracing values equal all_conditions.csv', dev == 0, f'{len(tr)} rows')
+    hg = tables['head_groups.csv']
+    check('comparison: head_groups.csv = 2 models x 13 scopes x 3 groupings x 15 measures (zero 3, mean 3, tracing 2 x 3, patching 3), no missing values',
+          len(hg) == 2 * 13 * 3 * 15 and hg.value.notna().all() and set(hg[hg.model == 'LaBraM-Base'].study) == {'original study', 'head-group supplement'},
+          f'{len(hg)} rows')
+    col = tables['head_group_collective.csv']
+    worst = 0.0
+    for key in STUDIES:
+        if key != 'cbramod':
+            continue
+        for method, folder in METHOD_DIR.items():
+            na = read(OUT / key / folder / 'nonadditivity.csv')
+            na = na[na.contrast_type.isin(['all_heads_minus_branches', 'network_heads_minus_branches'])].set_index('observed_target')
+            mine = col[(col.model == MODEL[key]) & (col.method == method)].set_index('collective_target')
+            for t, r in na.iterrows():
+                worst = max(worst, abs(mine.loc[t, 'collective_minus_sum'] - r.nonadditivity_ba_subject_mean_pp),
+                            abs(mine.loc[t, 'ci_low'] - r.nonadditivity_ba_ci_low_pp), abs(mine.loc[t, 'ci_high'] - r.nonadditivity_ba_ci_high_pp),
+                            abs(mine.loc[t, 'collective_minus_sum_pooled'] - r.nonadditivity_ba_pooled_pp))
+    check('comparison: head_group_collective.csv reproduces the original CBraMod nonadditivity rows (all heads - (S + T), 13 scopes, zero and mean)',
+          worst < 1e-9, f'max abs deviation {worst:.1e}')
+    patch = col[col.method == 'activation_patching']
+    dev = 0.0
+    for _, r in patch.iterrows():
+        key = 'cbramod' if r.model == 'CBraMod' else 'labram'
+        for t, v in zip([r.collective_target] + r.half_targets.split(';'), (r.collective, r.half_1, r.half_2)):
+            study = 'original study' if t == r.collective_target or key == 'cbramod' else 'head-group supplement'
+            agg = read(method_dir(key, study, 'activation_patching/main_primary') / 'aggregate_primary.csv').set_index('target_id')
+            dev = max(dev, abs(v - agg.loc[t, 'normalized_transfer_pooled']) / max(abs(agg.loc[t, 'normalized_transfer_pooled']), 1e-3))
+    check('comparison: patching collective and half values recomputed from subject sums equal aggregate_primary.csv', dev < 1e-8,
+          f'{len(patch)} rows, max relative deviation {dev:.1e}')
+    check('comparison: head_group_collective.csv = 2 models x 13 scopes x (zero, mean, tracing alpha 3 and 5, patching)', len(col) == 2 * 13 * 5
+          and col[['collective_minus_sum', 'ci_low', 'ci_high']].notna().all().all(), f'{len(col)} rows')
     report = '\n'.join(f'{"PASS" if ok else "FAIL"}  {name}' + (f'  ({detail})' if detail else '') for name, ok, detail in CHECKS)
     (OUT / 'export_verification.txt').write_text(f'results/ export check ({len(CHECKS)} checks)\n\n{report}\n')
     assert all(ok for _, ok, _ in CHECKS), 'export verification failed'
