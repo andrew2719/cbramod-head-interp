@@ -79,6 +79,25 @@ LABRAM_MODE=pilot sbatch hpc/run_notebook.sbatch notebooks/labram/01_LaBraM_MI_f
 sbatch hpc/run_notebook.sbatch notebooks/labram/01_LaBraM_MI_finetune.ipynb
 ```
 
+## GPT-2 language-model reference (notebooks/gpt2)
+
+`notebooks/gpt2/01_gpt2_ioi_comparison.ipynb` runs single-head patching, block patching with network zero ablation, residual × token
+patching and pattern-vs-value patching on pretrained GPT-2 small (IOI task; Wang et al., 2022) and builds a three-way table with the
+validation results above: [comparison_three_way.csv](results/gpt2/comparison_three_way.csv), details in
+[results/gpt2/](results/gpt2/README.md).
+
+| | CBraMod | LaBraM-Base | GPT-2 small |
+|---|---|---|---|
+| Zero all heads (share of above-chance accuracy lost) | 13% | 39% | 100% |
+| Strongest single head (fraction of clean gap moved) | 0.020 | 0.086 | 0.334 |
+| Position map r, first vs last layer | 0.994 | 0.936 | −0.08 |
+| Top-3 heads, pattern share | 0–1% | 0–7% | 100%, 10%, 3% |
+
+```bash
+pip install transformers==5.26.0   # once; GPT-2 weights download on first run
+jupyter nbconvert --to notebook --execute --inplace notebooks/gpt2/01_gpt2_ioi_comparison.ipynb   # CPU, about 3 min
+```
+
 ## Drive organization
 
 ```text

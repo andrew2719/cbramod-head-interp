@@ -33,3 +33,7 @@ matplotlib==3.11.2
 ipykernel==7.4.0     # kernel "Python (ml)"
 jupyterlab==4.6.6    # interactive: jupyter lab
 nbconvert==7.17.2    # headless: jupyter nbconvert --execute
+
+# GPT-2 language-model reference (notebooks/gpt2/01_gpt2_ioi_comparison.ipynb; model openai-community/gpt2 @ 607a30d).
+# Verified 2026-12-05 on macOS arm64, Python 3.11.15, torch 2.15.0 (CPU); not tested with the torch pin above.
+transformers==5.26.0
