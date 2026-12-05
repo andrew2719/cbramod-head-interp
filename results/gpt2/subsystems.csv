@@ -1,0 +1,6 @@
+condition,ioi_acc,mean_gap
+Baseline (untouched),1.0,5.94223165512085
+Zero ALL 144 attention heads,0.5000000149011612,0.0
+Zero ffn0 only (Layer 0 MLP),0.15833333507180214,-5.504265785217285
+Zero ALL 12 FFNs,0.4124999940395355,-1.1142932176589966
+Zero all heads + all FFNs,0.5,0.0

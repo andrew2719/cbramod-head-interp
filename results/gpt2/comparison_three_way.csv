@@ -1,0 +1,11 @@
+metric,CBraMod,LaBraM-Base,GPT-2 small
+Task (chance),PhysioNet-MI 4-class (25%),PhysioNet-MI 4-class (25%),"IOI, 2 names (50%)"
+Heads,96 (12 × 4 spatial + 4 temporal),120 (12 × 10),144 (12 × 12)
+Clean accuracy,58.2% (pooled BA),59.3% (pooled BA),100.0%
+Zero all attention heads,-4.2 pp (13% of above-chance),-13.3 pp (39% of above-chance),-50.0 pp (100% of above-chance)
+Zero all FFNs,-26.0 pp (78% of above-chance),-34.9 pp (101% of above-chance),-58.8 pp (118% of above-chance)
+Zero first-layer FFN only,-8.8 pp (27% of above-chance),-2.2 pp (6% of above-chance),-84.2 pp (168% of above-chance)
+Strongest single head (transfer),L01-T-H03 0.020 (of 96),L05-H10 0.086 (of 120),L5H5 0.334 (of 144)
+Top-3 heads: pattern share,"L01-T-H03 0%, L04-T-H04 1%, L10-T-H03 1%","L05-H10 0%, L05-H03 1%, L06-H06 7%","L5H5 100%, L8H10 10%, L8H6 3%"
+"Position map r, first vs last layer",0.994 (64 electrodes),0.936 (64 electrodes),-0.077 (14 tokens)
+Top inputs at embedding (transfer),"Fpz 0.045, T10 0.040, Fp2 0.036","Fpz 0.044, Fp2 0.041, T10 0.041","9:[S2] 1.000, 0:When 0.000, 1:[N1] 0.000"
