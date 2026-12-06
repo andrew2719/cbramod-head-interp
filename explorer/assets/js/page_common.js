@@ -92,6 +92,9 @@
   EX.localMeta = async function () {
     if (EX.local.tried) return EX.local.meta;
     EX.local.tried = true;
+    // trial-level data exist only in a local build (opened from disk or served on this computer); never on GitHub Pages or in the bundle
+    const here = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (!here || (EX.core && EX.core.meta.bundle === 'share')) return (EX.local.meta = null);
     try { EX.local.meta = await EX.load('local:meta'); } catch (e) { EX.local.meta = null; }
     return EX.local.meta;
   };

@@ -1,13 +1,18 @@
-"""Data builder of the CBraMod x LaBraM research explorer.
+"""Data builder of the CBraMod x LaBraM research explorer (the website is index.html at the repository root).
 
-    python explorer/build.py            # aggregate data (from results/) + local trial-level data (from CBraMod-MI/, LaBraM-MI/)
-    python explorer/build.py --share    # also writes the shareable, aggregate-only bundle explorer/dist/ (+ .zip)
+    python explorer/build.py            # study index + offline copies of results/ + local trial-level data (if present)
+    python explorer/build.py --share    # also writes the offline, aggregate-only bundle explorer/dist/ (+ .zip)
 
-Everything the explorer shows comes from files written by the completed studies: the Git-tracked results/ tree (aggregate tables,
+Everything the website shows comes from files written by the completed studies: the Git-tracked results/ tree (aggregate tables,
 the source of every statistic) and, for the local presentation build only, the raw arrays kept outside Git (validation EEG from the
-LMDB, saved logits, stored training means). Nothing is recomputed or rerun; no model, GPU or test data is used. Payloads are
-JavaScript files that call EX.register(key, value), so the explorer works from file:// as well as from a local HTTP server.
-Outputs (never in Git): explorer/data/ (aggregate, shareable), explorer/local/ (trial-level, private), explorer/dist/.
+LMDB, saved logits, stored training means). Nothing is recomputed or rerun; no model, GPU or test data is used.
+
+Outputs:
+  explorer/data/core.js          study index (registry, targets, trials, catalog); deterministic, committed: GitHub Pages needs it
+  explorer/data/files/, raw/     copies of results/ as script files, for pages opened from disk (file://); not in Git
+  explorer/local/                trial-level example data (private); not in Git
+  explorer/dist/                 offline bundle and zip; not in Git
+Over HTTP (GitHub Pages, python -m http.server) the website reads the tables directly from results/.
 """
 import argparse
 import base64
@@ -92,6 +97,7 @@ def git(repo, *args):
 
 # ---- 1. catalog and mirrored files ------------------------------------------------------------------------------------------
 DESCRIPTIONS = [  # (pattern on the path, description); first match wins
+    (r'^gpt2/', 'GPT-2 small language-model reference (IOI task; separate notebook, not EEG)'),
     (r'head_group_supplement/', 'LaBraM-Base head-group supplement (groups A = heads 1-5, B = heads 6-10)'),
     (r'comparison/activation_patching/', 'cross-model activation-patching comparison (identical pairs, paired subject bootstrap)'),
     (r'comparison/head_group', 'size-matched head groups of both models (CBraMod S/T branches, LaBraM A/B halves)'),
@@ -124,9 +130,9 @@ def build_catalog():
     for path in sorted(p for p in RESULTS.rglob('*') if p.is_file() and '__pycache__' not in p.parts):
         rel = path.relative_to(RESULTS).as_posix()
         entry = dict(path=rel, bytes=path.stat().st_size, sha256=sha256(path), kind=path.suffix[1:], description=describe(rel),
-                     model='cbramod' if rel.startswith('cbramod/') else 'labram' if rel.startswith('labram/') else 'both',
+                     model='cbramod' if rel.startswith('cbramod/') else 'labram' if rel.startswith('labram/') else 'gpt2' if rel.startswith('gpt2/') else 'both',
                      study='head-group supplement' if 'head_group_supplement' in rel else 'comparison' if rel.startswith('comparison/') else
-                     'original' if rel.startswith(('cbramod/', 'labram/')) else 'index')
+                     'GPT-2 reference' if rel.startswith('gpt2/') else 'original' if rel.startswith(('cbramod/', 'labram/')) else 'index')
         if path.suffix in ('.csv', '.json', '.txt', '.md', '.py'):
             text = path.read_text()
             write_payload(DATA / 'files' / (rel + '.js'), 'file:' + rel, text)
@@ -265,8 +271,8 @@ def build_core(catalog, registry):
         'input': 'validation trial: 64 electrodes x 4 one-second patches x 200 samples (200 Hz), high-pass 0.3 Hz, 60 Hz notch; model input = microvolts / 100',
     }
     core = dict(
-        meta=dict(built_utc=datetime.now(timezone.utc).isoformat(timespec='seconds'), repo_commit=git(ROOT, 'rev-parse', '--short', 'HEAD'),
-                  results_manifest_sha256=sha256(RESULTS / 'manifest.csv'), source='results/ (Git-tracked aggregate tables); trial-level data only in the local build',
+        # no build time or commit here: the file is committed (GitHub Pages) and must only change when results/ changes
+        meta=dict(results_manifest_sha256=sha256(RESULTS / 'manifest.csv'), source='results/ (Git-tracked aggregate tables); trial-level data only in the local build',
                   upstream=dict(cbramod=git(UPSTREAM['cbramod'], 'rev-parse', '--short', 'HEAD') or 'b9e9610', labram=git(UPSTREAM['labram'], 'rev-parse', '--short', 'HEAD') or 'c431221')),
         classes=CLASSES, class_short=['L fist', 'R fist', 'both fists', 'both feet'], electrodes=electrodes,
         trials=clean_json(manifest.to_dict('list')), subjects=sorted(manifest.subject_id.unique().tolist()),
@@ -382,15 +388,17 @@ def presets(meta):
                            pair='first pair (pair_id order) of the residual subset with a matched same-class control donor (shared by both models)'))
 
 
-# ---- 5. shareable bundle ----------------------------------------------------------------------------------------------------
-def build_share():
+# ---- 5. offline bundle (same layout as the repository: index.html + explorer/assets + explorer/data) -------------------------
+def build_share(core):
     target = DIST / 'cbramod-labram-explorer'
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True)
-    shutil.copy2(HERE / 'index.html', target / 'index.html')
-    shutil.copytree(HERE / 'assets', target / 'assets')
-    shutil.copytree(DATA, target / 'data')
+    shutil.copy2(ROOT / 'index.html', target / 'index.html')
+    shutil.copytree(HERE / 'assets', target / 'explorer' / 'assets')
+    shutil.copytree(DATA, target / 'explorer' / 'data', ignore=shutil.ignore_patterns('build_report.*'))
+    # this copy reads everything from the script files next to it (no results/ folder): mark it as the offline bundle
+    write_payload(target / 'explorer' / 'data' / 'core.js', 'core', clean_json(dict(core, meta=dict(core['meta'], bundle='share'))))
     (target / 'README.txt').write_text(
         'CBraMod x LaBraM research explorer - shareable aggregate-only build\n\n'
         'Open index.html in a web browser (double-click works; no internet, GPU, model weights or Python needed).\n'
@@ -416,14 +424,13 @@ def main():
             shutil.rmtree(d)
     catalog = build_catalog()
     registry = build_registry()
-    build_core(catalog, registry)
+    core = build_core(catalog, registry)
     local = None if args.no_local else build_local(registry)
     if args.share:
-        build_share()
-    report = dict(built_utc=datetime.now(timezone.utc).isoformat(timespec='seconds'), log=LOG, registry_checks=registry['checks'],
-                  totals=registry['totals'], local=local is not None)
+        build_share(core)
+    report = dict(built_utc=datetime.now(timezone.utc).isoformat(timespec='seconds'), repo_commit=git(ROOT, 'rev-parse', '--short', 'HEAD'),
+                  log=LOG, registry_checks=registry['checks'], totals=registry['totals'], local=local is not None)
     (DATA / 'build_report.json').write_text(json.dumps(report, indent=2))
-    write_payload(DATA / 'build_report.js', 'build_report', report)
     failed = [c for c in registry['checks'] if not c['passed']]
     print(f'\nbuild {"FAILED" if failed else "complete"}: {registry["totals"]["total"]} target conditions; local trial data: {local is not None}')
     return 1 if failed else 0

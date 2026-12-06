@@ -1,7 +1,6 @@
 {
   "build": "share",
-  "started_utc": "2026-12-05T06:16:37+00:00",
-  "url": "http://127.0.0.1:33423/",
+  "started_utc": "2026-12-06T22:15:28+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -118,9 +117,9 @@
         "detail": ""
       },
       {
-        "name": "trial-level data: not part of this (shareable) build; trial views say so",
+        "name": "trial-level data: not part of this build (GitHub Pages / offline bundle); the example panels are left out",
         "passed": true,
-        "detail": "aggregate-only build"
+        "detail": "aggregate only"
       },
       {
         "name": "Findings claim 1: both models lose more BA without FFNs than without heads (zero ablation)",
@@ -148,14 +147,19 @@
         "detail": "min 0.850"
       }
     ],
-    "seconds": "0.5",
+    "seconds": "0.4",
     "build": "share"
   },
   "data_integrity": [
     {
-      "name": "every mirrored results file: SHA-256 equal to results/ and payload text identical",
+      "name": "every file referenced by index.html exists at its relative path (stylesheet + scripts)",
       "passed": true,
-      "detail": "290 files"
+      "detail": "11 references"
+    },
+    {
+      "name": "every results/ file is in the study index with its SHA-256 and script / raw copies identical",
+      "passed": true,
+      "detail": "301 files"
     },
     {
       "name": "target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total",
@@ -163,7 +167,7 @@
       "detail": "14492"
     },
     {
-      "name": "trial-level data: not part of this build (shareable bundle)",
+      "name": "trial-level data: not part of this build (GitHub Pages / offline bundle)",
       "passed": true,
       "detail": "aggregate only"
     }
@@ -366,6 +370,11 @@
       "screenshot": "verification/screenshots/share/present_findings_last_projector.jpg"
     }
   ],
+  "file_url": {
+    "name": "the page opened from disk renders from the script copies",
+    "passed": true,
+    "detail": "Findings, 7 charts"
+  },
   "console": [],
-  "finished_utc": "2026-12-05T06:17:55+00:00"
+  "finished_utc": "2026-12-06T22:16:46+00:00"
 }

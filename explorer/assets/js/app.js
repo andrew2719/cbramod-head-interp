@@ -26,19 +26,29 @@
     }
   }
 
+  function stop(html) {
+    EX.clear(document.getElementById('page')).appendChild(h('div', { class: 'notice warn', style: 'margin:40px 0;font-size:15px', html }));
+    EX.done();
+  }
   async function boot() {
     try {
       EX.core = await EX.load('core');
     } catch (e) {
-      EX.clear(document.getElementById('page')).appendChild(h('div', { class: 'notice warn', style: 'margin:40px 0', html:
-        '<b>The data files are missing.</b> Build them from the repository root with <code>python explorer/build.py</code> (conda env <code>ml</code>), then reload this page. ' +
-        'The shareable bundle is built with <code>python explorer/build.py --share</code>.' }));
-      EX.done();
+      stop('<b>The study index explorer/data/core.js is missing.</b> Rebuild it from the repository root with <code>python explorer/build.py</code> (conda env <code>ml</code>), then reload this page.');
       return;
+    }
+    if (EX.dataMode() === 'payload') {
+      // opened from disk: browsers block reading files with fetch(), so the result tables must exist as script copies
+      try { await EX.load('file:manifest.csv'); } catch (e) {
+        stop('<b>Open this page through a web server.</b> A page opened from disk cannot read the result tables. In the repository folder run ' +
+          '<code>python -m http.server 8000</code> and open <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>, use the GitHub Pages site, ' +
+          'or build the offline copies with <code>python explorer/build.py</code> (or the offline bundle with <code>--share</code>).');
+        return;
+      }
     }
     const meta = await EX.localMeta();
     const flag = document.getElementById('build-flag');
-    if (flag) flag.textContent = meta ? 'Local presentation build (with example trials)' : 'Shareable build: complete results; example trials are not included';
+    if (flag) flag.textContent = meta ? 'Local presentation build (with example trials)' : 'Complete results for all trials; single-trial examples appear only in the local presentation build';
     EX.$$('[data-drawer]').forEach((b) => b.addEventListener('click', () => EX.drawer.toggle(b.dataset.drawer)));
     document.getElementById('present-btn').addEventListener('click', () => EX.present.open());
     window.addEventListener('hashchange', route);

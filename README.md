@@ -6,20 +6,22 @@ Zero ablation, mean ablation, causal tracing and activation patching of the fine
 (PhysioNet-MI, seed 3407), validation split only (1734 trials, 19 subjects); the test split was not used. Tables, figures, configurations and verification
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
 
-**Interactive research explorer** ([`explorer/`](explorer/README.md)): an offline five-page website. Pages 01–04 are one interactive
-demo per intervention: click any part of either model, watch the intervention, and see what it does to the predictions. Page 05 gives the
-final findings. All 14,492 measured target conditions are reachable, including the head-group supplement, and a fullscreen presenter
-steps through each page. It replays recorded results; nothing is recomputed. From the repository root (env `ml`):
+**Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page website.
+Pages 01–04 are one interactive demo per intervention: click any part of either model, watch the intervention, and see what it does to
+the predictions. Page 05 gives the final findings. All 14,492 measured target conditions are reachable, including the head-group
+supplement, and a fullscreen presenter steps through each page. It replays recorded results from `results/`; nothing is recomputed.
+
+- **GitHub Pages:** the site is the repository root, so Settings → Pages → "Deploy from a branch" → `main`, folder `/ (root)` publishes
+  it as is (`.nojekyll` makes Pages serve the files unchanged).
+- **On this computer:** `python -m http.server 8000 --bind 127.0.0.1` in the repository folder, then open http://127.0.0.1:8000/.
 
 ```bash
-python explorer/build.py                                          # data files from results/ (+ local trial data); not in Git
-python -m http.server 8000 --bind 127.0.0.1 --directory explorer  # open http://127.0.0.1:8000/
-python explorer/build.py --share                                  # aggregate-only bundle: explorer/dist/cbramod-labram-explorer.zip
-python explorer/verify_explorer.py                                # data integrity, in-browser checks, screenshots
+python explorer/build.py                  # after results/ changes: rebuilds explorer/data/core.js (tracked) + local-only extras
+python explorer/build.py --share          # offline bundle for any computer: explorer/dist/cbramod-labram-explorer.zip
+python explorer/verify_explorer.py --pages   # checks what GitHub Pages serves (also: no flag = local build, --share = bundle)
 ```
 
-The shareable zip opens on any computer (double-click `index.html`) without the EEG data, model weights, Python or a GPU; its
-trial-level views are marked as local-only.
+The offline zip opens on any computer (double-click `index.html`) without the EEG data, model weights, Python or a GPU.
 
 **Baseline: clean validation performance** ([baseline.csv](results/comparison/baseline.csv))
 

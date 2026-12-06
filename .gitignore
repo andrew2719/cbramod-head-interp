@@ -32,9 +32,14 @@ rclone.conf
 plan.md
 plan[0-9]*.md
 master_experiment_plan.md
-# research explorer: generated data and bundles (rebuild with python explorer/build.py [--share])
-explorer/data/
+# research explorer (website = index.html at the root). explorer/data/core.js is tracked: GitHub Pages needs it.
+# Generated, not tracked (rebuild with python explorer/build.py [--share]): script copies of results/ for pages opened
+# from disk, the build log, trial-level example data, the offline bundle
+explorer/data/files/
+explorer/data/raw/
+explorer/data/build_report.json
 explorer/local/
 explorer/dist/
-# local-build screenshots show trial-level EEG and logits; the shareable build's screenshots and the reports are tracked
+# verification screenshots: only the GitHub Pages version is tracked (the local build shows trial-level EEG and outputs)
 explorer/verification/screenshots/local/
+explorer/verification/screenshots/share/

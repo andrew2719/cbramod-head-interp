@@ -1,8 +1,15 @@
-/* Core of the explorer: data loading (script payloads: works from file:// and http://), tables, formatting, routing, targets.
-   Every number shown comes from a recorded file: aggregate tables mirrored from results/, trial-level arrays from the local build. */
+/* Core of the explorer: data access, tables, formatting, routing, targets.
+   Every number shown comes from a recorded file: the aggregate tables in results/ and, in the local build only, trial-level arrays.
+   Paths are relative to index.html at the repository root:
+     explorer/data/core.js      study index (always a script file)
+     results/<path>             result tables, read with fetch() over HTTP (GitHub Pages, python -m http.server)
+     explorer/data/files/...    the same tables as script files, for a page opened from disk and for the offline bundle
+     explorer/local/...         trial-level example data (local presentation build only) */
 (function () {
   'use strict';
   const EX = (window.EX = window.EX || {});
+  EX.SITE = 'explorer/';                 // website code and data, relative to index.html
+  EX.RESULTS = 'results/';               // the Git-tracked result tables
 
   // ---- payload registry ------------------------------------------------------------------------------------------------
   const payloads = {}, pending = {};
@@ -11,19 +18,23 @@
     if (pending[key]) { pending[key].resolve(value); delete pending[key]; }
   };
   EX.pathFor = function (key) {
-    if (key === 'core') return 'data/core.js';
-    if (key === 'build_report') return 'data/build_report.js';
-    if (key === 'local:meta') return 'local/meta.js';
-    if (key.startsWith('file:')) return 'data/files/' + key.slice(5) + '.js';
-    if (key.startsWith('eeg:')) return 'local/eeg/' + key.slice(4) + '.js';
-    if (key.startsWith('mean:')) { const [m, t] = key.slice(5).split(/\/(.+)/); return `local/means/${m}/${EX.safe(t)}.js`; }
+    const S = EX.SITE;
+    if (key === 'core') return S + 'data/core.js';
+    if (key === 'local:meta') return S + 'local/meta.js';
+    if (key.startsWith('file:')) return S + 'data/files/' + key.slice(5) + '.js';
+    if (key.startsWith('eeg:')) return S + 'local/eeg/' + key.slice(4) + '.js';
+    if (key.startsWith('mean:')) { const [m, t] = key.slice(5).split(/\/(.+)/); return `${S}local/means/${m}/${EX.safe(t)}.js`; }
     if (key.startsWith('logits:')) {
       const parts = key.slice(7).split('/');
       const n = parts[1] === 'zero' || parts[1] === 'mean' ? 2 : 3;
-      return 'local/logits/' + parts.slice(0, n).join('/') + '/' + EX.safe(parts.slice(n).join('/')) + '.js';
+      return S + 'local/logits/' + parts.slice(0, n).join('/') + '/' + EX.safe(parts.slice(n).join('/')) + '.js';
     }
     throw new Error('unknown payload key ' + key);
   };
+  /** How result tables are read: 'fetch' from results/ over HTTP, or 'payload' script files (opened from disk, offline bundle). */
+  EX.dataMode = () => ((EX.core && EX.core.meta.bundle === 'share') || location.protocol === 'file:' ? 'payload' : 'fetch');
+  /** URL of a non-text result file (figures, workbooks). */
+  EX.rawURL = (path) => (EX.dataMode() === 'fetch' ? EX.RESULTS + path : EX.SITE + 'data/raw/' + path);
   EX.safe = (s) => s.replace(/\//g, '__').replace(/\+/g, '_plus_');
   EX.has = (key) => key in payloads;
   EX.load = function (key) {
@@ -134,13 +145,24 @@
     find(cols, values) { const i = this.index(...cols).get(values.join('|')); return i === undefined ? -1 : i; }
     where(fn) { const out = []; for (let i = 0; i < this.rows.length; i++) if (fn(i)) out.push(i); return out; }
   }
-  const tables = {};
+  const tables = {}, texts = {};
+  /** Text of a file in results/ (fetched over HTTP, or from its script copy when opened from disk). */
+  EX.text = function (path) {
+    if (EX.dataMode() === 'payload') return EX.load('file:' + path);
+    if (!texts[path]) {
+      texts[path] = fetch(EX.RESULTS + path).then((r) => {
+        if (!r.ok) throw new Error(`not available: ${EX.RESULTS + path} (HTTP ${r.status})`);
+        return r.text();
+      });
+      texts[path].catch(() => delete texts[path]);
+    }
+    return texts[path];
+  };
   EX.table = function (path) {
-    if (!tables[path]) tables[path] = EX.load('file:' + path).then((text) => new Table(path, text));
+    if (!tables[path]) tables[path] = EX.text(path).then((text) => new Table(path, text));
     return tables[path];
   };
-  EX.text = (path) => EX.load('file:' + path);
-  EX.json = (path) => EX.load('file:' + path).then((t) => JSON.parse(t));
+  EX.json = (path) => EX.text(path).then((t) => JSON.parse(t));
   EX.alpha = (a) => (Number(a) === 3 ? '3' : Number(a) === 5 ? '5' : String(a));
 
   // ---- binary arrays ---------------------------------------------------------------------------------------------------

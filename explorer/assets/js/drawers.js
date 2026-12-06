@@ -78,8 +78,8 @@
   // ---- data library ---------------------------------------------------------------------------------------------------------
   function library(body, opts) {
     const cat = EX.core.catalog;
-    body.appendChild(h('p', { class: 'small' }, `${cat.length} files mirrored from the Git-tracked results/ tree (${f.n(cat.reduce((a, b) => a + b.bytes, 0) / 2 ** 20, 1)} MiB). Every CSV is browsable with every original column; values are shown exactly as stored. `,
-      `Built ${EX.esc(EX.core.meta.built_utc)} from commit ${EX.esc(EX.core.meta.repo_commit)}; results/manifest.csv SHA-256 ${EX.esc(EX.core.meta.results_manifest_sha256.slice(0, 16))}…`));
+    body.appendChild(h('p', { class: 'small' }, `${cat.length} files of the Git-tracked results/ folder (${f.n(cat.reduce((a, b) => a + b.bytes, 0) / 2 ** 20, 1)} MiB), each with its SHA-256. Every CSV is browsable with every original column; values are shown exactly as stored. `,
+      `Study index built from results/manifest.csv with SHA-256 ${EX.esc(EX.core.meta.results_manifest_sha256.slice(0, 16))}…`));
     const q = h('input', { type: 'search', placeholder: 'filter files (path, description, model…)', style: 'width:100%;margin:6px 0' });
     const list = h('div', { class: 'tablewrap', style: 'max-height:300px' });
     const view = h('div', { style: 'margin-top:14px' });
@@ -98,8 +98,8 @@
       EX.clear(view);
       view.appendChild(h('div', { class: 'small' }, h('b', {}, e.path), ` · ${f.int(e.bytes)} bytes · SHA-256 `, h('code', {}, e.sha256)));
       if (e.kind === 'csv') { const t = await EX.table(e.path); const box = h('div', {}); view.appendChild(box); UI.table(box, t, { name: e.path.replace(/\//g, '_'), source: 'results/' + e.path }); }
-      else if (e.kind === 'png') view.appendChild(h('img', { src: 'data/raw/' + e.path, alt: e.path, style: 'max-width:100%;border:1px solid var(--rule)' }));
-      else if (e.kind === 'xlsx') view.appendChild(h('a', { href: 'data/raw/' + e.path, download: e.path.split('/').pop() }, 'download workbook'));
+      else if (e.kind === 'png') view.appendChild(h('img', { src: EX.rawURL(e.path), alt: e.path, style: 'max-width:100%;border:1px solid var(--rule)' }));
+      else if (e.kind === 'xlsx') view.appendChild(h('a', { href: EX.rawURL(e.path), download: e.path.split('/').pop() }, 'download workbook'));
       else {
         const text = await EX.text(e.path);
         let shown = text;

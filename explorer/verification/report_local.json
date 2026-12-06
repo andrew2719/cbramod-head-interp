@@ -1,7 +1,6 @@
 {
   "build": "local",
-  "started_utc": "2026-12-05T06:15:11+00:00",
-  "url": "http://127.0.0.1:55717/",
+  "started_utc": "2026-12-06T22:14:02+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -163,14 +162,19 @@
         "detail": "min 0.850"
       }
     ],
-    "seconds": "0.8",
+    "seconds": "0.6",
     "build": "local"
   },
   "data_integrity": [
     {
-      "name": "every mirrored results file: SHA-256 equal to results/ and payload text identical",
+      "name": "every file referenced by index.html exists at its relative path (stylesheet + scripts)",
       "passed": true,
-      "detail": "290 files"
+      "detail": "11 references"
+    },
+    {
+      "name": "every results/ file is in the study index with its SHA-256 and script / raw copies identical",
+      "passed": true,
+      "detail": "301 files"
     },
     {
       "name": "target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total",
@@ -386,6 +390,11 @@
       "screenshot": "verification/screenshots/local/present_findings_last_projector.jpg"
     }
   ],
+  "file_url": {
+    "name": "the page opened from disk renders from the script copies",
+    "passed": true,
+    "detail": "Findings, 7 charts"
+  },
   "console": [],
-  "finished_utc": "2026-12-05T06:16:30+00:00"
+  "finished_utc": "2026-12-06T22:15:21+00:00"
 }

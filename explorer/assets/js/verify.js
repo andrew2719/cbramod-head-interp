@@ -120,7 +120,7 @@
       const pred = (m, i) => EX.argmax(Array.from(EX.f32(meta.models[m].clean).subarray(i * 4, i * 4 + 4)));
       add('preset trials: one correct and one incorrect in both models, as their selection rules state', ['cbramod', 'labram'].every((m) => pred(m, ti.i) === ti.label && pred(m, ti2.i) !== ti2.label) && clean.length === N * 4,
         `${meta.presets.trial_correct}, ${meta.presets.trial_incorrect}`);
-    } else add('trial-level data: not part of this (shareable) build; trial views say so', true, 'aggregate-only build');
+    } else add('trial-level data: not part of this build (GitHub Pages / offline bundle); the example panels are left out', true, 'aggregate only');
     // 6. Findings claims (directions recomputed from the same tables)
     if (!EX.FIND.last) { const holder = h('div', { style: 'position:absolute;left:-12000px;top:0;width:1400px' }); document.body.appendChild(holder); await EX.quiet(() => EX.pages.findings({}).mount(holder)); holder.remove(); }
     const F = EX.FIND.last;

@@ -443,7 +443,7 @@
       if (this.ex) grid.appendChild(this.exampleCard());
       else if (!this.meta) grid.classList.add('single');
       grid.appendChild(this.cohortCard());
-      if (!this.meta) box.appendChild(h('p', { class: 'small muted', style: 'margin-top:10px' }, 'Single-trial examples are part of the local presentation build; this shareable version shows the complete results for all trials.'));
+      if (!this.meta) box.appendChild(h('p', { class: 'small muted', style: 'margin-top:10px' }, 'This version shows the complete results for all trials; single-trial examples are part of the local presentation build.'));
     }
     sentence(before, after, truth, labels = ['Before', 'After']) {
       const pb = softmax(before), pa = softmax(after), kb = EX.argmax(before), ka = EX.argmax(after);

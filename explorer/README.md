@@ -1,29 +1,53 @@
 # CBraMod × LaBraM research explorer
 
-An offline website that shows, interactively, what happens inside the fine-tuned CBraMod and LaBraM-Base PhysioNet-MI classifiers
-when a part is switched off (zero ablation), replaced by its average (mean ablation), restored under noise (causal tracing) or copied
-from another trial (activation patching), followed by the final findings. It includes the LaBraM head-group A / B supplement.
+A website that shows, interactively, what happens inside the fine-tuned CBraMod and LaBraM-Base PhysioNet-MI classifiers when a
+part is switched off (zero ablation), replaced by its average (mean ablation), restored under noise (causal tracing) or copied from
+another trial (activation patching), followed by the final findings. It includes the LaBraM head-group A / B supplement.
 Validation split only. Every number is a recorded result of the completed experiments; nothing is recomputed or inferred live.
 
-## Launch
+## Layout
 
-Local presentation build (with example trials), from the repository root in the `ml` environment:
-
-```bash
-python explorer/build.py                                               # ~30 s; writes explorer/data/ and explorer/local/ (not in Git)
-python -m http.server 8000 --bind 127.0.0.1 --directory explorer       # then open http://127.0.0.1:8000/
+```text
+index.html                    the website (repository root, so GitHub Pages can serve the main branch directly)
+.nojekyll                     tells GitHub Pages to serve the files unchanged
+results/                      the recorded result tables the pages read
+explorer/
+  assets/css/explorer.css     styles
+  assets/js/                  website code: core (data access, routing), arch (model diagrams), demo (chapters 01-04),
+                              findings (05), drawers (footer views), present (presentation mode), verify (in-browser checks), app
+  data/core.js                study index: conditions, targets, trials, list of result files (built from results/, tracked)
+  build.py                    builds data/core.js and the local-only extras below
+  verify_explorer.py          browser verification; report in verification/VERIFICATION.md
+  data/files/, data/raw/      script copies of results/ for pages opened from disk (generated, not in Git)
+  local/                      trial-level example data for the local presentation build (generated, not in Git)
+  dist/                       offline bundle and zip (generated, not in Git)
 ```
 
-Opening `explorer/index.html` directly (file://) also works: the data are loaded as script files, so no server, network, GPU or model is needed.
+Over HTTP (GitHub Pages or `python -m http.server`) the pages read the tables straight from `results/`. Opened from disk (file://),
+browsers do not allow that, so the pages use the script copies in `explorer/data/files/` (built by `build.py`, also inside the zip).
 
-Shareable bundle (for another computer: no weights, GPU, EEG data or Python needed):
+## Publish on GitHub Pages
+
+Settings → Pages → Build and deployment → Source "Deploy from a branch" → branch `main`, folder `/ (root)`. The site then serves
+`index.html` from the repository root. It needs only tracked files; trial-level data are never published.
+
+## Run on this computer
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1          # in the repository folder; open http://127.0.0.1:8000/
+python explorer/build.py                             # optional (env ml): adds the single-trial examples (from CBraMod-MI/, LaBraM-MI/)
+```
+
+After `results/` changes, run `python explorer/build.py` and commit the updated `explorer/data/core.js`.
+
+## Offline bundle (another computer, no web server)
 
 ```bash
 python explorer/build.py --share       # explorer/dist/cbramod-labram-explorer/ and explorer/dist/cbramod-labram-explorer.zip
 ```
 
-Unzip anywhere and open `index.html`. It contains the complete results for all trials; only the "one example trial" panels, which need
-single-trial EEG and outputs, are left out.
+Unzip anywhere and double-click `index.html`. No EEG data, model weights, Python or GPU needed. It contains the complete results for
+all trials; only the "one example trial" panels, which need single-trial EEG and outputs, are left out.
 
 ## Using it
 
@@ -36,7 +60,8 @@ single-trial EEG and outputs, are left out.
   diagram into a map of the recorded effect of every head and FFN.
 - **05 Findings.** Five findings with one chart each, computed from the result tables when the page loads; each links to the demo.
 - **Present** (top right): fullscreen, step by step through the current page. Keys: → / Space next, ← back, R restart, F fullscreen, Esc exit.
-- **Footer:** how the two models are built, all 290 result files (searchable, downloadable), verification and metric definitions.
+- **Footer:** how the two models are built, all result files (searchable, downloadable; includes the GPT-2 reference tables),
+  verification and metric definitions.
 
 ## Presentation rehearsal (about 3 minutes)
 
@@ -50,15 +75,18 @@ Example trials and pairs are chosen by fixed rules (shown under Verification) an
 ## Verification
 
 ```bash
-python explorer/verify_explorer.py            # local build: data integrity, in-browser checks, presentation mode, screenshots
-python explorer/verify_explorer.py --share    # the shareable bundle
+python explorer/verify_explorer.py --pages    # what GitHub Pages serves (the tracked files, in a temporary folder)
+python explorer/verify_explorer.py            # local presentation build
+python explorer/verify_explorer.py --share    # the offline bundle
 ```
 
-Data integrity: every mirrored file's SHA-256 and text against `results/`; the 14,492 target conditions recounted from the CSVs;
-sampled trial-level outputs bit-identical to the saved arrays and EEG to the LMDB. In the browser: every registered condition resolves to
-exactly its recorded row, every measured target is selectable, rendered headline numbers equal the recorded values (including negative
-and >100% recovery and supplement targets), unmatched controls are flagged, the Findings claims hold, and every presenter step renders.
-Report: [`verification/VERIFICATION.md`](verification/VERIFICATION.md); screenshots of the shareable build in `verification/screenshots/share/`.
+Every file `index.html` references exists; every `results/` file is in the study index with its SHA-256 and is identical where the
+site reads it; the 14,492 target conditions are recounted from the CSVs; sampled trial-level outputs are bit-identical to the saved
+arrays and EEG to the LMDB. In the browser: every registered condition resolves to exactly its recorded row, every measured target is
+selectable, rendered headline numbers equal the recorded values (including negative and >100% recovery and supplement targets),
+unmatched controls are flagged, the Findings claims hold, every presenter step renders, and the page opened from disk either works
+(script copies present) or says how to open it. Report: [`verification/VERIFICATION.md`](verification/VERIFICATION.md);
+screenshots of the GitHub Pages version in `verification/screenshots/pages/`.
 
 ## Scope
 

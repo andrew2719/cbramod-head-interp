@@ -1,12 +1,14 @@
 """Browser verification of the research explorer: headless Firefox driven over WebDriver BiDi (no extra packages).
 
-    python explorer/verify_explorer.py                 # local presentation build (explorer/)
-    python explorer/verify_explorer.py --share         # shareable aggregate-only bundle (explorer/dist/cbramod-labram-explorer/)
+    python explorer/verify_explorer.py --pages         # what GitHub Pages serves: the files Git tracks, copied to a temporary folder
+    python explorer/verify_explorer.py                 # local presentation build (repository folder, with trial-level examples)
+    python explorer/verify_explorer.py --share         # offline bundle (explorer/dist/cbramod-labram-explorer/)
     python explorer/verify_explorer.py --shots-only    # screenshots without the full condition sweep
 
-Serves the build with `python -m http.server` on 127.0.0.1, opens it in headless Firefox, runs the in-page checks
+Serves the site with `python -m http.server` on 127.0.0.1, opens index.html in headless Firefox, runs the in-page checks
 (EX.verify: every registered condition resolved to its recorded row, selectors, numerical mappings, trial-level replay,
-coverage), takes screenshots at laptop (1440 x 900) and projector (1920 x 1080) sizes and collects console errors.
+coverage), steps through presentation mode, opens the page from disk (file://), takes screenshots at laptop (1440 x 900) and
+projector (1920 x 1080) sizes and collects console errors. Also checks that every file index.html references exists.
 Writes explorer/verification/report_<build>.json, VERIFICATION.md and screenshots/<build>/*.jpg. Exit code 0 only if every
 check passed.
 """
@@ -26,7 +28,8 @@ from pathlib import Path
 
 import websocket
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent          # explorer/
+ROOT = HERE.parent                               # repository root: index.html lives here
 OUT = HERE / 'verification'
 
 
@@ -134,24 +137,47 @@ def payload(path):
     return json.loads(text[head + 2:text.rindex(')')])
 
 
-def data_integrity(root):
-    """Python-side checks of the built data against the sources: mirrored files byte-identical in content and hash, condition
-    count recounted from the CSVs, sampled trial-level payloads bit-identical to the saved arrays and to the LMDB EEG."""
+def html_references(root):
+    """Every local file index.html links to (stylesheets, scripts), relative to the site root."""
+    import re
+    html = (root / 'index.html').read_text()
+    return [ref for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html) if not ref.startswith(('http', 'data:', '//'))]
+
+
+def data_integrity(root, label):
+    """Python-side checks of the site against the sources: every index.html reference exists; the study index lists every file of
+    results/ with its SHA-256; the files the site reads (results/ over HTTP, or the script copies) are identical to results/;
+    condition count recounted from the CSVs; sampled trial-level payloads bit-identical to the saved arrays and to the LMDB EEG."""
     import hashlib
     import numpy as np
     import pandas as pd
-    repo, results = HERE.parent, HERE.parent / 'results'
+    repo, results = ROOT, ROOT / 'results'
     checks = []
     add = lambda name, ok, detail='': checks.append(dict(name=name, passed=bool(ok), detail=str(detail)))
-    core = payload(root / 'data' / 'core.js')
+    refs = html_references(root)
+    missing = [r for r in refs if not (root / r).is_file()]
+    add('every file referenced by index.html exists at its relative path (stylesheet + scripts)', refs and not missing, f'{len(refs)} references' + (f'; missing {missing}' if missing else ''))
+    site = root / 'explorer' / 'data'
+    core = payload(site / 'core.js')
+    if label == 'pages':
+        add('GitHub Pages: .nojekyll at the root (files served as they are) and no generated copies or trial-level data published',
+            (root / '.nojekyll').is_file() and not (site / 'files').exists() and not (root / 'explorer' / 'local').exists(), 'core.js only')
     bad = []
     for e in core['catalog']:
         src = results / e['path']
         if hashlib.sha256(src.read_bytes()).hexdigest() != e['sha256']:
             bad.append(e['path'])
-        elif e['kind'] in ('csv', 'json', 'txt', 'md', 'py') and payload(root / 'data' / 'files' / (e['path'] + '.js')) != src.read_text():
-            bad.append(e['path'] + ' (payload text)')
-    add('every mirrored results file: SHA-256 equal to results/ and payload text identical', not bad and len(core['catalog']) == sum(1 for x in results.rglob('*') if x.is_file() and '__pycache__' not in x.parts),
+        elif label == 'pages':                                   # the site fetches results/ directly
+            served = root / 'results' / e['path']
+            if not served.is_file() or hashlib.sha256(served.read_bytes()).hexdigest() != e['sha256']:
+                bad.append(e['path'] + ' (not published)')
+        elif e['kind'] in ('csv', 'json', 'txt', 'md', 'py'):    # pages opened from disk / offline bundle read the script copies
+            if payload(site / 'files' / (e['path'] + '.js')) != src.read_text():
+                bad.append(e['path'] + ' (script copy)')
+        elif hashlib.sha256((site / 'raw' / e['path']).read_bytes()).hexdigest() != e['sha256']:
+            bad.append(e['path'] + ' (raw copy)')
+    how = 'published under results/' if label == 'pages' else 'script / raw copies identical'
+    add(f'every results/ file is in the study index with its SHA-256 and {how}', not bad and len(core['catalog']) == sum(1 for x in results.rglob('*') if x.is_file() and '__pycache__' not in x.parts),
         f"{len(core['catalog'])} files{'; differ: ' + ', '.join(bad[:5]) if bad else ''}")
     n = 0
     for m in ('cbramod', 'labram'):
@@ -164,9 +190,9 @@ def data_integrity(root):
     t = pd.read_csv(sup / 'causal_tracing' / 'summary.csv')
     n += int((t.is_control.astype(str) != 'True').sum()) + len(pd.read_csv(sup / 'activation_patching' / 'conditions.csv'))
     add('target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total', n == 14492 == core['registry']['totals']['total'], n)
-    local = root / 'local'
+    local = root / 'explorer' / 'local'
     if not (local / 'meta.js').is_file():
-        add('trial-level data: not part of this build (shareable bundle)', not local.exists() or not any(local.iterdir()), 'aggregate only')
+        add('trial-level data: not part of this build (GitHub Pages / offline bundle)', not local.exists() or not any(local.iterdir()), 'aggregate only')
         return checks
     rng = np.random.default_rng(0)
     study = {'cbramod': repo / 'CBraMod-MI' / 'results', 'labram': repo / 'LaBraM-MI' / 'results'}
@@ -222,14 +248,20 @@ def data_integrity(root):
     return checks
 
 
+TITLES = {'pages': 'GitHub Pages version (the files Git tracks; tables read from `results/`)',
+          'local': 'Local presentation build (repository folder, with trial-level examples)',
+          'share': 'Offline bundle (`explorer/dist/cbramod-labram-explorer/`)'}
+
+
 def write_markdown():
-    """VERIFICATION.md from whichever reports exist (local and / or shareable build)."""
+    """VERIFICATION.md from whichever reports exist."""
     lines = ['# Explorer verification', '',
-             'Written by `python explorer/verify_explorer.py` (local presentation build) and `python explorer/verify_explorer.py --share`',
-             '(shareable aggregate-only bundle): each build is served with `python -m http.server` on 127.0.0.1 and opened in headless',
-             'Firefox (WebDriver BiDi). Data-integrity checks run in Python against `results/`, the saved logits and the EEG LMDB; the',
-             'in-browser checks (`EX.verify.run()`) resolve every registered condition, selector and rendered number on the page itself.', '']
-    for label, title in (('local', 'Local presentation build (`explorer/`)'), ('share', 'Shareable aggregate-only build (`explorer/dist/cbramod-labram-explorer/`)')):
+             'Written by `python explorer/verify_explorer.py --pages` (what GitHub Pages serves: the tracked files, copied to a temporary',
+             'folder), `python explorer/verify_explorer.py` (local presentation build) and `--share` (offline bundle). Each version is served',
+             'with `python -m http.server` on 127.0.0.1 and `index.html` is opened in headless Firefox (WebDriver BiDi). Data-integrity checks',
+             'run in Python against `results/`, the saved logits and the EEG LMDB; the in-browser checks (`EX.verify.run()`) resolve every',
+             'registered condition, selector and rendered number on the page itself.', '']
+    for label, title in TITLES.items():
         f = OUT / f'report_{label}.json'
         if not f.exists():
             continue
@@ -237,7 +269,7 @@ def write_markdown():
         errors = [e for e in r['console'] if e['level'] == 'error']
         checks = (r.get('checks') or {}).get('checks', [])
         ok = (not errors and all(c['passed'] for c in r['data_integrity']) and all(c['passed'] for c in checks) and all(sc.get('settled', True) for sc in r['scenes'])
-              and all(p['passed'] for p in r.get('presenter', [])))
+              and all(p['passed'] for p in r.get('presenter', [])) and r.get('file_url', {}).get('passed', True))
         lines += [f'## {title}: {"all checks passed" if ok else "FAILURES"}', '', f'Run {r["started_utc"]} to {r["finished_utc"]} (UTC). Console errors: {len(errors)}; warnings: {len(r["console"]) - len(errors)}.', '',
                   f'**Data integrity** ({sum(c["passed"] for c in r["data_integrity"])} of {len(r["data_integrity"])} passed)', '']
         lines += [f'- {"PASS" if c["passed"] else "FAIL"} {c["name"]} ({c["detail"]})' for c in r['data_integrity']]
@@ -247,10 +279,16 @@ def write_markdown():
         if r.get('presenter'):
             lines += ['', '**Presentation mode** (projector 1920 x 1080; every scripted step rendered in presentation mode with its caption)', '']
             lines += [f'- {"PASS" if p["passed"] else "FAIL"} {p["page"]}: {len(p["steps"])} steps · ' + ' / '.join(x['caption'] for x in p['steps']) for p in r['presenter']]
-        note = ' (kept out of Git: they show trial-level EEG and logits)' if label == 'local' else ''
-        lines += ['', f'**Screenshots**{note}: laptop 1440 x 900 and projector 1920 x 1080', '']
-        lines += [f'- {sc["name"]} ({sc["size"]}): `{sc["route"]}` → [{Path(sc["screenshot"]).name}]({Path(sc["screenshot"]).relative_to("verification").as_posix()})'
-                  + ('' if sc.get('settled', True) else ' **not settled**') for sc in r['scenes']]
+        if r.get('file_url'):
+            fu = r['file_url']
+            lines += ['', f'**Opened from disk (file://)**: {"PASS" if fu["passed"] else "FAIL"} {fu["name"]} ({fu["detail"]})']
+        if label == 'pages':
+            lines += ['', '**Screenshots** (tracked in Git): laptop 1440 x 900 and projector 1920 x 1080', '']
+            lines += [f'- {sc["name"]} ({sc["size"]}): `{sc["route"]}` → [{Path(sc["screenshot"]).name}]({Path(sc["screenshot"]).relative_to("verification").as_posix()})'
+                      + ('' if sc.get('settled', True) else ' **not settled**') for sc in r['scenes']]
+        else:
+            why = 'they show trial-level EEG and outputs' if label == 'local' else 'same pages as the GitHub Pages version'
+            lines += ['', f'**Screenshots**: {len(r["scenes"])} views and {len(r.get("presenter", []))} presenter pages in `verification/screenshots/{label}/` (not tracked in Git: {why}).']
         lines.append('')
     (OUT / 'VERIFICATION.md').write_text('\n'.join(lines))
 
@@ -265,20 +303,38 @@ SCENES = [
 ]
 
 
+def pages_replica():
+    """What GitHub Pages serves from the main branch: every file Git tracks or would track (not ignored), in a temporary folder."""
+    # inside the (ignored) explorer/dist/: a snap-packaged Firefox cannot open file:// pages under /tmp
+    (HERE / 'dist').mkdir(exist_ok=True)
+    out = Path(tempfile.mkdtemp(prefix='pages-replica-', dir=HERE / 'dist'))
+    files = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT, capture_output=True, check=True).stdout.decode().split('\0')
+    for rel in filter(None, files):
+        src = ROOT / rel
+        if src.is_file():
+            (out / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, out / rel)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--share', action='store_true')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--pages', action='store_true', help='the tracked files, as GitHub Pages serves them')
+    mode.add_argument('--share', action='store_true', help='the offline bundle in explorer/dist/')
     ap.add_argument('--shots-only', action='store_true')
     ap.add_argument('--route', action='append', default=[], help='extra route(s) to screenshot (name=route)')
     args = ap.parse_args()
-    root = HERE / 'dist' / 'cbramod-labram-explorer' if args.share else HERE
-    label = 'share' if args.share else 'local'
+    label = 'pages' if args.pages else 'share' if args.share else 'local'
+    root = pages_replica() if args.pages else HERE / 'dist' / 'cbramod-labram-explorer' if args.share else ROOT
     shots = OUT / 'screenshots' / label
-    integrity = data_integrity(root)
+    if shots.exists():
+        shutil.rmtree(shots)
+    integrity = data_integrity(root, label)
     for c in integrity:
         print(f'{"PASS" if c["passed"] else "FAIL"}  data: {c["name"]}  ({c["detail"]})', flush=True)
     server, browser = Server(root), Browser()
-    report = dict(build=label, started_utc=datetime.now(timezone.utc).isoformat(timespec='seconds'), url=server.url, scenes=[], checks=None, data_integrity=integrity)
+    report = dict(build=label, started_utc=datetime.now(timezone.utc).isoformat(timespec='seconds'), scenes=[], checks=None, data_integrity=integrity)
     try:
         extra = [tuple(r.split('=', 1)) + ('EX.ready()',) for r in args.route]
         for width, height, size in ((1440, 900, 'laptop'), (1920, 1080, 'projector')):
@@ -319,14 +375,30 @@ def main():
             report['checks'] = browser.json('EX.verify.run()')
             for c in report['checks']['checks']:
                 print(f'{"PASS" if c["passed"] else "FAIL"}  {c["name"]}' + (f'  ({c.get("detail", "")})' if c.get('detail') else ''), flush=True)
+        # opened from disk (double-click): browsers block fetch() there, so the page needs the script copies of results/;
+        # without them (a plain clone, i.e. the GitHub Pages files) it must say how to open it instead of failing silently
+        browser.go((root / 'index.html').as_uri() + '#/findings')
+        settled = browser.settle(seconds=60)
+        state = browser.json("({ h1: (document.querySelector('#page h1') || {}).textContent || '', svgs: document.querySelectorAll('#page svg').length, "
+                             "notice: (document.querySelector('#page .notice') || {}).textContent || '' })")
+        if label == 'pages':
+            passed = settled and 'web server' in state['notice'] and not state['h1']
+            report['file_url'] = dict(name='a plain clone opened from disk explains how to open it (python -m http.server or GitHub Pages)', passed=passed, detail=state['notice'][:90])
+        else:
+            passed = settled and state['h1'].endswith('Findings') and state['svgs'] > 0 and not state['notice']
+            report['file_url'] = dict(name='the page opened from disk renders from the script copies', passed=passed, detail=f"{state['h1']}, {state['svgs']} charts")
+        print(f'{"PASS" if passed else "FAIL"}  file:// {report["file_url"]["name"]}  ({report["file_url"]["detail"]})', flush=True)
     finally:
         report['console'] = [e for e in browser.logs if e['level'] in ('error', 'warn')]
         browser.close()
         server.close()
+        if args.pages:
+            shutil.rmtree(root, ignore_errors=True)
     report['finished_utc'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
     errors = [e for e in report['console'] if e['level'] == 'error']
     ok = (not errors and (report['checks'] is None or report['checks']['all_passed']) and all(c['passed'] for c in integrity)
-          and all(sc['settled'] for sc in report['scenes']) and all(p['passed'] for p in report.get('presenter', [])))
+          and all(sc['settled'] for sc in report['scenes']) and all(p['passed'] for p in report.get('presenter', []))
+          and report.get('file_url', {}).get('passed', False))
     OUT.mkdir(exist_ok=True)
     (OUT / f'report_{label}.json').write_text(json.dumps(report, indent=2))
     write_markdown()
