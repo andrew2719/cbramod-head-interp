@@ -147,8 +147,9 @@ def ablation(method):
     cols.update(n_pred_changed=changed.sum(1), n_correct_to_wrong=(ok_c & ~ok).sum(1), n_wrong_to_correct=(~ok_c & ok).sum(1),
                 n_wrong_to_other_wrong=(~ok_c & ~ok & changed).sum(1), ablated_f1_weighted=f1, ablated_kappa=kappa,
                 f1_weighted_loss_pp=100 * (f1_score(Y, pc, average='weighted') - f1), kappa_loss=cohen_kappa_score(Y, pc) - kappa)
-    REP.check(f'{method}: summary rows carry the supplement test family and exploratory p note', (S.test_family == FAMILY).all()
-              and S.p_note.str.startswith('exploratory').all())
+    note = 'exploratory' if SPLIT_DIR == 'validation' else 'held-out test'          # the p note of the split's study
+    REP.check(f'{method}: summary rows carry the supplement test family and {note} p note', (S.test_family == FAMILY).all()
+              and S.p_note.str.startswith(note).all())
     compare_table(f'{method}/summary.csv', S, cols)
     E = pd.read_csv(SUP / method / 'subject_effects.csv')
     REP.check(f'{method}: subject_effects.csv = 26 targets x {len(SUBJECTS)} subjects in order',

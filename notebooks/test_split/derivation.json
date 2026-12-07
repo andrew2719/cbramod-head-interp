@@ -448,8 +448,8 @@
     "cell_type": "code",
     "replace_whole_cell": true,
     "old": null,
-    "new": "print('Not applicable to the held-out test run: the archived notebooks 04-07 ran on validation trials only, so there is '\n      'no archived test run to compare with. The validation-vs-test comparison is made afterwards (results_test/).')",
-    "why": "the archived run is a validation run"
+    "new": "print('Not applicable to the held-out test run: the archived notebooks 04-07 ran on validation trials only, so there is '\n      'no archived test run to compare with. The validation-vs-test comparison is made afterwards (results_test/).')\nrow_of = {(SEVERITIES[s], t): k for k, (s, t) in enumerate(RESTORE_LIST)}   # kept from the validation cell: the figures below use it",
+    "why": "the archived run is a validation run; the row index defined in this cell and used by the figures is kept"
    },
    {
     "cell": 34,
@@ -572,7 +572,7 @@
     "why": "index text"
    }
   ],
-  "code_sha256": "d8c2cad8fe2520ec8b2ff74fbe5aea6f75be70b2d9107673c167c6d1ba2e646a"
+  "code_sha256": "327bffde49ae1751bd0f975620edb4543cf3e8b92fc73f978376acb7847c6acd"
  },
  "labram/04_causal_tracing_test.ipynb": {
   "test_notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",

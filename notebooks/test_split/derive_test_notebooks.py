@@ -236,7 +236,9 @@ NOTEBOOKS = {
         (22, '(348, 3, 1734, 4)', '(348, 3, 1803, 4)', 'number of test trials in the shape check'),
         (29, '## 14 · Comparison with archived notebook 06', '## 14 · Comparison with archived notebook 06 (validation only: not applicable)',
          'the archived run is a validation run'),
-        (30, None, NOTE_ARCHIVE, 'the archived run is a validation run'),
+        (30, None, NOTE_ARCHIVE + "\nrow_of = {(SEVERITIES[s], t): k for k, (s, t) in enumerate(RESTORE_LIST)}   # kept from the validation cell: "
+                                  "the figures below use it",
+         'the archived run is a validation run; the row index defined in this cell and used by the figures is kept'),
         (34, 'seed 3407, validation: {N} trials', 'seed 3407, held-out test: {N} trials', 'README text'),
         (34, '`noise/` (σ, calibration audit, noise configuration)', '`noise/` (σ and the frozen noise configuration)', 'README text'),
         (34, '`paired_contrasts.csv`, `archived_comparison.csv` (notebook 06), `pilot.csv`', '`paired_contrasts.csv`, `pilot.csv`', 'README text'),
