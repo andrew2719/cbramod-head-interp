@@ -5,10 +5,12 @@ completed studies' trial manifests and clean logits, then compared with the save
 coverage, ranking and the cross-model comparison. Writes verification.txt and a 'verification' section of run_config.json in
 each model's folder. No model, GPU or EEG data needed. Run from the repository root (conda env `ml`):
 
-    python notebooks/final_reproduction/verify_patching.py
+    python notebooks/final_reproduction/verify_patching.py                 # validation
+    python notebooks/final_reproduction/verify_patching.py --split test    # held-out test run (selected heads = the validation selection)
 """
 import hashlib
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,8 +19,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 DIRS = {'cbramod': ROOT / 'CBraMod-MI', 'labram': ROOT / 'LaBraM-MI'}
-PATCH = {k: v / 'results' / 'activation_patching' / 'seed_3407' / 'validation' for k, v in DIRS.items()}
-STUDY = {k: v / 'results' / 'final_three_methods' / 'seed_3407' / 'validation' for k, v in DIRS.items()}
+SPLIT_DIR = 'test' if '--split' in sys.argv and sys.argv[sys.argv.index('--split') + 1] == 'test' else 'validation'
+PATCH = {k: v / 'results' / 'activation_patching' / 'seed_3407' / SPLIT_DIR for k, v in DIRS.items()}
+STUDY = {k: v / 'results' / 'final_three_methods' / 'seed_3407' / SPLIT_DIR for k, v in DIRS.items()}
+VALIDATION_PATCH = {k: v / 'results' / 'activation_patching' / 'seed_3407' / 'validation' for k, v in DIRS.items()}
 CLASSES = ['left_fist', 'right_fist', 'both_fists', 'both_feet']
 PRIMARY = ['left_fist<-right_fist', 'right_fist<-left_fist', 'both_fists<-both_feet', 'both_feet<-both_fists']
 EXPLORATORY = [f'{CLASSES[b]}<-{CLASSES[s]}' for b, s in [(0, 2), (0, 3), (1, 2), (1, 3), (2, 0), (2, 1), (3, 0), (3, 1)]]
@@ -270,7 +274,15 @@ def verify_model(key, rep):
     heads = [t for t in targets if t.count('-') == (2 if key == 'cbramod' else 1) and '-H' in t and 'HEADS' not in t]
     rank = pd.DataFrame(dict(target_id=targets, v=acc['normalized_transfer_matched_subject_balanced'] / n_dir, order=range(len(targets))))
     top = rank[rank.target_id.isin(heads)].sort_values(['v', 'order'], ascending=[False, True]).target_id.head(3).tolist()
-    rep.check(f'{key}: selected heads = top 3 of the recomputed ranking', top == cfg['final']['selected_heads'], ', '.join(top))
+    if SPLIT_DIR == 'test':           # held-out test: the heads were selected on validation; the test ranking is information only
+        chosen = json.loads((VALIDATION_PATCH[key] / 'run_config.json').read_text())['final']['selected_heads']
+        ranking = pd.read_csv(PATCH[key] / 'selected_heads' / 'ranking.csv')
+        rep.check(f'{key}: selected heads = the validation selection; saved test_top3 = top 3 of the recomputed test ranking',
+                  cfg['final']['selected_heads'] == chosen and ranking[ranking.test_top3].sort_values('rank').target_id.tolist() == top
+                  and ranking[ranking.selected].target_id.tolist() == [t for t in ranking.target_id if t in chosen],
+                  f'used {", ".join(chosen)}; test top 3 {", ".join(top)}')
+    else:
+        rep.check(f'{key}: selected heads = top 3 of the recomputed ranking', top == cfg['final']['selected_heads'], ', '.join(top))
     return rep
 
 

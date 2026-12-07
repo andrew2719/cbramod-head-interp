@@ -37,12 +37,12 @@ def run(name):
     t0, n = time.time(), sum(c.cell_type == 'code' for c in nb.cells)
     print(f'\n=== {name}: {n} code cells, started {time.strftime("%H:%M:%S")}', flush=True)
 
-    def done(cell, cell_index, **_):
+    def done(cell, cell_index, **_):              # on_cell_executed: after the cell has finished (on_cell_complete fires on sending)
         if cell.cell_type == 'code':
-            print(f'  cell {cell_index:2d} done at {(time.time() - t0) / 60:6.1f} min', flush=True)
+            print(f'  cell {cell_index:2d} finished at {(time.time() - t0) / 60:6.1f} min', flush=True)
 
     client = NotebookClient(nb, timeout=None, kernel_name='ml', resources={'metadata': {'path': str(path.parent)}},
-                            on_cell_complete=done, record_timing=True)
+                            on_cell_executed=done, record_timing=True)
     try:
         client.execute()
     except CellExecutionError as e:

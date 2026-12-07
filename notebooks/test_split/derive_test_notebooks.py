@@ -67,6 +67,78 @@ PATCH_INTRO_NEW = ('One pair manifest for both models (seed 7150), rebuilt on th
                    'heads are the validation selection.')
 
 
+MEANS_OLD = "record_check('saved_means_identical_to_recomputed', same, files=[rel(HEAD_FILE), rel(FFN_FILE)])\n"
+MEANS_NEW = MEANS_OLD + (
+    "with np.load(VALIDATION_OUT / 'means' / 'head_means.npz') as f, np.load(VALIDATION_OUT / 'means' / 'ffn_means.npz') as g:\n"
+    "    same_as_validation = (sorted(f.files) == sorted(HEAD_LOOKUP) and all(np.array_equal(f[h], HEAD_MEANS[h]) for h in HEAD_LOOKUP)\n"
+    "                          and np.array_equal(g['ffn'], FFN_MEANS_NP))\n"
+    "record_check('training_means_bit_identical_to_the_validation_studys_means', same_as_validation, validation=rel(VALIDATION_OUT / 'means'))\n")
+MEANS_WHY = 'the training means must equal the validation study\'s (same training trials, same code): checked bit for bit'
+CB_FROZEN = """# Held-out test: the calibration audit of the validation run is NOT repeated (it used validation pilot subjects; alpha was frozen on
+# validation by notebook 06). The frozen configuration is loaded and checked; sigma was recomputed above from the training embeddings.
+FROZEN = json.loads((OLD['nb06_calibration'] / 'noise_config.json').read_text())
+VALIDATION_NOISE = json.loads((VALIDATION_OUT / 'tracing' / 'noise' / 'noise_config.json').read_text())
+ALPHA_PRIMARY, ALPHA_SECONDARY = FROZEN['primary_alpha'], FROZEN['secondary_alpha']
+record_check('frozen_alphas_5_and_3_and_sigma_as_the_validation_run_no_recalibration',
+             ALPHA_PRIMARY == 5.0 and ALPHA_SECONDARY == 3.0 and sorted(SEVERITIES.values()) == [3.0, 5.0] and FROZEN['status'] == 'frozen'
+             and VALIDATION_NOISE['alphas'] == SEVERITIES and VALIDATION_NOISE['sigma'] == SIGMA and abs(FROZEN['sigma'] / SIGMA - 1) < 1e-9,
+             sigma=SIGMA, validation_sigma=VALIDATION_NOISE['sigma'], primary=ALPHA_PRIMARY, secondary=ALPHA_SECONDARY)
+record_check('noise_generator_reproduces_archived_sample_hashes',
+             all(noise_sha256(k.split('|')[0], k.split('|')[1], int(k.split('|')[2])) == v for k, v in FROZEN['noise']['sample_sha256'].items()),
+             n_samples=len(FROZEN['noise']['sample_sha256']))
+write_json(TRACE_DIR / 'noise' / 'noise_config.json', dict(
+    alphas=SEVERITIES, noise_std={k: a * SIGMA for k, a in SEVERITIES.items()}, sigma=SIGMA, n_draws=N_DRAWS, noise_seed=NOISE_SEED,
+    streams=dict(calibration=CAL_STREAM, main=MAIN_STREAM), generator=FROZEN['noise']['generator'], seed_rule=FROZEN['noise']['seed_rule'],
+    corruption=FROZEN['noise']['corruption'], same_epsilon='the same epsilon per trial and draw for every target and both alphas (scaled by alpha)',
+    origin=dict(validation_config=rel(VALIDATION_OUT / 'tracing' / 'noise' / 'noise_config.json'), archived_config=rel(OLD['nb06_calibration'] / 'noise_config.json'),
+                frozen_utc=FROZEN['frozen_utc'], rule=FROZEN['rule'], secondary_rule=FROZEN['secondary_rule'], amendment=FROZEN['amendment']),
+    audit=dict(test_split='calibration not repeated on the test split: alpha frozen on validation (notebook 06)', retuned=False)))
+stop_if_failed(METHOD, 'The frozen noise configuration does not match the validation run: stopped for review (strengths are never re-chosen).')
+print(f'alphas {SEVERITIES} frozen on validation; sigma {SIGMA:.10f} (validation {VALIDATION_NOISE["sigma"]:.10f}); calibration not repeated on test')"""
+LB_FROZEN = """# Held-out test: the calibration audit of the validation run is NOT repeated (it used validation pilot subjects; alpha 3 and 5 were fixed
+# in advance). The validation run's noise configuration is checked; sigma was recomputed above from the training embeddings.
+CBRAMOD_FROZEN = json.loads(CBRAMOD_NOISE.read_text())
+VALIDATION_NOISE = json.loads((VALIDATION_OUT / 'tracing' / 'noise' / 'noise_config.json').read_text())
+record_check('alphas_3_and_5_and_sigma_as_the_validation_run_no_recalibration',
+             sorted(SEVERITIES.values()) == [3.0, 5.0] and VALIDATION_NOISE['alphas'] == SEVERITIES and VALIDATION_NOISE['sigma'] == SIGMA,
+             sigma=SIGMA, validation_sigma=VALIDATION_NOISE['sigma'])
+record_check('noise_generator_as_the_cbramod_study',
+             all(noise_sha256(k.split('|')[0], k.split('|')[1], int(k.split('|')[2])) == v for k, v in CBRAMOD_FROZEN['noise']['sample_sha256'].items()),
+             n_noise_samples=len(CBRAMOD_FROZEN['noise']['sample_sha256']))
+write_json(TRACE_DIR / 'noise' / 'noise_config.json', dict(
+    alphas=SEVERITIES, noise_std={k: a * SIGMA for k, a in SEVERITIES.items()}, sigma=SIGMA, n_draws=N_DRAWS, noise_seed=NOISE_SEED,
+    streams=dict(calibration=CAL_STREAM, main=MAIN_STREAM), generator=CBRAMOD_FROZEN['noise']['generator'], seed_rule=CBRAMOD_FROZEN['noise']['seed_rule'],
+    corruption='E_noisy = E + alpha * sigma * epsilon at the output of model.backbone.patch_embed; epsilon [256, 200] standard normal float32',
+    same_epsilon='the same epsilon per trial and draw for every target and both alphas (scaled by alpha), identical to the CBraMod study',
+    choice=dict(alphas="fixed in advance: the CBraMod study's alpha 3 and 5 (in units of this model's sigma); not tuned on LaBraM",
+                validation_config=rel(VALIDATION_OUT / 'tracing' / 'noise' / 'noise_config.json'), cbramod_config=rel(CBRAMOD_NOISE)),
+    audit=dict(test_split='the validation calibration audit is not repeated on the test split', retuned=False)))
+stop_if_failed(METHOD, 'The noise configuration differs from the validation run: stopped for review (strengths are never re-chosen).')
+print(f'alphas {SEVERITIES} and sigma {SIGMA:.10f} as the validation run ({VALIDATION_NOISE["sigma"]:.10f}); calibration not repeated on test')"""
+SEV_OLD = """old_sev = pd.read_csv(OLD['nb06'] / 'baseline_metrics.csv')
+old_sev = old_sev[old_sev.draw == 'mean'].set_index('alpha')
+record_check('corruption_baseline_reproduces_notebook06', all(abs(severity.loc[a, c] - old_sev.loc[a, c]) < 1e-12 for a in SEVERITIES.values()
+             for c in ('ba_pooled_fraction', 'te_subject_mean_logit', 'cross_entropy_mean')),
+             ours={a: severity.loc[a, 'ba_pooled_fraction'] for a in SEVERITIES.values()}, archived={a: old_sev.loc[a, 'ba_pooled_fraction'] for a in SEVERITIES.values()})
+stop_if_failed(METHOD, 'Corruption outside the predeclared rule or different from notebook 06: stopped for review (alpha is not re-tuned).')"""
+SEV_NEW = "stop_if_failed(METHOD, 'Corruption outside the predeclared pause rule: stopped for review (alpha is not re-tuned).')"
+BATCH_OLD = "pos, ids = check_batches()['val_first_16'], EVAL.trial_id.iloc[check_batches()['val_first_16']].tolist()"
+BATCH_NEW = "pos, ids = check_batches()['test_first_16'], EVAL.trial_id.iloc[check_batches()['test_first_16']].tolist()"
+RUN_OLD = ("      '**Run order** (conda env `ml`, from the repository root; each notebook resumes from matching chunks only):', '', '```bash',\n"
+           "      *[f'jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/{FOLDER}/{n}'\n"
+           "        for n in ({NAMES})], '```', '',")
+RUN_NEW = ("      '**Run** (conda env `ml`, from the repository root; each notebook resumes from matching chunks only):', '', '```bash',\n"
+           "      'STUDY_CONFIRM_TEST=1 python notebooks/test_split/run_test_suite.py   # the test notebooks in notebooks/test_split/', '```', '',")
+HELD_OUT = "f'Held-out test: {N} trials, {len(SUBJECTS)} subjects (the validation study repeated; nothing chosen on test data). Status: **"
+ARCH_SECTION = (22, '## 11 · Comparison with archived notebooks 04, 05 and 07', '## 11 · Comparison with archived notebooks 04, 05 and 07 (validation only: not applicable)',
+                'the archived runs are validation runs')
+
+
+def ablation_title(model, epoch, old_tail, new_tail):
+    return [title(f'(seed 3407, epoch {epoch}), validation', f'(seed 3407, epoch {epoch}), held-out TEST'),
+            (0, old_tail, new_tail, 'held-out test run')]
+
+
 def patch_save(folder):
     return (f"\nSOURCE_NOTEBOOK = REPO_ROOT / 'notebooks' / '{folder}'\n"
             "save_adaptations(PATCH_OUT, TEST_NOTEBOOK, CODE_FILES + [SOURCE_NOTEBOOK])")
@@ -110,6 +182,111 @@ NOTEBOOKS = {
         (1, 'check_plan_hashes()', 'check_plan_hashes()' + patch_save('labram/05_activation_patching.ipynb'),
          'record the adaptations and the identity of the reused code'),
         (10, SEL_OLD, SEL_NEW, SEL_WHY)]),
+    'cbramod/02_mean_ablation_test.ipynb': ('final_reproduction/02_mean_ablation.ipynb', [
+        *ablation_title('cbramod', 32, 'Validation only; the test split is never read.',
+                        'Held-out test run: the 1803 trials of the 20 test subjects; same means, targets, settings and statistics as the validation run.'),
+        (1, ENGINE_RUN, CB_ADAPT, 'load the test adapter after the engine'),
+        (3, 'check_reuse()', "check_reuse()\nSOURCE_NOTEBOOK = '02_mean_ablation.ipynb'" + SAVE, 'record the adaptations and the identity of the reused code'),
+        (7, MEANS_OLD, MEANS_NEW, MEANS_WHY),
+        ARCH_SECTION,
+        (23, None, NOTE_ARCHIVE, 'the archived runs are validation runs')]),
+    'labram/03_mean_ablation_test.ipynb': ('labram/03_mean_ablation.ipynb', [
+        *ablation_title('labram', 49, 'Validation\nonly; the test split is never read.',
+                        'Held-out test run: the 1803 trials of the 20 test\nsubjects; same means, targets, settings and statistics as the validation run.'),
+        (1, ENGINE_RUN, LB_ADAPT, 'load the test adapter after the engine'),
+        (3, 'check_reuse()', "check_reuse()\nSOURCE_NOTEBOOK = '03_mean_ablation.ipynb'" + SAVE, 'record the adaptations and the identity of the reused code'),
+        (7, MEANS_OLD, MEANS_NEW, MEANS_WHY)]),
+    'cbramod/03_causal_tracing_test.ipynb': ('final_reproduction/03_causal_tracing.ipynb', [
+        *ablation_title('cbramod', 32, 'Validation only; the test split is never read.',
+                        'Held-out test run: the 1803 trials of the 20 test subjects; α, σ, noise draws, targets and statistics as in the validation run.'),
+        (1, ENGINE_RUN, CB_ADAPT, 'load the test adapter after the engine'),
+        (3, 'register_shared(create=False)', "register_shared(create=False)\nSOURCE_NOTEBOOK = '03_causal_tracing.ipynb'" + SAVE,
+         'record the adaptations and the identity of the reused code'),
+        (9, "## 4 · Calibration audit: notebook 06's corruption-only calibration, recomputed (no retuning)",
+         '## 4 · Frozen noise configuration (the validation calibration is not repeated on the test split)', 'no recalibration on test'),
+        (10, None, CB_FROZEN, 'alpha was frozen on validation: the calibration (validation pilot subjects) is not repeated on test; the frozen '
+                              'configuration and sigma are checked against the validation run'),
+        (12, "split='val'", "split='test'", 'split label of the run fingerprint'),
+        (14, BATCH_OLD, BATCH_NEW, 'name of the test check batch'),
+        (15, 'on all validation trials', 'on all test trials', 'held-out test run'),
+        (16, SEV_OLD, SEV_NEW, 'notebook 06 ran on validation trials only; the predeclared pause rule itself is unchanged'),
+        (22, '(348, 3, 1734, 4)', '(348, 3, 1803, 4)', 'number of test trials in the shape check'),
+        (29, '## 14 · Comparison with archived notebook 06', '## 14 · Comparison with archived notebook 06 (validation only: not applicable)',
+         'the archived run is a validation run'),
+        (30, None, NOTE_ARCHIVE, 'the archived run is a validation run'),
+        (34, 'seed 3407, validation: {N} trials', 'seed 3407, held-out test: {N} trials', 'README text'),
+        (34, '`noise/` (σ, calibration audit, noise configuration)', '`noise/` (σ and the frozen noise configuration)', 'README text'),
+        (34, '`paired_contrasts.csv`, `archived_comparison.csv` (notebook 06), `pilot.csv`', '`paired_contrasts.csv`, `pilot.csv`', 'README text'),
+        (38, 'str(OUT), str(ARCHIVE)]', 'str(OUT)]', 'no archived runs to compare with on the test split'),
+        (40, "f'Validation only: {N} trials, {len(SUBJECTS)} subjects; test split never read. Status: **", HELD_OUT, 'results text'),
+        (40, "(`verification.txt`). Exploratory validation results.', '',", "(`verification.txt`). Held-out test run.', '',", 'results text'),
+        (40, "f'(`tracing/controls.csv`). Archived overlap: notebook 06 restorations reproduced bit for bit '\n"
+             "      f'({int(TRACE_ARCHIVED.logits_bitwise_equal.sum())}/{len(TRACE_ARCHIVED)}).', '',", "f'(`tracing/controls.csv`).', '',",
+         'no archived comparison on test'),
+        (40, "'`); validation split only (1734 trials, 19 subjects); the test split was never read. '",
+         "'`); held-out test split (1803 trials, 20 subjects): the validation study repeated with the same settings. '", 'index text'),
+        (40, RUN_OLD.replace('{FOLDER}', 'final_reproduction').replace('{NAMES}', "'01_zero_ablation.ipynb', '02_mean_ablation.ipynb', '03_causal_tracing.ipynb'"),
+         RUN_NEW, 'how the test notebooks are run'),
+        (40, "'Independent check: `python verify_results.py <this folder> [CBraMod-MI/results]` (fresh process; writes nothing).'",
+         "'Independent check: `python verify_results.py <this folder>` (fresh process; writes nothing; the split is read from run_config.json).'", 'index text'),
+        (40, '| fresh-process recomputation of every summary from the saved logits; archived-overlap check |',
+         '| fresh-process recomputation of every summary from the saved logits |', 'index text'),
+        (40, '`checks.json`, `archived_comparison.csv`, `paired_contrasts.csv`, `pilot.csv` |', '`checks.json`, `paired_contrasts.csv`, `pilot.csv` |', 'index text'),
+        (40, 'per method, `checks.json`, `pilot.csv`, `archived_comparison.csv`, `paired_contrasts.csv`,', 'per method, `checks.json`, `pilot.csv`, `paired_contrasts.csv`,',
+         'index text'),
+        (40, "The calibration was recomputed for audit only.',", "On the test split the calibration is not repeated (α frozen on validation).',", 'index text'),
+        (40, "'- Batch size 32 everywhere (notebooks 06/07); notebooks 04/05 used 64, so their overlapping logits agree within FP32 tolerance rather than bit for bit (`*/archived_comparison.csv`).',",
+         "'- Batch size 32 everywhere, as in the validation run.',\n"
+         "      '- Held-out test run: derived from the validation notebooks (`notebooks/test_split/derivation.json`); the comparisons with the archived notebooks 04-07 (validation runs) do not apply.',",
+         'index text')]),
+    'labram/04_causal_tracing_test.ipynb': ('labram/04_causal_tracing.ipynb', [
+        *ablation_title('labram', 49, 'Validation only; the test split is never read.',
+                        'Held-out test run: the 1803 trials of the 20 test subjects; α, σ, noise draws, targets and statistics as in the validation run.'),
+        (1, ENGINE_RUN, LB_ADAPT, 'load the test adapter after the engine'),
+        (3, 'register_shared(create=False)', "register_shared(create=False)\nSOURCE_NOTEBOOK = '04_causal_tracing.ipynb'" + SAVE,
+         'record the adaptations and the identity of the reused code'),
+        (8, "## 4 · Calibration audit: the CBraMod study's corruption-only calibration, recomputed for LaBraM (α is not re-chosen)",
+         '## 4 · Fixed noise configuration (the validation calibration audit is not repeated on the test split)', 'no recalibration on test'),
+        (9, None, LB_FROZEN, 'the calibration audit used validation pilot subjects and is not repeated on test; alpha and sigma are checked against the validation run'),
+        (11, "split='val'", "split='test'", 'split label of the run fingerprint'),
+        (13, BATCH_OLD, BATCH_NEW, 'name of the test check batch'),
+        (14, 'on all validation trials', 'on all test trials', 'held-out test run'),
+        (21, '(344, 3, 1734, 4)', '(344, 3, 1803, 4)', 'number of test trials in the shape check'),
+        (31, 'seed 3407, validation: {N} trials', 'seed 3407, held-out test: {N} trials', 'README text'),
+        (31, '`noise/` (σ, calibration audit, noise configuration)', '`noise/` (σ and the fixed noise configuration)', 'README text'),
+        (35, 'str(OUT), str(SEED_DIR)]', 'str(OUT)]', 'the fine-tuning run has validation logits only'),
+        (37, "f'Validation only: {N} trials, {len(SUBJECTS)} subjects; test split never read. Status: **", HELD_OUT, 'results text'),
+        (37, "(`verification.txt`). Exploratory validation results.', '',", "(`verification.txt`). Held-out test run.', '',", 'results text'),
+        (37, "'`); validation split only '\n      f'(1734 trials, 19 subjects); the test split was never read. Status:",
+         "'`); held-out test split '\n      f'(1803 trials, 20 subjects): the validation study repeated with the same settings. Status:", 'index text'),
+        (37, "'The CBraMod study (`CBraMod-MI/results/final_three_methods/seed_3407/validation`) run the same way",
+         "'The CBraMod test study (`CBraMod-MI/results/final_three_methods/seed_3407/test`) run the same way", 'index text'),
+        (37, RUN_OLD.replace('{FOLDER}', 'labram').replace('{NAMES}', "'02_zero_ablation.ipynb', '03_mean_ablation.ipynb', '04_causal_tracing.ipynb'"),
+         RUN_NEW, 'how the test notebooks are run'),
+        (37, 'Independent check: `python verify_results.py <this folder> [LaBraM-MI/results/physionet_mi_4class/seed_3407]` ',
+         'Independent check: `python verify_results.py <this folder>` ', 'index text'),
+        (37, '| fresh-process recomputation of every summary from the saved logits; clean logits vs notebook 01 |',
+         '| fresh-process recomputation of every summary from the saved logits |', 'index text'),
+        (37, "the CBraMod '\n      'calibration was recomputed for LaBraM as an audit only (`tracing/noise/calibration.csv`).",
+         "on the test split '\n      'the calibration audit is not repeated.", 'index text'),
+        (37, "'logits vs notebook 01 (Explorer V100; agreement within FP32 tolerance, same predictions and metrics).',",
+         "'logits vs notebook 01 (validation only; LaBraM-Base was never evaluated on the test split before this run).',\n"
+         "      '- Held-out test run: derived from the validation notebooks (`notebooks/test_split/derivation.json`).',", 'index text')]),
+    'labram/06_head_group_supplement_test.ipynb': ('labram/06_head_group_supplement.ipynb', [
+        title('# 06 Head groups A / B: LaBraM-Base supplement to the four methods (validation)',
+              '# 06 Head groups A / B: LaBraM-Base supplement to the four methods (held-out TEST)'),
+        (0, 'Outputs (local): `LaBraM-MI/results/head_group_supplement/seed_3407/validation/`. Validation only.',
+         'Outputs (local): `LaBraM-MI/results/head_group_supplement/seed_3407/test/`. Held-out test run: the completed TEST studies are\n'
+         'reused exactly as the validation supplement reused the validation studies; groups, targets and statistics unchanged.', 'held-out test run'),
+        (1, '%run -i labram_engine.py\n', '%run -i labram_engine.py\n%run -i ../test_split/test_split.py\n%run -i ../test_split/labram_engine_test.py\n',
+         'load the test adapter after the engine'),
+        (1, '%run -i head_groups.py\n', '%run -i head_groups.py\n%run -i ../test_split/head_groups_test.py\n', 'load the supplement test adapter'),
+        (1, 'register_supplement(ORIGINAL_FILES)\n', 'register_supplement(ORIGINAL_FILES)\n'
+            "save_adaptations(SUP_OUT, TEST_NOTEBOOK, CODE_FILES + [REPO_ROOT / 'notebooks' / 'labram' / '06_head_group_supplement.ipynb'])\n",
+         'record the adaptations and the identity of the reused code'),
+        (9, '%run -i ../final_reproduction/patching_common.py\n', '%run -i ../final_reproduction/patching_common.py\n%run -i ../test_split/patching_test.py\n'
+            "save_adaptations(SUP_OUT, TEST_NOTEBOOK, CODE_FILES + [REPO_ROOT / 'notebooks' / 'labram' / '06_head_group_supplement.ipynb'])\n",
+         'the patching test adapter (test studies and pairs), then the record of all adaptations')]),
 }
 SOURCE_OF = {k: v[0] for k, v in NOTEBOOKS.items()}
 

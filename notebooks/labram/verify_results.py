@@ -9,6 +9,7 @@ with the saved tables. Nothing is written. Exit code 0 only if every structural 
 below 1e-9 (the bootstrap uses the notebooks' resampling scheme, so CIs reproduce exactly).
 """
 import itertools
+import json
 import re
 import sys
 import zipfile
@@ -118,8 +119,10 @@ MASKS = np.array([SUBJ == s for s in SUBJECTS])
 W = MASKS / MASKS.sum(axis=1, keepdims=True)                     # subject-mean weights [S, N]
 ELIG = np.array([all(((SUBJ == s) & (Y == c)).any() for c in range(4)) for s in SUBJECTS])
 CONTROLS = ['EMB'] + [f'L{l:02d}-STATE' for l in range(1, 13)]
-check('baseline: 1734 trials, 19 subjects, clean logits finite and in manifest order',
-      N == 1734 and len(SUBJECTS) == 19 and base_ids == manifest.trial_id.tolist() and CLEAN32.shape == (N, 4) and np.isfinite(CLEAN32).all())
+SPLIT = json.loads((R / 'run_config.json').read_text())['shared']['split']          # 'val' or 'test' (held-out test run)
+EXPECTED_N, EXPECTED_SUBJECTS = {'val': (1734, 19), 'test': (1803, 20)}[SPLIT]
+check(f'baseline ({SPLIT}): {EXPECTED_N} trials, {EXPECTED_SUBJECTS} subjects, clean logits finite and in manifest order',
+      N == EXPECTED_N and len(SUBJECTS) == EXPECTED_SUBJECTS and base_ids == manifest.trial_id.tolist() and CLEAN32.shape == (N, 4) and np.isfinite(CLEAN32).all())
 
 
 def members_from_id(tid):
@@ -150,7 +153,7 @@ def ablation(method):
     S = pd.read_csv(R / method / 'summary.csv')
     with np.load(R / method / 'logits.npz') as f:
         L32, tids, clean32, trial_ids = f['logits'], f['target_ids'].tolist(), f['clean'], f['trial_ids'].tolist()
-    check(f'{method}: 159 targets in manifest order, logits [159, 1734, 4] finite, trial order, clean = baseline',
+    check(f'{method}: 159 targets in manifest order, logits [159, {N}, 4] finite, trial order, clean = baseline',
           tids == IDS and S.target_id.tolist() == IDS and S.logits_row.tolist() == list(range(159)) and L32.shape == (159, N, 4)
           and np.isfinite(L32).all() and trial_ids == manifest.trial_id.tolist() and np.array_equal(clean32, CLEAN32)
           and set(S['head'].dropna().astype(int)) <= set(range(1, 11)))
@@ -195,7 +198,7 @@ def ablation(method):
     compare_table(f'{method}/summary.csv', S, cols)
 
     E = pd.read_csv(R / method / 'subject_effects.csv')
-    check(f'{method}: subject_effects.csv rows = 159 targets x 19 subjects in order',
+    check(f'{method}: subject_effects.csv rows = 159 targets x {len(SUBJECTS)} subjects in order',
           E.target_id.tolist() == [t for t in IDS for _ in SUBJECTS] and E.subject_id.tolist() == SUBJECTS * 159)
     compare_table(f'{method}/subject_effects.csv', E, {'ba_loss_pp': vec['ba'].ravel(), 'margin_drop_logit': vec['margin'].ravel(),
                   'abs_margin_change_logit': vec['abs_margin'].ravel(), 'ablated_ba_frac': sba.ravel(),
@@ -292,7 +295,7 @@ with np.load(R / 'tracing' / 'restored_logits.npz') as f:
 with np.load(R / 'tracing' / 'corrupted_logits.npz') as f:
     XL32, x_alphas, k_saved = f['logits'], f['alphas'].tolist(), f['fixed_competitor']
 ROWS = [(a, t) for a in (3.0, 5.0) for t in IDS + CONTROLS]
-check('tracing: 344 restorations = (alpha 3, 5) x (159 targets + 13 controls) in order; [344, 3, 1734, 4] and [2, 3, 1734, 4] finite',
+check(f'tracing: 344 restorations = (alpha 3, 5) x (159 targets + 13 controls) in order; [344, 3, {N}, 4] and [2, 3, {N}, 4] finite',
       list(zip(r_alphas, r_ids)) == ROWS == list(zip(T.alpha, T.target_id)) == list(zip(cond.alpha, cond.target_id))
       and T.restored_row.tolist() == list(range(344)) and RL32.shape == (344, 3, N, 4) and XL32.shape == (2, 3, N, 4)
       and x_alphas == [3.0, 5.0] and np.isfinite(RL32).all() and np.isfinite(XL32).all() and r_trials == manifest.trial_id.tolist()
@@ -449,7 +452,7 @@ for name, df, column in (('Zero', ZS, 'ba_loss_subject_mean_pp'), ('Mean', MS, '
     compare(f'results_master.xlsx [{name}]', column, [float(r.get(col, 'nan') or 'nan') for r in sheets[name][1:]], df[column])
 
 # ---- clean logits vs notebook 01 (the fine-tuning run) ---------------------------------------------------------------------
-if FINETUNE is not None and (FINETUNE / 'val_logits.csv').is_file():
+if FINETUNE is not None and (FINETUNE / 'val_logits.csv').is_file() and SPLIT == 'val':
     print('\n== clean logits vs notebook 01 (fine-tuning run, Explorer V100)')
     ft = pd.read_csv(FINETUNE / 'val_logits.csv')
     ft_logits = ft[[f'logit_{c}' for c in CLASSES]].to_numpy(np.float64).astype(np.float32)
@@ -461,6 +464,8 @@ if FINETUNE is not None and (FINETUNE / 'val_logits.csv').is_file():
     compare('notebook 01 val_metrics.json', 'balanced_accuracy', ft_metrics['balanced_accuracy'], rec_cl.mean())
     compare('notebook 01 val_metrics.json', 'kappa', ft_metrics['kappa'], cohen_kappa_score(Y, pc))
     compare('notebook 01 val_metrics.json', 'weighted_f1', ft_metrics['weighted_f1'], f1_score(Y, pc, average='weighted'))
+elif SPLIT == 'test':
+    print('\n(held-out test run: the fine-tuning run has validation logits only; clean test logits not compared)')
 else:
     print('\n(notebook 01 run not given: clean logits not compared)')
 

@@ -6,7 +6,8 @@ runs and control restorations, identical pairs), the coverage and the unchanged 
 verification.txt and the 'verification' section of run_config.json. No model, GPU or EEG data needed. Run from the repository
 root (conda env `ml`):
 
-    python notebooks/labram/verify_head_groups.py
+    python notebooks/labram/verify_head_groups.py                  # validation
+    python notebooks/labram/verify_head_groups.py --split test     # held-out test run
 """
 import hashlib
 import json
@@ -25,9 +26,10 @@ sys.path.insert(0, str(ROOT / 'notebooks' / 'final_reproduction'))
 import verify_patching as VP                    # Report, exact_sign_flip (meet in the middle), bh, weights, sha, verify_family
 
 RESULTS = ROOT / 'LaBraM-MI' / 'results'
-SUP = RESULTS / 'head_group_supplement' / 'seed_3407' / 'validation'
-STUDY = RESULTS / 'final_three_methods' / 'seed_3407' / 'validation'
-PATCH = RESULTS / 'activation_patching' / 'seed_3407' / 'validation'
+SPLIT_DIR = VP.SPLIT_DIR                       # 'validation', or 'test' with --split test (read by verify_patching.py)
+SUP = RESULTS / 'head_group_supplement' / 'seed_3407' / SPLIT_DIR
+STUDY = RESULTS / 'final_three_methods' / 'seed_3407' / SPLIT_DIR
+PATCH = RESULTS / 'activation_patching' / 'seed_3407' / SPLIT_DIR
 CLASSES = ['left_fist', 'right_fist', 'both_fists', 'both_feet']
 CONTROLS = ['EMB'] + [f'L{l:02d}-STATE' for l in range(1, 13)]
 FAMILY, SEED, N_BOOT, MIN_TE, TOL = 'supplement_head_groups', 3407, 10_000, 0.1, 1e-9
@@ -111,7 +113,7 @@ def ablation(method):
     with np.load(SUP / method / 'logits.npz') as f:
         L32, tids, clean32, trial_ids = f['logits'], f['target_ids'].tolist(), f['clean'], f['trial_ids'].tolist()
     n = len(IDS)
-    REP.check(f'{method}: 26 targets in order, logits [26, 1734, 4] finite, trial order, clean = the completed baseline (bit for bit)',
+    REP.check(f'{method}: 26 targets in order, logits [26, {N}, 4] finite, trial order, clean = the completed baseline (bit for bit)',
               tids == IDS == S.target_id.tolist() and S.logits_row.tolist() == list(range(n)) and L32.shape == (n, N, 4)
               and bool(np.isfinite(L32).all()) and trial_ids == manifest.trial_id.tolist() and np.array_equal(clean32, CLEAN32))
     L, C = L32.astype(np.float64), CLEAN32.astype(np.float64)
@@ -149,7 +151,7 @@ def ablation(method):
               and S.p_note.str.startswith('exploratory').all())
     compare_table(f'{method}/summary.csv', S, cols)
     E = pd.read_csv(SUP / method / 'subject_effects.csv')
-    REP.check(f'{method}: subject_effects.csv = 26 targets x 19 subjects in order',
+    REP.check(f'{method}: subject_effects.csv = 26 targets x {len(SUBJECTS)} subjects in order',
               E.target_id.tolist() == [t for t in IDS for _ in SUBJECTS] and E.subject_id.tolist() == SUBJECTS * n)
     compare_table(f'{method}/subject_effects.csv', E, {'ba_loss_pp': vec['ba'].ravel(), 'margin_drop_logit': vec['margin'].ravel(),
                   'abs_margin_change_logit': vec['abs_margin'].ravel(), 'ablated_ba_frac': sba.ravel(),
@@ -173,7 +175,7 @@ with np.load(SUP / 'tracing' / 'corrupted_logits.npz') as f:
     XL32, x_alphas, k_saved = f['logits'], f['alphas'].tolist(), f['fixed_competitor']
 ROWS = [(a, t) for a in (3.0, 5.0) for t in IDS + CONTROLS]
 NR = len(ROWS)
-REP.check('tracing: 78 restorations = (alpha 3, 5) x (26 targets + 13 controls) in order; [78, 3, 1734, 4] and [2, 3, 1734, 4] finite',
+REP.check(f'tracing: 78 restorations = (alpha 3, 5) x (26 targets + 13 controls) in order; [78, 3, {N}, 4] and [2, 3, {N}, 4] finite',
           list(zip(r_alphas, r_ids)) == ROWS == list(zip(T.alpha, T.target_id)) == list(zip(cond.alpha, cond.target_id)) and NR == 78
           and T.restored_row.tolist() == list(range(NR)) and RL32.shape == (NR, 3, N, 4) and XL32.shape == (2, 3, N, 4) and x_alphas == [3.0, 5.0]
           and bool(np.isfinite(RL32).all() and np.isfinite(XL32).all()) and r_trials == manifest.trial_id.tolist()

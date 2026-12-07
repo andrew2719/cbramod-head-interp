@@ -8,7 +8,8 @@ STUDY_DIRS = {k: v / 'results' / 'final_three_methods' / f'seed_{SEED}' / TEST_S
 PATCH_DIRS = {k: v / 'results' / 'activation_patching' / f'seed_{SEED}' / TEST_SPLIT for k, v in MODEL_ROOTS.items()}
 PATCH_OUT = PATCH_DIRS[MODEL_KEY]
 COMPARISON_DIR = PATCH_DIRS['labram'] / 'comparison'
-assert OUT == STUDY_DIRS[MODEL_KEY] and OUT != PATCH_OUT and not PATCH_OUT.is_relative_to(OUT) and PATCH_OUT.name == 'test'
+assert PATCH_OUT.name == 'test' and STUDY_DIRS[MODEL_KEY].name == 'test' and OUT != PATCH_OUT and not PATCH_OUT.is_relative_to(OUT)
+assert OUT == STUDY_DIRS[MODEL_KEY] or OUT.parent.parent.name == 'head_group_supplement'      # patching notebooks / the supplement
 VALIDATION_SELECTED_HEADS = {'cbramod': ['L01-T-H03', 'L04-T-H04', 'L10-T-H03'], 'labram': ['L05-H10', 'L05-H03', 'L06-H06']}
 TEST_NOTES = {'exploratory: heads selected on this validation data': 'held-out test: heads selected on validation, before the test run',
               'exploratory (validation), exact sign-flip over subjects, BH per model x direction x family':
@@ -57,6 +58,9 @@ retarget('write_readme', [
      "controls (not tested); the selected heads were chosen on validation (`selected_heads/ranking.csv`: `selected` = the heads used,\n"
      "`test_top3` = the top 3 of the test ranking, information only).")],
     'README text of the test run')
-retarget('finish', [("test_split='never read')", "validation_split='not read (compared afterwards)')")], 'split label of the run record')
+retarget('finish', [("test_split='never read')", "validation_split='not read (compared afterwards)')"),
+                    ("helper_sha256=sha256_file(Path(inspect.getsourcefile(finish)))",
+                     "helper_sha256=sha256_file(REPO_ROOT / 'notebooks' / 'final_reproduction' / 'patching_common.py')")],
+         'split label of the run record; the helper hash names patching_common.py directly (the edited function has no source file)')
 CODE_FILES = CODE_FILES + [REPO_ROOT / 'notebooks' / 'final_reproduction' / 'patching_common.py']
 print(f'TEST SPLIT (patching): outputs -> {rel(PATCH_OUT)}; baselines from {", ".join(rel(p) for p in STUDY_DIRS.values())}')
