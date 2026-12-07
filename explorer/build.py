@@ -42,7 +42,20 @@ PATCH = {k: v / 'activation_patching' / 'seed_3407' / 'validation' for k, v in S
 SUPP = STUDY['labram'] / 'head_group_supplement' / 'seed_3407' / 'validation'
 LMDB_DIR = ROOT / 'CBraMod-MI' / 'data' / 'physionet_mi' / 'processed_average'
 UPSTREAM = {'cbramod': ROOT.parent / 'CBraMod', 'labram': ROOT.parent / 'LaBraM'}
-EXPECTED = {'cbramod': 7054, 'labram_original': 7022, 'labram_supplement': 416, 'total': 14492}
+EXPECTED = {'cbramod': 7054, 'labram_original': 7022, 'labram_supplement': 416, 'gpt2': 363, 'total': 14855}
+
+# GPT-2 small on IOI (language-model reference; notebooks/gpt2/01_gpt2_ioi_comparison.ipynb, results/gpt2/). The prompt generator
+# below is the notebook's (same names, templates, seed and loop), so the 120 pairs are the exact experiment inputs; build_gpt2()
+# checks them against the example the notebook printed. No model is run here.
+GPT2_NOTEBOOK = ROOT / 'notebooks' / 'gpt2' / '01_gpt2_ioi_comparison.ipynb'
+GPT2_NAMES = ['Mary', 'John', 'Sarah', 'James', 'Emily', 'David', 'Anna', 'Paul', 'Lisa', 'Mark', 'Laura', 'Peter', 'Emma', 'Luke', 'Rachel', 'Adam',
+              'Grace', 'Alex', 'Claire', 'Ryan', 'Julia', 'Eric', 'Hannah', 'Brian']
+GPT2_TEMPLATES = [('store', 'drink'), ('park', 'ball'), ('office', 'book'), ('cafe', 'letter')]
+GPT2_POS_LABELS = ['When', '[N1]', 'and', '[N2]', 'went', 'to', 'the', '[PLACE]', ',', '[S2]', 'gave', 'a', '[OBJ]', 'to']
+GPT2_ZERO = {'ALL-HEADS': 'Zero ALL 144 attention heads', 'ffn0': 'Zero ffn0 only (Layer 0 MLP)', 'ALL-FFN': 'Zero ALL 12 FFNs',
+             'ALL-HEADS+ALL-FFN': 'Zero all heads + all FFNs'}
+GPT2_BASELINE = 'Baseline (untouched)'
+GPT2_FAMILIES = {'single_heads': 'gpt2/heads.csv', 'blocks': 'gpt2/blocks.csv', 'residual_positions': 'gpt2/resid_pos.csv', 'top3_heads': 'gpt2/deep.csv'}
 LOG = []
 
 
@@ -111,7 +124,10 @@ DESCRIPTIONS = [  # (pattern on the path, description); first match wins
     (r'baseline/', 'clean validation baseline'),
     (r'', 'study-level index, configuration or verification'),
 ]
-FILE_ROLES = {'summary.csv': 'one row per condition (all metrics, CIs, p, q)', 'subject_effects.csv': 'per-subject effects of every condition',
+FILE_ROLES = {'heads.csv': 'Exp 1: patching each of the 144 heads (effect, 95% CI, p, FDR, flip)', 'blocks.csv': 'Exp 2A: patching each attention and MLP block',
+              'subsystems.csv': 'Exp 2B: zero ablation (IOI accuracy, mean logit gap)', 'resid_pos.csv': 'Exp 3: residual stream, 13 depths x 14 token positions',
+              'deep.csv': 'Exp 4: top-3 heads, full / pattern / value', 'comparison_three_way.csv': 'CBraMod vs LaBraM-Base vs GPT-2 summary table',
+              'summary.csv': 'one row per condition (all metrics, CIs, p, q)', 'subject_effects.csv': 'per-subject effects of every condition',
               'confusion_matrices.csv': 'confusion counts per condition', 'conditions.csv': 'condition manifest', 'coverage.csv': 'coverage per family',
               'checks.json': 'every check of the notebook', 'run_config.json': 'configuration, hashes, fingerprints', 'verification.txt': 'independent verification report',
               'targets.csv': 'target definitions', 'all_conditions.csv': 'all conditions with the main metrics', 'aggregate_primary.csv': 'equal-weight mean of the 4 primary directions',
@@ -189,7 +205,13 @@ def build_registry():
         status = {f'{r.direction}|{r.target_id}': r.status for r in g.itertuples() if r.status != 'complete'}
         add('labram', 'supplement', 'patching', family, f'{sup}/activation_patching/{family}/summary.csv', list(dict.fromkeys(g.target_id)),
             directions=list(dict.fromkeys(g.direction)), status=status)
-    totals = {'cbramod': counts['cbramod:original'], 'labram_original': counts['labram:original'], 'labram_supplement': counts['labram:supplement']}
+    # GPT-2 reference: one set per exported table; zero ablation = the 4 intervention rows of subsystems.csv (baseline excluded)
+    g_sub = csv('gpt2/subsystems.csv')
+    add('gpt2', 'gpt2_reference', 'zero', 'main', 'gpt2/subsystems.csv', [t for t, label in GPT2_ZERO.items() if label in set(g_sub.condition)])
+    for family, path in GPT2_FAMILIES.items():
+        add('gpt2', 'gpt2_reference', 'patching', family, path, csv(path)['name'])
+    totals = {'cbramod': counts['cbramod:original'], 'labram_original': counts['labram:original'], 'labram_supplement': counts['labram:supplement'],
+              'gpt2': counts['gpt2:gpt2_reference']}
     totals['total'] = sum(totals.values())
     # cross-checks against every coverage / count table
     cc = csv('comparison/condition_counts.csv')
@@ -207,6 +229,14 @@ def build_registry():
     sc = csv(f'{sup}/coverage.csv')
     checks.append(('supplement: 416 target conditions = head_group_supplement/coverage.csv', totals['labram_supplement'] ==
                    int(sc[(sc.method == 'all')].completed.iloc[0]) == 416, f'{totals["labram_supplement"]}'))
+    # GPT-2 has no coverage table: recount from the exported CSVs (every row a completed condition; values present)
+    g_rows = {f: csv(p) for f, p in GPT2_FAMILIES.items()}
+    shape_ok = (len(g_rows['single_heads']) == 144 and len(g_rows['blocks']) == 24 and len(g_rows['residual_positions']) == 13 * 14 and len(g_rows['top3_heads']) == 9
+                and all(t['effect'].notna().all() and t['name'].is_unique for t in g_rows.values()))
+    checks.append(('gpt2: 144 heads + 24 blocks + 13 x 14 residual positions + 9 top-3-head variants, all with values', shape_ok,
+                   ' + '.join(str(len(t)) for t in g_rows.values())))
+    checks.append(('gpt2: 4 zero-ablation rows + baseline in subsystems.csv', len(g_sub) == 5 and GPT2_BASELINE in set(g_sub.condition)
+                   and set(GPT2_ZERO.values()) <= set(g_sub.condition), f'{len(g_sub) - 1} + baseline'))
     for k, v in EXPECTED.items():
         checks.append((f'expected count {k} = {v} (verified from the manifests, not assumed)', totals[k] == v, f'{totals[k]}'))
     for name, ok, detail in checks:
@@ -215,6 +245,42 @@ def build_registry():
 
 
 # ---- 3. study metadata ------------------------------------------------------------------------------------------------------
+def build_gpt2():
+    """GPT-2 reference metadata: architecture (printed by the notebook; MLP width, vocabulary and context from the GPT-2 small config),
+    the 120 IOI prompt pairs (regenerated with the notebook's seeded generator, checked against what the notebook printed) and the
+    calibration the notebook printed (not in the CSVs). No model is run."""
+    import ast
+    import random
+    rng = random.Random(0)                                           # the notebook: SEED = 0; rng = random.Random(SEED)
+    pairs = []
+    for place, obj in GPT2_TEMPLATES:
+        used = set()
+        while len(used) < 30:
+            n1, n2 = rng.sample(GPT2_NAMES, 2)
+            if (n1, n2) not in used:
+                used.add((n1, n2))
+                pairs.append([n1, n2, place, obj])
+    cells = json.loads(GPT2_NOTEBOOK.read_text())['cells']
+    printed = '\n'.join(''.join(o.get('text', '')) for c in cells if c['cell_type'] == 'code' for o in c.get('outputs', []))
+    n1, n2, place, obj = pairs[0]
+    example = re.search(r'Example base: (.+)', printed).group(1).strip()
+    example_src = re.search(r'Example src : (.+)', printed).group(1).strip()
+    kept = int(re.search(r'Kept (\d+) clean IOI pairs', printed).group(1))
+    arch = re.search(r'(\d+) layers × (\d+) heads \((\d+)\), d_model=(\d+), d_head=(\d+)', printed)
+    ok = (example == f'When {n1} and {n2} went to the {place}, {n1} gave a {obj} to' and example_src == f'When {n1} and {n2} went to the {place}, {n2} gave a {obj} to'
+          and kept == len(pairs) == len({tuple(p) for p in pairs}) == 120)
+    log(f'{"PASS" if ok else "FAIL"}  gpt2: 120 IOI prompt pairs regenerated with the notebook generator (seed 0) match the notebook (first pair: {example!r})')
+    if not ok:
+        raise SystemExit('GPT-2 prompts do not match the notebook; not writing them')
+    layers, heads, _, d_model, d_head = map(int, arch.groups())
+    return dict(model='openai-community/gpt2', revision='607a30d', layers=layers, heads=heads, d_model=d_model, d_head=d_head,
+                d_mlp=4 * d_model, vocab=50257, n_ctx=1024, task='IOI (Wang et al., 2022), two candidate names: chance 50%',
+                pos_labels=GPT2_POS_LABELS, changed_pos=9, pairs=pairs, kept=kept,
+                top3=ast.literal_eval(re.search(r'GPT-2 top 3 heads: (\[.*?\])', printed).group(1)),
+                calibration=ast.literal_eval(re.search(r"(\{'copy nothing'.*?\})", printed).group(1)),
+                zero=GPT2_ZERO, baseline=GPT2_BASELINE, notebook=GPT2_NOTEBOOK.relative_to(ROOT).as_posix(), families=GPT2_FAMILIES)
+
+
 def run_config(path):
     return json.loads(path.read_text()) if path.is_file() else {}
 
@@ -277,7 +343,7 @@ def build_core(catalog, registry):
         classes=CLASSES, class_short=['L fist', 'R fist', 'both fists', 'both feet'], electrodes=electrodes,
         trials=clean_json(manifest.to_dict('list')), subjects=sorted(manifest.subject_id.unique().tolist()),
         baseline=baseline, targets=targets, noise=noise, configs=configs, directions=directions, selected_heads=selected, arch=arch,
-        registry=registry, catalog=catalog, models=MODELS,
+        registry=registry, catalog=catalog, models=MODELS, gpt2=build_gpt2(),
     )
     write_payload(DATA / 'core.js', 'core', clean_json(core))
     log(f'core: {len(manifest)} trials, {len(directions)} directions -> {(DATA / "core.js").stat().st_size / 2**20:.1f} MiB')

@@ -268,15 +268,16 @@
     },
     textOn(v, vmax) { return Math.abs(v / (vmax || 1)) > 0.62 ? '#FFFFFF' : '#2A363D'; },
     seq(t) { return rgb(mix(hex('#F4F2ED'), hex('#3A5D77'), Math.max(0, Math.min(1, t)))); },
-    model: { cbramod: '#3F5F86', labram: '#3E716C' },
+    model: { cbramod: '#3F5F86', labram: '#3E716C', gpt2: '#8A6650' },
   };
 
   // ---- targets -------------------------------------------------------------------------------------------------------------
-  EX.MODELS = { cbramod: 'CBraMod', labram: 'LaBraM-Base' };
+  EX.MODELS = { cbramod: 'CBraMod', labram: 'LaBraM-Base', gpt2: 'GPT-2 small' };
   EX.pad = (n) => String(n).padStart(2, '0');
   EX.T = {
     /** Human label and structure of a target ID (both models, supplement, tracing controls, patching residual / selected heads). */
     info(model, id) {
+      if (model === 'gpt2') return EX.T.gpt2(id);
       const C = EX.core, out = { id, model, kind: 'other', layer: null, heads: [], ffn: [], scope: '', label: id, study: 'original' };
       let m;
       const L = (l) => `Block ${+l}`;
@@ -341,6 +342,30 @@
       return EX.T._rows[model];
     },
     short(id) { return id; },
+    /** GPT-2 small targets, named as in results/gpt2/ (layers and heads from 0): L5H5, attn8, ffn0, r9.pos13, L5H5|pattern, ALL-HEADS. */
+    gpt2(id) {
+      const out = { id, model: 'gpt2', kind: 'other', layer: null, heads: [], ffn: [], scope: '', label: id, study: 'gpt2_reference' };
+      const P = (EX.core && EX.core.gpt2 && EX.core.gpt2.pos_labels) || [];
+      const heads = (l) => EX.range(12).map((k) => `L${l}H${k}`);
+      let m;
+      if (id === 'ALL-HEADS') return Object.assign(out, { kind: 'net_heads', heads: EX.range(12).flatMap(heads), label: 'All 144 heads', scope: 'network' });
+      if (id === 'ALL-FFN') return Object.assign(out, { kind: 'net_ffn', ffn: EX.range(12), label: 'All 12 FFNs', scope: 'network' });
+      if (id === 'ALL-HEADS+ALL-FFN') return Object.assign(out, { kind: 'net_all', heads: EX.range(12).flatMap(heads), ffn: EX.range(12), label: 'All 144 heads + all 12 FFNs', scope: 'network' });
+      if ((m = id.match(/^ffn(\d+)$/))) return Object.assign(out, { kind: 'ffn', layer: +m[1], ffn: [+m[1]], label: `Layer ${m[1]} · FFN`, scope: 'layer' });
+      if ((m = id.match(/^attn(\d+)$/))) return Object.assign(out, { kind: 'heads', layer: +m[1], heads: heads(+m[1]), label: `Layer ${m[1]} · all 12 heads`, scope: 'layer' });
+      if ((m = id.match(/^L(\d+)H(\d+)$/))) return Object.assign(out, { kind: 'head', layer: +m[1], heads: [id], label: `Layer ${m[1]} · head ${m[2]} (${id})`, scope: 'head' });
+      if ((m = id.match(/^(L(\d+)H\d+)\|(full|pattern|value)$/))) {
+        const what = { full: 'whole head output', pattern: 'only where it looks (attention pattern)', value: 'only what it reads (values)' }[m[3]];
+        return Object.assign(out, { kind: 'selected_head', head: m[1], variant: m[3], layer: +m[2], heads: [m[1]], label: `${m[1]} · ${what}`, scope: 'selected' });
+      }
+      if ((m = id.match(/^r(\d+)\.pos(\d+)$/))) {
+        const d = +m[1], t = +m[2];
+        return Object.assign(out, { kind: 'residual', depth: d, pos: t, part: 'token', scope: 'residual',
+          label: `Residual ${d === 0 ? 'at the embedding' : `after layer ${d - 1}`} · token ${t} ${P[t] ? `(${P[t]})` : ''}`.trim() });
+      }
+      if ((m = id.match(/^r(\d+)$/))) return Object.assign(out, { kind: 'depth', depth: +m[1], label: +m[1] === 0 ? 'Residual stream at the embedding' : `Residual stream after layer ${+m[1] - 1}`, scope: 'residual' });
+      return out;
+    },
   };
 
   // ---- conditions (registry built by the data builder from the manifests) ------------------------------------------------

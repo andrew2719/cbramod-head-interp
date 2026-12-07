@@ -7,9 +7,11 @@ Zero ablation, mean ablation, causal tracing and activation patching of the fine
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
 
 **Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page website.
-Pages 01–04 are one interactive demo per intervention: click any part of either model, watch the intervention, and see what it does to
-the predictions. Page 05 gives the final findings. All 14,492 measured target conditions are reachable, including the head-group
-supplement, and a fullscreen presenter steps through each page. It replays recorded results from `results/`; nothing is recomputed.
+Pages 01–04 are one interactive demo per intervention: click any part of a model, watch the intervention, and see what it does to the
+predictions. GPT-2 small (the IOI language-model reference below) is a third model on the zero-ablation and activation-patching pages.
+Page 05 is the three-model synthesis. All 14,855 measured target conditions are reachable: 14,492 EEG, including the head-group
+supplement, plus 363 GPT-2. A fullscreen presenter steps through each page. It replays recorded results from `results/`; nothing is
+recomputed.
 
 - **GitHub Pages:** the site is the repository root, so Settings → Pages → "Deploy from a branch" → `main`, folder `/ (root)` publishes
   it as is (`.nojekyll` makes Pages serve the files unchanged).
@@ -82,6 +84,9 @@ sbatch hpc/run_notebook.sbatch notebooks/labram/01_LaBraM_MI_finetune.ipynb
 ```
 
 ## GPT-2 language-model reference (notebooks/gpt2)
+
+Interactive in the explorer: [zero ablation](index.html#/zero?model=gpt2&target=ALL-HEADS) and
+[activation patching](index.html#/patching?model=gpt2&target=r8.pos13) with GPT-2 selected, and the three-model findings.
 
 `notebooks/gpt2/01_gpt2_ioi_comparison.ipynb` runs single-head patching, block patching with network zero ablation, residual × token
 patching and pattern-vs-value patching on pretrained GPT-2 small (IOI task; Wang et al., 2022) and builds a three-way table with the

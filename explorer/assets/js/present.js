@@ -13,6 +13,8 @@
       { model: 'labram', target: 'ALL-FFN', say: 'LaBraM-Base: its 12 FFNs. Both models depend most on their FFNs.' },
       { model: 'cbramod', target: 'L01-FFN', say: 'CBraMod: only the FFN of block 1.' },
       { model: 'labram', target: 'ALL-HEADS-A', say: 'LaBraM-Base: only half of the heads (group A). Far less than all of them together.' },
+      { model: 'gpt2', target: 'ALL-HEADS', say: 'GPT-2 (language reference): without its heads it is exactly at chance, 50%.' },
+      { model: 'gpt2', target: 'ffn0', say: 'GPT-2: only its first FFN. Accuracy falls below chance.' },
     ],
     mean: [
       { model: 'labram', target: 'ALL-HEADS', say: 'LaBraM-Base: replace all heads by their training average.' },
@@ -32,8 +34,12 @@
       { model: 'cbramod', target: 'L01-FFN', direction: 'agg', pair: null, say: 'CBraMod: copying only the FFN of block 1 moves almost everything.' },
       { model: 'labram', target: 'D06-T1', direction: 'agg', pair: null, say: 'Copy only the first second of the signal after block 6.' },
       { model: 'cbramod', target: 'D06-T1', direction: 'agg', pair: null, say: 'CBraMod: the first second carries the difference here too.' },
+      { model: 'gpt2', target: 'L5H5', say: 'GPT-2: one head (L5H5) alone moves a third of the gap.' },
+      { model: 'gpt2', target: 'L5H5|pattern', say: 'GPT-2 L5H5: copying only where it looks reproduces all of it.' },
+      { model: 'gpt2', target: 'r4.pos9', say: 'GPT-2: the difference sits on the changed name in early layers…' },
+      { model: 'gpt2', target: 'r10.pos13', say: '…and later on the last token, the only place it can answer from.' },
     ],
-    findings: [0, 1, 2, 3, 4, 5, 6].map((k) => ({ step: k })),
+    findings: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ step: k })),
   };
   let st = null, bar = null;
 
@@ -79,7 +85,8 @@
       if (st.name === 'findings') {
         EX.$$('.findings > *').forEach((e) => e.classList.toggle('current', e.dataset.step !== undefined && +e.dataset.step === step.step));
         const sec = EX.$(`.findings [data-step="${step.step}"]`);
-        EX.$('.p-say', bar).textContent = step.step === 0 ? 'Two models, four interventions, 14,492 measurements' : sec ? (EX.$('h2', sec) || EX.$('.label', sec)).textContent : '';
+        EX.$('.p-say', bar).textContent = step.step === 0 ? `Two EEG models and a language-model reference: ${EX.f.int(EX.core.registry.totals.total)} measured conditions`
+          : sec ? (EX.$('h2', sec) || EX.$('.label', sec)).textContent : '';
         window.dispatchEvent(new Event('resize'));
       } else {
         EX.$('.p-say', bar).textContent = step.say;

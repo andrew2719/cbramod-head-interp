@@ -1,4 +1,4 @@
-/* Secondary views (right-hand drawer): how the two models are built, all result files, verification and definitions. */
+/* Secondary views (right-hand drawer): how the models are built, all result files, verification and definitions. */
 (function () {
   'use strict';
   const EX = window.EX, h = EX.h, f = EX.f, UI = EX.UI, s = EX.s;
@@ -11,7 +11,7 @@
     current = name;
     EX.$$('[data-drawer]').forEach((b) => b.classList.toggle('on', b.dataset.drawer === name));
     EX.clear(el);
-    const titles = { intro: 'How the two models are built', library: 'All result files', verify: 'Verification, coverage and definitions' };
+    const titles = { intro: 'How the models are built', library: 'All result files', verify: 'Verification, coverage and definitions' };
     el.appendChild(h('div', { class: 'drawer-head' }, h('h2', {}, titles[name]), h('button', { class: 'btn small', onclick: D.close, 'aria-label': 'close' }, 'Close')));
     const body = h('div', {});
     el.appendChild(body);
@@ -48,9 +48,33 @@
     body.appendChild(g);
     g.append(connectivity('cbramod'), connectivity('labram'));
     body.appendChild(UI.notice('', 'Equal width is not equal function: a CBraMod branch and a LaBraM half both have 100 features per token (4 × 25 versus 5 × 20), but CBraMod’s branches are genuinely spatial and temporal while LaBraM’s groups A / B are fixed, arbitrary halves of full-attention heads. The encoders and pretraining also differ.'));
+    // GPT-2 small: the language-model reference (notebooks/gpt2/01_gpt2_ioi_comparison.ipynb)
+    const G = C.gpt2, P = EX.ioiPair(0);
+    body.appendChild(h('h3', { style: 'margin-top:26px;font:600 13px var(--sans)' }, `GPT-2 small (language-model reference; ${G.model} @ ${G.revision})`));
+    const gbox = h('div', { class: 'arch-rows' }); body.appendChild(gbox);
+    const grow = EX.arch.row('gpt2', { measured: new Map(), selectable: false });
+    gbox.appendChild(grow.svg);
+    grow.setInput({ tokens: P.base, changed: 9, answer: P.n2 });
+    body.appendChild(UI.kv([['blocks', `${G.layers} layers (numbered 0–${G.layers - 1}) · pre-LayerNorm: x + attn(ln_1(x)), then x + mlp(ln_2(x)); final ln_f`],
+      ['attention', `${G.heads} causal heads × ${G.d_head} per layer (d_model ${G.d_model}); each token sees only itself and earlier tokens; heads concatenated → c_proj`],
+      ['FFN (MLP)', `${G.d_model} → ${G.d_mlp} → GELU → ${G.d_model}`], ['input', `token embedding (vocabulary ${EX.f.int(G.vocab)}) + learned position embedding (${EX.f.int(G.n_ctx)} positions)`],
+      ['output', 'LM head (unembedding tied to the token embedding): next-token scores at the last position; IOI reads the two names'],
+      ['task', `${EX.esc(G.task)}; ${G.pairs.length} prompt pairs of ${G.pos_labels.length} tokens from 4 templates`],
+      ['intervention sites', 'head output z before c_proj (single heads; zero ablation of all heads keeps the c_proj bias); attention block output; MLP output; residual stream per position; attention pattern and values (top-3 heads)'],
+      ['pretraining', 'web text (OpenAI GPT-2); not fine-tuned for this task']]));
+    body.appendChild(h('div', { class: 'grid-2e', style: 'margin-top:12px' }, connectivity('gpt2'), h('div', {})));
   }
   function connectivity(model) {
     const W = 360, H = 230, svg = s('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;height:auto' });
+    if (model === 'gpt2') {                                  // causal attention over the 14 prompt tokens: a lower-triangular mask
+      const n = 14, c = 11, gx = 150, gy = 34, toks = EX.ioiPair(0).base.map((t) => t.trim());
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) svg.appendChild(s('rect', { x: gx + j * c, y: gy + i * c, width: c - 1.5, height: c - 1.5, fill: j <= i ? (i === n - 1 ? '#8CA8BC' : '#D9E3E9') : '#F4F2ED', stroke: '#E3E0D9', 'stroke-width': 0.5 }));
+      toks.forEach((t, i) => svg.appendChild(s('text', { x: gx - 5, y: gy + i * c + 8.5, 'text-anchor': 'end', style: `font-size:8.5px;fill:${i === 9 ? '#8A6650' : '#66737A'}` }, `${i} ${t}`)));
+      svg.appendChild(s('text', { x: gx + (n * c) / 2, y: gy - 8, 'text-anchor': 'middle', style: 'font-size:9.5px;fill:#66737A' }, 'attends to positions 0 → 13'));
+      svg.appendChild(s('text', { x: 8, y: H - 12, style: 'font-size:10.5px;fill:#47555C' }, 'last row: the final token can read every earlier token'));
+      svg.appendChild(s('text', { x: 8, y: 14, style: 'font: 600 11px var(--sans);fill:#2A363D' }, 'GPT-2 small: which tokens each token can attend to (causal)'));
+      return h('div', {}, svg, h('div', { class: 'small muted' }, UI.badge('schematic', 'schematic'), ' connectivity only, not measured attention weights'));
+    }
     const gx = 70, gy = 34, cw = 52, ch = 20, rows = 6;
     for (let i = 0; i < rows; i++) for (let j = 0; j < 4; j++) svg.appendChild(s('rect', { x: gx + j * cw, y: gy + i * ch, width: cw - 4, height: ch - 4, fill: '#ECE9E2', stroke: '#CFCCC4' }));
     for (let j = 0; j < 4; j++) svg.appendChild(s('text', { x: gx + j * cw + cw / 2 - 2, y: gy - 8, 'text-anchor': 'middle', style: 'font-size:10px;fill:#66737A' }, `${j}–${j + 1} s`));
@@ -117,7 +141,9 @@
   async function verify(body) {
     const C = EX.core, R = C.registry, meta = await EX.localMeta();
     body.appendChild(h('p', {}, `Target conditions counted from the result manifests (not a hand-written list): `, h('b', {}, f.int(R.totals.total)),
-      ` = CBraMod ${f.int(R.totals.cbramod)} + LaBraM-Base ${f.int(R.totals.labram_original)} (original) + ${f.int(R.totals.labram_supplement)} (head-group supplement). Counts include measured directions, noise levels and the 13 tracing positive controls per α of the original studies; the supplement’s re-run controls are excluded (bit-identical to the originals).`));
+      ` = CBraMod ${f.int(R.totals.cbramod)} + LaBraM-Base ${f.int(R.totals.labram_original)} (original) + ${f.int(R.totals.labram_supplement)} (head-group supplement) + GPT-2 small ${f.int(R.totals.gpt2)} (language-model reference). `
+      + 'Counts include measured directions, noise levels and the 13 tracing positive controls per α of the original studies; the supplement’s re-run controls are excluded (bit-identical to the originals). '
+      + 'GPT-2 (results/gpt2/, no coverage table): 4 zero ablations + 144 heads + 24 blocks + 182 residual positions + 9 top-3-head variants, counted from the exported tables; its calibration (printed by the notebook) is shown but not counted.'));
     const t = h('table', { class: 'dt' });
     t.appendChild(h('tr', {}, ...['model', 'study', 'method', 'family', 'α', 'directions', 'targets', 'conditions', 'not complete', 'source'].map((x) => h('th', {}, x))));
     R.sets.forEach((st) => t.appendChild(h('tr', {}, h('td', {}, EX.MODELS[st.model]), h('td', {}, st.study), h('td', {}, st.method), h('td', {}, st.family), h('td', { class: 'n' }, st.alpha ?? ''),

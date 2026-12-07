@@ -1,6 +1,6 @@
 {
   "build": "share",
-  "started_utc": "2026-12-06T22:15:28+00:00",
+  "started_utc": "2026-12-06T23:59:11+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -38,6 +38,20 @@
       "screenshot": "verification/screenshots/share/05_findings_laptop.jpg"
     },
     {
+      "name": "06_gpt2_zero",
+      "size": "laptop",
+      "route": "#/zero?model=gpt2&target=ALL-HEADS",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/06_gpt2_zero_laptop.jpg"
+    },
+    {
+      "name": "07_gpt2_residual",
+      "size": "laptop",
+      "route": "#/patching?model=gpt2&target=r8.pos13",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/07_gpt2_residual_laptop.jpg"
+    },
+    {
       "name": "01_zero",
       "size": "projector",
       "route": "#/zero?model=labram&target=ALL-HEADS-A",
@@ -71,25 +85,39 @@
       "route": "#/findings",
       "settled": true,
       "screenshot": "verification/screenshots/share/05_findings_projector.jpg"
+    },
+    {
+      "name": "06_gpt2_zero",
+      "size": "projector",
+      "route": "#/zero?model=gpt2&target=ALL-HEADS",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/06_gpt2_zero_projector.jpg"
+    },
+    {
+      "name": "07_gpt2_residual",
+      "size": "projector",
+      "route": "#/patching?model=gpt2&target=r8.pos13",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/07_gpt2_residual_projector.jpg"
     }
   ],
   "checks": {
     "all_passed": true,
     "checks": [
       {
-        "name": "registry: 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets",
+        "name": "registry: 14,855 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416 + GPT-2 363), recounted from the sets",
         "passed": true,
-        "detail": "14492 / 7054 / 7022 / 416"
+        "detail": "14855 / 7054 / 7022 / 416 / 363"
       },
       {
         "name": "registry: builder reconciliation with condition_counts.csv and every coverage table",
         "passed": true,
-        "detail": "11 checks"
+        "detail": "14 checks"
       },
       {
         "name": "every registered condition resolves to exactly its recorded row (target, alpha / direction, study, status)",
         "passed": true,
-        "detail": "14492 of 14492"
+        "detail": "14855 of 14855"
       },
       {
         "name": "every measured target has an architectural element, a network chip or a slice / variant control",
@@ -99,7 +127,7 @@
       {
         "name": "headline numbers rendered for a stratified sample equal the recorded values (incl. negative and >100% recovery, controls, residual, selected heads, supplement)",
         "passed": true,
-        "detail": "zero/ALL-HEADS-A: \u22125.0; zero/L05-S-H03: \u22120.5; mean/L12-HEADS-B: 0.0; mean/ALL-FFN: \u221232.1; tracing/ALL-HEADS: \u2212265%; tracing/L02-FFN: 101%; tracing/L05-HEADS-B: 12%; tracing/L07-STATE: 100%; patching/ALL-HEADS-B: 14%; patching/D00-T1: 87%; patching/L05-H10/value: 10%"
+        "detail": "zero/ALL-HEADS-A: \u22125.0; zero/L05-S-H03: \u22120.5; mean/L12-HEADS-B: 0.0; mean/ALL-FFN: \u221232.1; tracing/ALL-HEADS: \u2212265%; tracing/L02-FFN: 101%; tracing/L05-HEADS-B: 12%; tracing/L07-STATE: 100%; patching/ALL-HEADS-B: 14%; patching/D00-T1: 87%; patching/L05-H10/value: 10%; zero/ALL-HEADS: \u221250.0; zero/ffn0: \u221284.2; patching/L5H5: 33.4%; patching/ffn0: 92.1%; patching/r8.pos13: 40.0%; patching/L8H10|pattern: \u22123.5%; patching/L10H7: \u221243.0%"
       },
       {
         "name": "negative and >100% tracing recoveries are kept as recorded (never clipped)",
@@ -122,32 +150,62 @@
         "detail": "aggregate only"
       },
       {
-        "name": "Findings claim 1: both models lose more BA without FFNs than without heads (zero ablation)",
+        "name": "Findings 1: both EEG models lose more BA without FFNs than without heads (zero ablation)",
         "passed": true,
         "detail": ""
       },
       {
-        "name": "Findings claim 2: LaBraM depends more on attention (ablation larger; paired patching difference CI above 0)",
+        "name": "Findings 2: attention dependence rises CBraMod < LaBraM < GPT-2 (share of above-chance accuracy lost); LaBraM > CBraMod in patching too",
         "passed": true,
-        "detail": ""
+        "detail": "12.7%, 38.6%, 100.0%"
       },
       {
-        "name": "Findings claim 3: CBraMod\u2019s block-1 FFN transfers and restores more than LaBraM\u2019s",
+        "name": "Findings 3: strongest single head CBraMod < LaBraM < GPT-2; GPT-2 has \u2265 10 heads above 5%, the EEG models \u2264 2",
         "passed": true,
-        "detail": ""
+        "detail": "L01-T-H03 2.0%, L05-H10 8.6%, L5H5 33.4%"
       },
       {
-        "name": "Findings claim 4: LaBraM together \u2212 sum intervals exclude 0 (zero ablation, patching above; tracing below)",
+        "name": "Findings 4: the first FFN moves > 90% in CBraMod and GPT-2, < 10% in LaBraM; CBraMod\u2019s also restores more than LaBraM\u2019s",
         "passed": true,
-        "detail": "zero [0.71, 6.78], patching [0.179, 0.264]"
+        "detail": "96.7%, 92.1%, 6.7%"
       },
       {
-        "name": "Findings claim 5: first-second patches transfer most of the gap at every depth in both models",
+        "name": "Findings 5: LaBraM together \u2212 sum intervals exclude 0 (zero, patching above; tracing below); within each layer heads add up (|sum \u2212 together| < 5 points, 36 layers); LaBraM network-wide together \u226b summed",
         "passed": true,
-        "detail": "min 0.850"
+        "detail": "zero [0.71, 6.78]; max layer |sum \u2212 together| 3.89 points; LaBraM 60% vs 23%"
+      },
+      {
+        "name": "Findings 6: EEG first second > 50% at every depth; GPT-2 changed name \u2248 100% at the embedding, last token \u2248 100% after the last layer, all other tokens \u2248 0",
+        "passed": true,
+        "detail": "EEG min 0.850; GPT-2 other tokens max 0.057"
+      },
+      {
+        "name": "Findings 7: EEG heads value-driven (|pattern| < 1% of the gap, value \u2248 whole head); GPT-2 L5H5 pattern-driven, L8H10 and L8H6 value-driven",
+        "passed": true,
+        "detail": "EEG max |pattern| 0.21%; L5H5 pattern 33.4% value 0.0%; L8H10 pattern \u22123.5% value 31.0%; L8H6 pattern 0.8% value 28.9%"
+      },
+      {
+        "name": "GPT-2 prompts: 120 distinct pairs regenerated as in the notebook (first: Emma / Luke, store / drink); base and source differ only at token 9",
+        "passed": true,
+        "detail": "120 pairs"
+      },
+      {
+        "name": "GPT-2 zero ablation: all heads \u2192 exactly 50% and a zero logit gap (the two prompts become identical at the last token)",
+        "passed": true,
+        "detail": "accuracy 0.500000, gap 0.000000"
+      },
+      {
+        "name": "GPT-2 residual positions 0\u20138 (before the changed name) move exactly 0 at every depth, as causal attention requires",
+        "passed": true,
+        "detail": "117 conditions, max |effect| 0"
+      },
+      {
+        "name": "Findings numbers agree with results/gpt2/comparison_three_way.csv (above-chance shares lost, strongest single head per model)",
+        "passed": true,
+        "detail": "shares 13% / 39% / 100%"
       }
     ],
-    "seconds": "0.4",
+    "seconds": "0.5",
     "build": "share"
   },
   "data_integrity": [
@@ -162,9 +220,14 @@
       "detail": "301 files"
     },
     {
-      "name": "target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total",
+      "name": "target conditions recounted from the CSVs (independent of the builder) = 14,855 = registry total (EEG 14,492 + GPT-2 363)",
       "passed": true,
-      "detail": "14492"
+      "detail": "14492 + 363"
+    },
+    {
+      "name": "GPT-2 prompts in the study index match the notebook (120 pairs; first pair = its printed example; calibration as printed)",
+      "passed": true,
+      "detail": "first pair: Emma / Luke, store / drink"
     },
     {
       "name": "trial-level data: not part of this build (GitHub Pages / offline bundle)",
@@ -211,9 +274,21 @@
           "rendered": true,
           "presenting": true,
           "caption": "LaBraM-Base: only half of the heads (group A). Far less than all of them together."
+        },
+        {
+          "step": 6,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2 (language reference): without its heads it is exactly at chance, 50%."
+        },
+        {
+          "step": 7,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2: only its first FFN. Accuracy falls below chance."
         }
       ],
-      "n": 6,
+      "n": 8,
       "passed": true,
       "screenshot": "verification/screenshots/share/present_zero_last_projector.jpg"
     },
@@ -313,9 +388,33 @@
           "rendered": true,
           "presenting": true,
           "caption": "CBraMod: the first second carries the difference here too."
+        },
+        {
+          "step": 5,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2: one head (L5H5) alone moves a third of the gap."
+        },
+        {
+          "step": 6,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2 L5H5: copying only where it looks reproduces all of it."
+        },
+        {
+          "step": 7,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2: the difference sits on the changed name in early layers\u2026"
+        },
+        {
+          "step": 8,
+          "rendered": true,
+          "presenting": true,
+          "caption": "\u2026and later on the last token, the only place it can answer from."
         }
       ],
-      "n": 5,
+      "n": 9,
       "passed": true,
       "screenshot": "verification/screenshots/share/present_patching_last_projector.jpg"
     },
@@ -326,46 +425,58 @@
           "step": 0,
           "rendered": true,
           "presenting": true,
-          "caption": "Two models, four interventions, 14,492 measurements"
+          "caption": "Two EEG models and a language-model reference: 14,855 measured conditions"
         },
         {
           "step": 1,
           "rendered": true,
           "presenting": true,
-          "caption": "Both models rely most on their feed-forward networks"
+          "caption": "Both EEG models rely most on their feed-forward networks"
         },
         {
           "step": 2,
           "rendered": true,
           "presenting": true,
-          "caption": "But LaBraM-Base relies far more on attention"
+          "caption": "Dependence on attention rises from CBraMod to LaBraM-Base to GPT-2"
         },
         {
           "step": 3,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod funnels the class information through its first FFN"
+          "caption": "No single EEG head matters much; GPT-2 has a sparse circuit of strong heads"
         },
         {
           "step": 4,
           "rendered": true,
           "presenting": true,
-          "caption": "LaBraM\u2019s attention works as a whole, not as two halves"
+          "caption": "Layer by layer: CBraMod and GPT-2 lean on their first FFN, LaBraM spreads the work"
         },
         {
           "step": 5,
           "rendered": true,
           "presenting": true,
-          "caption": "In both models, the first second of the trial carries the difference"
+          "caption": "Within a layer heads add up; across the network LaBraM\u2019s heads work as a whole"
         },
         {
           "step": 6,
           "rendered": true,
           "presenting": true,
+          "caption": "EEG models keep the difference where it entered; GPT-2 moves it to the last token"
+        },
+        {
+          "step": 7,
+          "rendered": true,
+          "presenting": true,
+          "caption": "EEG heads pass on what they read; GPT-2 has heads of both kinds"
+        },
+        {
+          "step": 8,
+          "rendered": true,
+          "presenting": true,
           "caption": "What this means"
         }
       ],
-      "n": 7,
+      "n": 9,
       "passed": true,
       "screenshot": "verification/screenshots/share/present_findings_last_projector.jpg"
     }
@@ -373,8 +484,8 @@
   "file_url": {
     "name": "the page opened from disk renders from the script copies",
     "passed": true,
-    "detail": "Findings, 7 charts"
+    "detail": "Findings, 15 charts"
   },
   "console": [],
-  "finished_utc": "2026-12-06T22:16:46+00:00"
+  "finished_utc": "2026-12-07T00:00:51+00:00"
 }

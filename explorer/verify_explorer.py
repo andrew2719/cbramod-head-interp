@@ -189,7 +189,18 @@ def data_integrity(root, label):
     n += sum(len(pd.read_csv(sup / f / 'summary.csv')) for f in ('zero_ablation', 'mean_ablation'))
     t = pd.read_csv(sup / 'causal_tracing' / 'summary.csv')
     n += int((t.is_control.astype(str) != 'True').sum()) + len(pd.read_csv(sup / 'activation_patching' / 'conditions.csv'))
-    add('target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total', n == 14492 == core['registry']['totals']['total'], n)
+    g = results / 'gpt2'                                   # GPT-2 reference: every exported row except the untouched baseline
+    n_gpt2 = sum(len(pd.read_csv(g / name)) for name in ('heads.csv', 'blocks.csv', 'resid_pos.csv', 'deep.csv')) + len(pd.read_csv(g / 'subsystems.csv')) - 1
+    add('target conditions recounted from the CSVs (independent of the builder) = 14,855 = registry total (EEG 14,492 + GPT-2 363)',
+        n + n_gpt2 == 14855 == core['registry']['totals']['total'] and n_gpt2 == 363, f'{n} + {n_gpt2}')
+    # GPT-2 prompts: the study index carries the notebook's 120 pairs; check them against the notebook's own printed output
+    nb = json.loads((ROOT / core['gpt2']['notebook']).read_text())
+    printed = '\n'.join(''.join(o.get('text', '')) for c in nb['cells'] if c['cell_type'] == 'code' for o in c.get('outputs', []))
+    n1, n2, place, obj = core['gpt2']['pairs'][0]
+    add('GPT-2 prompts in the study index match the notebook (120 pairs; first pair = its printed example; calibration as printed)',
+        len(core['gpt2']['pairs']) == 120 and f'Example base: When {n1} and {n2} went to the {place}, {n1} gave a {obj} to' in printed
+        and "{'copy nothing': 0.0, 'copy all at embedding': 1.0, 'copy all at last layer': 1.0}" in printed and core['gpt2']['calibration']['copy all at embedding'] == 1.0,
+        f'first pair: {n1} / {n2}, {place} / {obj}')
     local = root / 'explorer' / 'local'
     if not (local / 'meta.js').is_file():
         add('trial-level data: not part of this build (GitHub Pages / offline bundle)', not local.exists() or not any(local.iterdir()), 'aggregate only')
@@ -300,6 +311,8 @@ SCENES = [
     ('03_tracing', '#/tracing?model=labram&target=L01-FFN&alpha=3', 'EX.ready()'),
     ('04_patching', '#/patching?model=labram&target=ALL-HEADS&direction=left_fist<-right_fist', 'EX.ready()'),
     ('05_findings', '#/findings', 'EX.ready()'),
+    ('06_gpt2_zero', '#/zero?model=gpt2&target=ALL-HEADS', 'EX.ready()'),
+    ('07_gpt2_residual', '#/patching?model=gpt2&target=r8.pos13', 'EX.ready()'),
 ]
 
 

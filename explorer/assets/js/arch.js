@@ -1,6 +1,8 @@
-/* Architecture diagrams: one horizontal SVG per model run (EEG -> embedding -> 12 blocks -> classifier), with the run's output
-   beside it as plain HTML. Heads (with their group brackets) and the FFN sit side by side in each block; every measured part is
-   clickable. Geometry is schematic; counts, sites and routes are the real ones. Outputs are recorded results, never live inference. */
+/* Architecture diagrams: one horizontal SVG per model run (input -> embedding -> 12 blocks -> output head), with the run's output
+   beside it as plain HTML. Heads and the FFN sit side by side in each block; every measured part is clickable. Geometry is schematic;
+   counts, sites and routes are the real ones. Outputs are recorded results, never live inference.
+   EEG models (CBraMod, LaBraM-Base): EEG -> patch embedding -> blocks 1-12 -> classifier. GPT-2 small: prompt tokens -> token +
+   position embedding -> layers 0-11 (12 causal heads + MLP each) -> final LayerNorm -> LM head (as in the notebook). */
 (function () {
   'use strict';
   const EX = window.EX, s = EX.s, h = EX.h;
@@ -8,6 +10,8 @@
   const W = 1392;
   const X = { in0: 4, in1: 90, emb0: 98, emb1: 188, x0: 196, b0: 206, b1: 1296, ln0: 1300, cls0: 1318, cls1: 1372 };
   const BW = (X.b1 - X.b0) / 12;
+  const XL = { in0: 4, in1: 136, emb0: 144, emb1: 206, x0: 212, b0: 222, b1: 1290, ln0: 1295, cls0: 1316, cls1: 1372 };   // GPT-2
+  const BWL = (XL.b1 - XL.b0) / 12;
   A.W = W; A.X = X;
 
   A.geometry = function (compact) {
@@ -25,13 +29,25 @@
   A.block = (model, l) => `${A.allHeads(model, l)}+FFN`;
   A.network = (model) => (model === 'cbramod'
     ? [['ALL-HEADS', 'all 96 heads', 'heads'], ['ALL-FFN', 'all 12 FFNs', 'ffn'], ['ALL-S-HEADS', 'all 48 spatial heads', 'S'], ['ALL-T-HEADS', 'all 48 temporal heads', 'T'], ['ALL-HEADS+ALL-FFN', 'heads + FFNs', 'all']]
-    : [['ALL-HEADS', 'all 120 heads', 'heads'], ['ALL-FFN', 'all 12 FFNs', 'ffn'], ['ALL-HEADS-A', 'group A (60 heads)', 'A'], ['ALL-HEADS-B', 'group B (60 heads)', 'B'], ['ALL-HEADS+ALL-FFN', 'heads + FFNs', 'all']]);
+    : model === 'gpt2' ? [['ALL-HEADS', 'all 144 heads', 'heads'], ['ALL-FFN', 'all 12 FFNs', 'ffn'], ['ALL-HEADS+ALL-FFN', 'heads + FFNs', 'all']]
+      : [['ALL-HEADS', 'all 120 heads', 'heads'], ['ALL-FFN', 'all 12 FFNs', 'ffn'], ['ALL-HEADS-A', 'group A (60 heads)', 'A'], ['ALL-HEADS-B', 'group B (60 heads)', 'B'], ['ALL-HEADS+ALL-FFN', 'heads + FFNs', 'all']]);
+  // GPT-2 small: layers and heads are numbered from 0, as in the notebook and the IOI literature (L5H5 = layer 5, head 5)
+  A.gptHeads = (l) => EX.range(12).map((k) => `L${l}H${k}`);
 
   /** Drawing keys a target covers. */
   A.members = function (model, id) {
     const out = [];
-    const info = EX.T.info(model, id);
     let m;
+    if (model === 'gpt2') {
+      if ((m = id.match(/^r(\d+)(\.pos\d+)?$/))) return [`RES${+m[1]}`];
+      if ((m = id.match(/^(L\d+H\d+)\|/))) return [m[1]];
+      if (/^L\d+H\d+$/.test(id)) return [id];
+      if ((m = id.match(/^attn(\d+)$/))) return [...A.gptHeads(+m[1]), id];
+      if (/^ffn\d+$/.test(id)) return [id];
+      const H = EX.range(12).flatMap((l) => [...A.gptHeads(l), `attn${l}`]), F = EX.range(12).map((l) => `ffn${l}`);
+      return id === 'ALL-HEADS' ? H : id === 'ALL-FFN' ? F : id === 'ALL-HEADS+ALL-FFN' ? [...H, ...F] : [];
+    }
+    const info = EX.T.info(model, id);
     if (id === 'EMB') return ['EMB'];
     if ((m = id.match(/^L(\d\d)-STATE$/))) return [`RES${+m[1]}`];
     if ((m = id.match(/^D(\d\d)-/))) return [`RES${+m[1]}`];
@@ -54,12 +70,19 @@
     if (id === 'EMB') return 0;
     if (info.kind === 'residual') return info.depth;
     if (info.kind === 'control_state') return info.layer;
+    if (model === 'gpt2') return info.layer ?? 0;
     const ls = [...info.heads.map((x) => +x.slice(1, 3)), ...info.ffn];
     return ls.length ? Math.min(...ls) : info.layer || 1;
   };
+  /** First block recomputed after an intervention at this target (EEG blocks 1-12; GPT-2 layers 0-11). */
+  A.sweepStart = function (model, id) {
+    const info = EX.T.info(model, id), from = A.firstLayer(model, id);
+    if (model !== 'gpt2') return Math.max(1, from + 1);
+    return info.kind === 'residual' ? from : /^net_/.test(info.kind) ? 1 : from + 1;
+  };
 
-  /** Draw one run. Returns a handle {svg, nodes, mark(), select(), sweep(), setOutput(), setEEG(), paint()}. */
-  A.row = function (model, o) {
+  // ---- shared scaffolding of a run: svg, clickable targets, and the handle every page uses ------------------------------------
+  function scaffold(model, o) {
     const G = A.geometry(o.compact);
     const labels = o.labels !== false;
     const svg = s('svg', { viewBox: `0 0 ${W} ${G.H}`, class: 'arch', role: 'group', 'aria-label': `${EX.MODELS[model]} architecture${o.rowLabel ? ', ' + o.rowLabel : ''}` });
@@ -87,6 +110,89 @@
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
       return el;
     };
+    return { G, labels, svg, nodes, reg, target };
+  }
+  const pctW = (v) => `${(100 * Math.max(0, Math.min(1, isFinite(v) ? v : 0))).toFixed(2)}%`;
+  function attachCommon(handle, svg, nodes, model, o) {
+    /** The run's output, as HTML beside the drawing: rows of bars (fractions 0..1), a tick at an earlier value, a dashed chance line. */
+    handle.setOutput = function (spec) {
+      const el = o.outEl;
+      if (!el) return;
+      EX.clear(el);
+      if (!spec || !spec.rows) return;
+      if (spec.title) el.appendChild(h('div', { class: 'out-title' }, spec.title));
+      for (const r of spec.rows) {
+        const from = spec.animate && isFinite(r.from) ? r.from : r.value;
+        const bar = h('i', { style: { width: pctW(from), background: r.color || '#34434B' } });
+        const tick = isFinite(r.ghost) ? h('b', { class: 'tick', style: { left: pctW(r.ghost) }, title: 'before' }) : null;
+        const chance = isFinite(r.chance) ? h('b', { class: 'chance', style: { left: pctW(r.chance) }, title: 'chance' }) : null;
+        el.appendChild(h('div', { class: 'out-row' + (r.strong ? ' strong' : '') }, h('span', { class: 'ol' }, r.label), h('span', { class: 'ob' }, bar, chance, tick),
+          h('span', { class: 'ov' }, r.text !== undefined ? r.text : EX.f.pct(r.value, 0))));
+        if (spec.animate && from !== r.value) requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.width = pctW(r.value))));
+      }
+      if (spec.note) el.appendChild(h('div', { class: 'out-note', html: spec.note }));
+    };
+    handle.clearMarks = function () {
+      EX.$$('.m-zero,.m-mean,.m-restore,.m-donor,.m-noise,.tint-corrupt,.tint-recompute,.tint-donor,.sel,.pop', svg).forEach((e) => e.classList.remove('m-zero', 'm-mean', 'm-restore', 'm-donor', 'm-noise', 'tint-corrupt', 'tint-recompute', 'tint-donor', 'sel', 'pop'));
+      EX.$$('.glyph', svg).forEach((e) => e.remove());
+    };
+    handle.mark = function (id, cls, glyph) {
+      const shapes = [];
+      for (const key of A.members(model, id)) for (const el of nodes[key] || []) {
+        const shape = el.tagName === 'g' ? el.querySelector('path.brk, rect:not(.brk-hit), circle') : el;     // never the invisible click area
+        if (shape && shape.tagName !== 'text' && !shape.classList.contains('brk-hit')) shapes.push(shape);
+      }
+      const boxes = shapes.filter((x) => x.tagName === 'rect' && (x.classList.contains('ffn') || x.classList.contains('head')));
+      shapes.forEach((shape) => shape.classList.add(cls, 'pop'));
+      if (glyph && boxes.length <= 12) for (const shape of boxes) {             // a glyph per part, unless that would clutter
+        const bb = shape.getBBox();
+        if (bb.height >= 9) svg.appendChild(s('text', { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 + 4, 'text-anchor': 'middle', class: 'glyph' }, glyph));
+      }
+    };
+    handle.select = function (id) {
+      EX.$$('.sel', svg).forEach((e) => e.classList.remove('sel'));
+      if (!id) return;
+      for (const key of A.members(model, id)) for (const el of nodes[key] || []) {
+        const shape = el.tagName === 'g' ? (el.querySelector('path.brk') || el.querySelector('text')) : el;
+        if (shape) shape.classList.add('sel');
+      }
+    };
+    /** Tint every block from `fromLayer` on, block by block (a wave through the rest of the network). */
+    handle.sweep = function (fromLayer, cls, stagger = 0) {
+      const blocks = EX.$$('.block', svg).filter((b) => +b.dataset.layer >= fromLayer);
+      if (!stagger) { blocks.forEach((b) => EX.$$('.head,.ffn', b).forEach((e) => e.classList.add(cls))); return Promise.resolve(); }
+      return new Promise((resolve) => {
+        blocks.forEach((b, k) => setTimeout(() => { EX.$$('.head,.ffn', b).forEach((e) => e.classList.add(cls)); if (k === blocks.length - 1) resolve(); }, k * stagger));
+        if (!blocks.length) resolve();
+      });
+    };
+    handle.downstream = (fromLayer, cls) => handle.sweep(fromLayer, cls, 0);
+    /** Effect map: fill parts by a value (Map id -> colour). */
+    handle.paint = function (colors) {
+      EX.$$('[data-paint]', svg).forEach((e) => { e.style.removeProperty('fill'); e.removeAttribute('data-paint'); });
+      if (!colors) return;
+      // 'important' so the map also shows through the noise tint of a corrupted run
+      for (const [id, col] of colors) for (const el of nodes[id] || []) if (el.tagName === 'rect' || el.tagName === 'circle') { el.style.setProperty('fill', col, 'important'); el.setAttribute('data-paint', '1'); }
+    };
+    handle.center = function (id) {
+      const key = A.members(model, id)[0];
+      const el = key && nodes[key] && nodes[key][0];
+      if (!el) return null;
+      const bb = (el.tagName === 'g' ? el.querySelector('path,rect,circle,text') : el).getBBox();
+      return { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 };
+    };
+    if (o.selected) handle.select(o.selected);
+    return handle;
+  }
+  function plus(g, x, y) {
+    g.appendChild(s('circle', { cx: x, cy: y, r: 4.2, class: 'add' }));
+    g.appendChild(s('path', { d: `M${x - 2.4},${y} h4.8 M${x},${y - 2.4} v4.8`, class: 'plus' }));
+  }
+
+  /** Draw one run. Returns a handle {svg, nodes, mark(), select(), sweep(), setOutput(), setInput(), paint()}. */
+  A.row = function (model, o) {
+    if (model === 'gpt2') return rowLM(o);
+    const { G, labels, svg, nodes, reg, target } = scaffold(model, o);
     const res = G.res, mid = (G.colTop + G.colBot) / 2;
     svg.appendChild(s('line', { class: 'wire res', x1: X.x0, x2: X.ln0 + 14, y1: res, y2: res }));
     // ---- input
@@ -160,8 +266,7 @@
       g.appendChild(s('rect', { x: px, y: top, width: 4, height: bot - top, class: 'proj' }));
       const add1 = bx + 50;
       g.appendChild(s('path', { class: 'wire', d: `M${px + 4},${mid} H${add1} V${res - 4.5}` }));
-      g.appendChild(s('circle', { cx: add1, cy: res, r: 4.2, class: 'add' }));
-      g.appendChild(s('path', { d: `M${add1 - 2.4},${res} h4.8 M${add1},${res - 2.4} v4.8`, class: 'plus' }));
+      plus(g, add1, res);
       const fx = bx + 56, fw = 22;
       g.appendChild(s('path', { class: 'wire', d: `M${add1 + 4.5},${res} H${fx - 4} V${mid} H${fx}` }));
       const fr = s('rect', { x: fx, y: top, width: fw, height: bot - top, rx: 1.5, class: 'ffn' });
@@ -170,8 +275,7 @@
       if (labels) g.appendChild(s('text', { x: fx + fw / 2, y: top - 4, 'text-anchor': 'middle', class: 'lbl small', 'pointer-events': 'none' }, 'FFN'));
       const add2 = bx + 84;
       g.appendChild(s('path', { class: 'wire', d: `M${fx + fw},${mid} H${add2} V${res - 4.5}` }));
-      g.appendChild(s('circle', { cx: add2, cy: res, r: 4.2, class: 'add' }));
-      g.appendChild(s('path', { d: `M${add2 - 2.4},${res} h4.8 M${add2},${res - 2.4} v4.8`, class: 'plus' }));
+      plus(g, add2, res);
       const rn = s('circle', { cx: add2 + 5.5, cy: res, r: 3.6, class: 'resnode' });
       const sid = o.stateTargets === 'controls' ? `${L}-STATE` : `D${EX.pad(l)}-FULL`;
       target(rn, sid, () => `Signal after block ${l}`);
@@ -187,28 +291,9 @@
     cg.appendChild(s('text', { x: (X.cls0 + X.cls1) / 2, y: mid + 4, 'text-anchor': 'middle', class: 'lbl' }, '→ 4'));
     EX.hover(cg, '<b>Classifier</b> (the same design in both models)<br>all tokens → 4 class scores: left fist, right fist, both fists, both feet');
     svg.appendChild(cg);
-    svg.appendChild(s('path', { class: 'wire', d: `M${X.cls1},${mid} H${W - 2}`, 'marker-end': '' }));
+    svg.appendChild(s('path', { class: 'wire', d: `M${X.cls1},${mid} H${W - 2}` }));
     svg.appendChild(s('path', { d: `M${W - 8},${mid - 4} L${W - 1},${mid} L${W - 8},${mid + 4}`, class: 'wire' }));
     const handle = { svg, nodes, model, G, row: o.rowLabel };
-
-    /** The run's output, as HTML beside the drawing: rows of bars (fractions 0..1), a tick at an earlier value, animation. */
-    const pctW = (v) => `${(100 * Math.max(0, Math.min(1, isFinite(v) ? v : 0))).toFixed(2)}%`;
-    handle.setOutput = function (spec) {
-      const el = o.outEl;
-      if (!el) return;
-      EX.clear(el);
-      if (!spec || !spec.rows) return;
-      if (spec.title) el.appendChild(h('div', { class: 'out-title' }, spec.title));
-      for (const r of spec.rows) {
-        const from = spec.animate && isFinite(r.from) ? r.from : r.value;
-        const bar = h('i', { style: { width: pctW(from), background: r.color || '#34434B' } });
-        const tick = isFinite(r.ghost) ? h('b', { class: 'tick', style: { left: pctW(r.ghost) }, title: 'before' }) : null;
-        el.appendChild(h('div', { class: 'out-row' + (r.strong ? ' strong' : '') }, h('span', { class: 'ol' }, r.label), h('span', { class: 'ob' }, bar, tick),
-          h('span', { class: 'ov' }, r.text !== undefined ? r.text : EX.f.pct(r.value, 0))));
-        if (spec.animate && from !== r.value) requestAnimationFrame(() => requestAnimationFrame(() => (bar.style.width = pctW(r.value))));
-      }
-      if (spec.note) el.appendChild(h('div', { class: 'out-note', html: spec.note }));
-    };
     handle.setEEG = function (data) {
       EX.clear(eegG);
       const lanes = [8, 10, 12, 24, 26, 40, 42, 44];
@@ -231,58 +316,142 @@
         eegG.appendChild(s('path', { d, fill: 'none', stroke: o.eegColor || '#34434B', 'stroke-width': 0.7 }));
       });
     };
-    handle.clearMarks = function () {
-      EX.$$('.m-zero,.m-mean,.m-restore,.m-donor,.m-noise,.tint-corrupt,.tint-recompute,.tint-donor,.sel,.pop', svg).forEach((e) => e.classList.remove('m-zero', 'm-mean', 'm-restore', 'm-donor', 'm-noise', 'tint-corrupt', 'tint-recompute', 'tint-donor', 'sel', 'pop'));
-      EX.$$('.glyph', svg).forEach((e) => e.remove());
-    };
-    handle.mark = function (id, cls, glyph) {
-      const shapes = [];
-      for (const key of A.members(model, id)) for (const el of nodes[key] || []) {
-        const shape = el.tagName === 'g' ? el.querySelector('path,rect,circle') : el;
-        if (shape && shape.tagName !== 'text') shapes.push(shape);
-      }
-      const boxes = shapes.filter((x) => x.tagName === 'rect' && (x.classList.contains('ffn') || x.classList.contains('head')));
-      shapes.forEach((shape) => shape.classList.add(cls, 'pop'));
-      if (glyph && boxes.length <= 12) for (const shape of boxes) {             // a glyph per part, unless that would clutter
-        const bb = shape.getBBox();
-        if (bb.height >= 9) svg.appendChild(s('text', { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 + 4, 'text-anchor': 'middle', class: 'glyph' }, glyph));
-      }
-    };
-    handle.select = function (id) {
-      EX.$$('.sel', svg).forEach((e) => e.classList.remove('sel'));
-      if (!id) return;
-      for (const key of A.members(model, id)) for (const el of nodes[key] || []) {
-        const shape = el.tagName === 'g' ? (el.querySelector('path.brk') || el.querySelector('text')) : el;
-        if (shape) shape.classList.add('sel');
-      }
-    };
-    /** Tint every block from `fromLayer` on, block by block (a wave through the rest of the network). */
-    handle.sweep = function (fromLayer, cls, stagger = 0) {
-      const blocks = EX.$$('.block', svg).filter((b) => +b.dataset.layer >= fromLayer);
-      if (!stagger) { blocks.forEach((b) => EX.$$('.head,.ffn', b).forEach((e) => e.classList.add(cls))); return Promise.resolve(); }
-      return new Promise((resolve) => {
-        blocks.forEach((b, k) => setTimeout(() => { EX.$$('.head,.ffn', b).forEach((e) => e.classList.add(cls)); if (k === blocks.length - 1) resolve(); }, k * stagger));
-        if (!blocks.length) resolve();
-      });
-    };
-    handle.downstream = (fromLayer, cls) => handle.sweep(fromLayer, cls, 0);
-    /** Effect map: fill parts by a value (Map id -> colour). */
-    handle.paint = function (colors) {
-      EX.$$('[data-paint]', svg).forEach((e) => { e.style.removeProperty('fill'); e.removeAttribute('data-paint'); });
-      if (!colors) return;
-      // 'important' so the map also shows through the noise tint of a corrupted run
-      for (const [id, col] of colors) for (const el of nodes[id] || []) if (el.tagName === 'rect' || el.tagName === 'circle') { el.style.setProperty('fill', col, 'important'); el.setAttribute('data-paint', '1'); }
-    };
-    handle.center = function (id) {
-      const key = A.members(model, id)[0];
-      const el = key && nodes[key] && nodes[key][0];
-      if (!el) return null;
-      const bb = (el.tagName === 'g' ? el.querySelector('path,rect,circle,text') : el).getBBox();
-      return { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 };
-    };
-    if (o.selected) handle.select(o.selected);
-    return handle;
+    handle.setInput = handle.setEEG;
+    return attachCommon(handle, svg, nodes, model, o);
   };
+
+  /** GPT-2 small, as written out in the notebook: wte + wpe -> 12 x [x + attn(ln_1(x)); x + mlp(ln_2(x))] -> ln_f -> lm_head. */
+  function rowLM(o) {
+    const model = 'gpt2';
+    const { G, labels, svg, nodes, reg, target } = scaffold(model, o);
+    const res = G.res, mid = (G.colTop + G.colBot) / 2, top = G.colTop, bot = G.colBot;
+    svg.appendChild(s('line', { class: 'wire res', x1: XL.x0, x2: XL.ln0, y1: res, y2: res }));
+    // ---- input: the prompt's 14 tokens
+    const g0 = s('g', {});
+    if (labels) g0.appendChild(s('text', { x: XL.in0, y: G.top - 6, class: 'lbl-strong' }, 'Prompt'));
+    g0.appendChild(s('rect', { x: XL.in0, y: top, width: XL.in1 - XL.in0, height: bot - top, class: 'box' }));
+    const tokG = s('g', { class: 'tok-thumb' });
+    g0.appendChild(tokG);
+    EX.hover(g0, '<b>Prompt</b>: 14 GPT-2 tokens (every name, place and object is one token).<br>Base and source prompts differ only at position 9, the repeated name.');
+    svg.appendChild(g0);
+    svg.appendChild(s('line', { class: 'wire', x1: XL.in1, x2: XL.emb0, y1: mid, y2: mid }));
+    // ---- token + position embedding = residual stream at depth 0
+    const ge = s('g', {});
+    if (labels) ge.appendChild(s('text', { x: XL.emb0, y: G.top - 6, class: 'lbl-strong' }, 'Embedding'));
+    const ew = XL.emb1 - XL.emb0;
+    ge.appendChild(s('rect', { x: XL.emb0, y: top, width: ew, height: (bot - top) * 0.46, class: 'box emb' }));
+    ge.appendChild(s('rect', { x: XL.emb0, y: top + (bot - top) * 0.54, width: ew, height: (bot - top) * 0.46, class: 'box emb' }));
+    if (!o.compact) {
+      ge.appendChild(s('text', { x: XL.emb0 + 5, y: top + 16, class: 'lbl' }, 'token'));
+      ge.appendChild(s('text', { x: XL.emb0 + 5, y: top + (bot - top) * 0.54 + 16, class: 'lbl' }, '+ position'));
+    }
+    EX.hover(ge, '<b>Token + position embedding</b><br>wte (50,257 × 768) + wpe (1,024 positions × 768): the residual stream at depth 0');
+    svg.appendChild(ge);
+    svg.appendChild(s('path', { class: 'wire', d: `M${XL.emb1},${mid} H${XL.x0 + 4} V${res - 5}` }));
+    const r0 = s('circle', { cx: XL.x0 + 4, cy: res, r: 5, class: 'resnode' });
+    target(r0, 'r0', () => 'Residual stream at the embedding (depth 0)');
+    reg('RES0', r0);
+    svg.appendChild(r0);
+    // ---- 12 layers (0-11): 12 causal heads -> c_proj -> + ; MLP -> +
+    for (let l = 0; l < 12; l++) {
+      const bx = XL.b0 + l * BWL;
+      const g = s('g', { class: 'block', 'data-layer': l });
+      if (labels) g.appendChild(s('text', { x: bx + BWL / 2, y: G.top - 7, 'text-anchor': 'middle', class: 'lbl-ser' }, `${l}`));
+      const hx = bx + 12, hw = 25, ch = (bot - top) / 12;
+      // attention block (all 12 heads together, after c_proj): bracket and label
+      const p = s('path', { class: 'brk', d: `M${hx - 3},${top + 1} H${hx - 6} V${bot - 1} H${hx - 3}` });
+      const hit = s('rect', { x: bx + 1, y: top, width: hx - bx - 2, height: bot - top, class: 'brk-hit' });
+      const grp = s('g', {}, hit, p);
+      target(grp, `attn${l}`, () => `Layer ${l}: all 12 heads (the attention block, after c_proj)`);
+      reg(`attn${l}`, p);
+      g.appendChild(grp);
+      if (labels) {
+        const allLbl = s('text', { x: hx + hw / 2 + 3, y: top - 4, 'text-anchor': 'middle', class: 'lbl small' }, 'heads');
+        target(allLbl, `attn${l}`, () => `Layer ${l}: all 12 heads (the attention block)`);
+        g.appendChild(allLbl);
+        // causal attention: a token attends only to itself and earlier tokens (lower-triangular mask)
+        const tri = s('path', { d: `M${hx - 12},${top - 11} v7 h7 z`, class: 'causal' });
+        EX.hover(tri, '<b>Causal attention</b><br>each token attends only to itself and earlier tokens (lower-triangular mask)');
+        g.appendChild(tri);
+      }
+      g.appendChild(s('path', { class: 'wire', d: `M${bx + 3},${res} V${mid} H${hx - 8}` }));
+      // pre-LayerNorm: ln_1 normalises the residual stream before the heads read it, ln_2 before the MLP (not intervened on)
+      const lnGap = res - 4.2 - bot, lnH = Math.min(7, lnGap - 3);          // between the columns and the + circles
+      const lnMark = (x, name, before) => {
+        const m = s('rect', { x: x - 3, y: bot + (lnGap - lnH) / 2, width: 6, height: lnH, rx: 1, class: 'box ln' });
+        EX.hover(m, `<b>${name}</b>: LayerNorm of the residual stream before ${before} (pre-LN)`);
+        g.appendChild(m);
+      };
+      lnMark(bx + 3, 'ln_1', 'the attention heads');
+      A.gptHeads(l).forEach((id, k) => {
+        const r = s('rect', { x: hx, y: top + k * ch, width: hw, height: ch - 0.7, rx: 1, class: 'head G' });
+        target(r, id, () => `Layer ${l} · head ${k} (${id})`);
+        if (o.selectedHeads && o.selectedHeads.includes(id)) g.appendChild(s('circle', { cx: hx + hw + 3.2, cy: top + k * ch + ch / 2, r: 2, class: 'selmark' }));
+        g.appendChild(r);
+      });
+      const px = hx + hw + 2;
+      g.appendChild(s('rect', { x: px, y: top, width: 4, height: bot - top, class: 'proj' }));
+      const add1 = bx + 49;
+      g.appendChild(s('path', { class: 'wire', d: `M${px + 4},${mid} H${add1} V${res - 4.5}` }));
+      plus(g, add1, res);
+      const fx = bx + 55, fw = 21;
+      g.appendChild(s('path', { class: 'wire', d: `M${add1 + 4.5},${res} H${fx - 4} V${mid} H${fx}` }));
+      lnMark(fx - 4, 'ln_2', 'the MLP');
+      const fr = s('rect', { x: fx, y: top, width: fw, height: bot - top, rx: 1.5, class: 'ffn' });
+      target(fr, `ffn${l}`, () => `Layer ${l} · FFN (MLP: 768 → 3,072 → GELU → 768)`);
+      g.appendChild(fr);
+      if (labels) g.appendChild(s('text', { x: fx + fw / 2, y: top - 4, 'text-anchor': 'middle', class: 'lbl small', 'pointer-events': 'none' }, 'FFN'));
+      const add2 = bx + 81;
+      g.appendChild(s('path', { class: 'wire', d: `M${fx + fw},${mid} H${add2} V${res - 4.5}` }));
+      plus(g, add2, res);
+      const rn = s('circle', { cx: add2 + 4.5, cy: res, r: 3.6, class: 'resnode' });
+      target(rn, `r${l + 1}`, () => `Residual stream after layer ${l} (depth ${l + 1})`);
+      reg(`RES${l + 1}`, rn);
+      g.appendChild(rn);
+      EX.hover(g.querySelector('.proj'), '<b>c_proj</b><br>the 12 heads concatenated [14 × 768] → Linear 768 → 768 with bias');
+      svg.appendChild(g);
+    }
+    // ---- final LayerNorm and the language-model head (tied to the token embedding)
+    const lnG = s('g', {});
+    lnG.appendChild(s('rect', { x: XL.ln0, y: res - 8, width: 14, height: 16, class: 'box' }));
+    lnG.setAttribute('class', 'ln');
+    EX.hover(lnG, '<b>ln_f</b>: final LayerNorm (each layer also normalises before attention, ln_1, and before the MLP, ln_2: the small marks on its wires)');
+    svg.appendChild(lnG);
+    svg.appendChild(s('path', { class: 'wire res', d: `M${XL.ln0 + 14},${res} H${XL.cls0 - 6} V${mid} H${XL.cls0}` }));
+    const cg = s('g', {});
+    if (labels) cg.appendChild(s('text', { x: (XL.cls0 + XL.cls1) / 2, y: G.top - 6, 'text-anchor': 'middle', class: 'lbl-strong' }, 'LM head'));
+    cg.appendChild(s('rect', { x: XL.cls0, y: top, width: XL.cls1 - XL.cls0, height: bot - top, class: 'box' }));
+    cg.appendChild(s('text', { x: (XL.cls0 + XL.cls1) / 2, y: mid - (o.compact ? 2 : 6), 'text-anchor': 'middle', class: 'lbl' }, 'last'));
+    cg.appendChild(s('text', { x: (XL.cls0 + XL.cls1) / 2, y: mid + (o.compact ? 10 : 8), 'text-anchor': 'middle', class: 'lbl' }, 'token'));
+    EX.hover(cg, '<b>LM head</b> (unembedding, tied to the token embedding)<br>50,257 next-token scores at the last position; the IOI metric reads two of them: the two names');
+    svg.appendChild(cg);
+    svg.appendChild(s('path', { class: 'wire', d: `M${XL.cls1},${mid} H${W - 2}` }));
+    svg.appendChild(s('path', { d: `M${W - 8},${mid - 4} L${W - 1},${mid} L${W - 8},${mid + 4}`, class: 'wire' }));
+    const handle = { svg, nodes, model, G, row: o.rowLabel };
+    /** The prompt's tokens, wrapped inside the input box; the changed position (9) highlighted. */
+    handle.setInput = function (inp) {
+      EX.clear(tokG);
+      if (!inp || !inp.tokens) return;
+      // word-wrap the tokens inside the box, measuring each word as rendered (estimate if the drawing is not laid out yet)
+      const fs = o.compact ? 10 : 11.5, lh = fs * 1.35, x0 = XL.in0 + 6, x1 = XL.in1 - 5, space = fs * 0.3;
+      let x = x0, y = top + fs + (o.compact ? 3 : 7);
+      inp.tokens.forEach((t, k) => {
+        const text = t.trim(), el = s('text', { x: 0, y, class: 'tok' + (k === inp.changed ? ' changed' : ''), style: `font-size:${fs}px` }, text);
+        tokG.appendChild(el);
+        let w = 0;
+        try { w = el.getComputedTextLength(); } catch (e) { w = 0; }
+        if (!w) w = text.length * fs * 0.52;
+        const gap = k && text !== ',' ? space : 0;
+        if (x + gap + w > x1 && x > x0) { x = x0; y += lh; }
+        else x += gap;
+        el.setAttribute('x', x.toFixed(1)); el.setAttribute('y', y.toFixed(1));
+        if (k === inp.changed) tokG.insertBefore(s('rect', { x: x - 2, y: y - fs + 1, width: w + 4, height: fs + 3, rx: 2, class: 'tok-changed' }), el);
+        x += w;
+      });
+      if (inp.answer && y + lh < bot - 2) tokG.appendChild(s('text', { x: x0, y: y + lh, class: 'tok answer', style: `font-size:${fs}px` }, `→ ${inp.answer}`));
+    };
+    return attachCommon(handle, svg, nodes, model, o);
+  }
 
   /** A stack of aligned runs of the same model with an overlay for transfers between runs. */
   A.stack = function (container, model, rows, o) {
@@ -345,6 +514,7 @@
   A.networkChips = function (container, model, measured, selected, onSelect) {
     EX.clear(container);
     const sw = { S: 'var(--a)', T: 'var(--b)', A: 'var(--a)', B: 'var(--b)', heads: 'linear-gradient(90deg,var(--a) 50%,var(--b) 50%)', ffn: 'var(--ffn)', all: 'linear-gradient(90deg,var(--a) 33%,var(--b) 33% 66%,var(--ffn) 66%)' };
+    if (model === 'gpt2') { sw.heads = 'var(--a)'; sw.all = 'linear-gradient(90deg,var(--a) 50%,var(--ffn) 50%)'; }
     for (const [id, label, kind] of A.network(model)) {
       const ok = measured.has(id);
       if (!ok) continue;
