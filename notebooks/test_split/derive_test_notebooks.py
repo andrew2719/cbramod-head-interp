@@ -121,7 +121,29 @@ record_check('corruption_baseline_reproduces_notebook06', all(abs(severity.loc[a
              for c in ('ba_pooled_fraction', 'te_subject_mean_logit', 'cross_entropy_mean')),
              ours={a: severity.loc[a, 'ba_pooled_fraction'] for a in SEVERITIES.values()}, archived={a: old_sev.loc[a, 'ba_pooled_fraction'] for a in SEVERITIES.values()})
 stop_if_failed(METHOD, 'Corruption outside the predeclared rule or different from notebook 06: stopped for review (alpha is not re-tuned).')"""
-SEV_NEW = "stop_if_failed(METHOD, 'Corruption outside the predeclared pause rule: stopped for review (alpha is not re-tuned).')"
+SEV_NEW = "stop_if_failed(METHOD, 'A check before the restoration sweep failed: stopped for review (alpha is never re-tuned).')"
+# Amendment (user decision 2026-12-06, before any tracing test run): on the held-out test run the corruption pause rule is
+# evaluated and reported (noise/pause_rule.json), not enforced; integrity checks still stop the run.
+PAUSE_OLD = """for alpha in SEVERITIES.values():
+    r = severity.loc[alpha]
+    record_check(f'alpha{alpha:g}_corruption_within_pause_rule', r.ba_drop_pp >= PAUSE_RULE['min_ba_drop_pp'] and r.ba_pooled_fraction > PAUSE_RULE['min_corrupted_ba']
+                 and r.te_subject_mean_logit >= PAUSE_RULE['min_mean_te_logit'], rule=PAUSE_RULE, ba_drop_pp=r.ba_drop_pp,
+                 corrupted_ba=r.ba_pooled_fraction, te_subject_mean_logit=r.te_subject_mean_logit)
+"""
+PAUSE_NEW = """# Held-out test run (decision of 2026-12-06, before any tracing test run): the pause rule is evaluated and reported, not enforced.
+PAUSE_RULE_RESULT = {}
+for alpha in SEVERITIES.values():
+    r = severity.loc[alpha]
+    PAUSE_RULE_RESULT[f'alpha{alpha:g}'] = dict(
+        within_rule=bool(r.ba_drop_pp >= PAUSE_RULE['min_ba_drop_pp'] and r.ba_pooled_fraction > PAUSE_RULE['min_corrupted_ba']
+                         and r.te_subject_mean_logit >= PAUSE_RULE['min_mean_te_logit']),
+        ba_drop_pp=float(r.ba_drop_pp), corrupted_ba=float(r.ba_pooled_fraction), te_subject_mean_logit=float(r.te_subject_mean_logit))
+write_json(TRACE_DIR / 'noise' / 'pause_rule.json', dict(rule=PAUSE_RULE, result=PAUSE_RULE_RESULT, enforced=False,
+           decision='held-out test run: results-dependent stop rules are reported, not enforced (user decision of 2026-12-06, before any tracing test run)'))
+print('pause rule (reported, not enforced on the test run):', PAUSE_RULE_RESULT)
+"""
+PAUSE_WHY = ('amendment (user, 2026-12-06, before any tracing test run): on the test run the pause rule is reported in noise/pause_rule.json, '
+             'not enforced; integrity checks still stop the run')
 BATCH_OLD = "pos, ids = check_batches()['val_first_16'], EVAL.trial_id.iloc[check_batches()['val_first_16']].tolist()"
 BATCH_NEW = "pos, ids = check_batches()['test_first_16'], EVAL.trial_id.iloc[check_batches()['test_first_16']].tolist()"
 RUN_OLD = ("      '**Run order** (conda env `ml`, from the repository root; each notebook resumes from matching chunks only):', '', '```bash',\n"
@@ -209,7 +231,8 @@ NOTEBOOKS = {
         (12, "split='val'", "split='test'", 'split label of the run fingerprint'),
         (14, BATCH_OLD, BATCH_NEW, 'name of the test check batch'),
         (15, 'on all validation trials', 'on all test trials', 'held-out test run'),
-        (16, SEV_OLD, SEV_NEW, 'notebook 06 ran on validation trials only; the predeclared pause rule itself is unchanged'),
+        (16, PAUSE_OLD, PAUSE_NEW, PAUSE_WHY),
+        (16, SEV_OLD, SEV_NEW, 'notebook 06 ran on validation trials only'),
         (22, '(348, 3, 1734, 4)', '(348, 3, 1803, 4)', 'number of test trials in the shape check'),
         (29, '## 14 · Comparison with archived notebook 06', '## 14 · Comparison with archived notebook 06 (validation only: not applicable)',
          'the archived run is a validation run'),
@@ -251,6 +274,9 @@ NOTEBOOKS = {
         (11, "split='val'", "split='test'", 'split label of the run fingerprint'),
         (13, BATCH_OLD, BATCH_NEW, 'name of the test check batch'),
         (14, 'on all validation trials', 'on all test trials', 'held-out test run'),
+        (15, PAUSE_OLD, PAUSE_NEW, PAUSE_WHY),
+        (15, "stop_if_failed(METHOD, 'Corruption outside the predeclared rule: stopped for review (alpha is not re-tuned).')", SEV_NEW,
+         'the pause rule no longer stops the test run; the other checks still do'),
         (21, '(344, 3, 1734, 4)', '(344, 3, 1803, 4)', 'number of test trials in the shape check'),
         (31, 'seed 3407, validation: {N} trials', 'seed 3407, held-out test: {N} trials', 'README text'),
         (31, '`noise/` (σ, calibration audit, noise configuration)', '`noise/` (σ and the fixed noise configuration)', 'README text'),

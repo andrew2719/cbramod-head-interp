@@ -17,12 +17,20 @@ test intervention was run. Results, coverage and verification are documented in 
 | activation patching | the pair rules of `activation_patching_plan.md`: same subject, same run (primary) or matched run (exploratory), both trials correct in both models, gap ≥ 1 logit in both models, cap 30 per subject and direction with nested 5 / 10 subsets, seed 7150, one same-class control donor per pair |
 | selected heads | the validation-selected heads: CBraMod L01-T-H03, L04-T-H04, L10-T-H03; LaBraM-Base L05-H10, L05-H03, L06-H06 (read from the validation `selected_heads/ranking.csv`; a test ranking is saved for information only) |
 | statistics | the same estimators, subject bootstrap (10,000; seeds 3407 / 7150), exact sign-flip tests and BH families |
-| stop rules | every check of the validation notebooks; the tracing pause rule (BA drop ≥ 5 pp, corrupted BA > 0.30, mean TE ≥ 0.1 logit). If a predeclared rule fails, the run stops and the decision goes to the user; α is never retuned. |
+| stop rules | every integrity check of the validation notebooks (data, code, hooks, determinism) stops a run. The tracing pause rule (BA drop ≥ 5 pp, corrupted BA > 0.30, mean TE ≥ 0.1 logit) is evaluated and reported, not enforced (amendment below); α is never retuned. |
 
 Test split: 1803 trials of the 20 held-out subjects S090–S109 (LMDB `keys['test']`, official order; every subject has all four
 classes). Only the clean test baseline has an external reference: the CBraMod fine-tuning run's own test evaluation (train.log: BA
 0.63069, F1 0.63085, κ 0.50751 and its confusion matrix), which the recomputed clean test logits must reproduce. LaBraM-Base was
 never evaluated on test before this run.
+
+## Amendment (2026-12-06, before any causal-tracing test run)
+
+Decided by the user after the zero-ablation runs and before any tracing test run: the test run goes through every experiment and
+reports the numbers it gets; results-dependent stop rules do not stop it. The only such rule is the tracing pause rule. On the test
+run it is evaluated per α and written to `tracing/noise/pause_rule.json` (and reported in `results_test/README.md`) instead of
+stopping the notebook. Integrity checks (data, code, hooks, determinism, coverage) still stop a run, and nothing is retuned.
+Recorded as edits of the tracing notebooks in `derivation.json`.
 
 ## What differs from the validation notebooks
 

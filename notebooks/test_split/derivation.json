@@ -415,9 +415,17 @@
     "cell": 16,
     "cell_type": "code",
     "replace_whole_cell": false,
+    "old": "for alpha in SEVERITIES.values():\n    r = severity.loc[alpha]\n    record_check(f'alpha{alpha:g}_corruption_within_pause_rule', r.ba_drop_pp >= PAUSE_RULE['min_ba_drop_pp'] and r.ba_pooled_fraction > PAUSE_RULE['min_corrupted_ba']\n                 and r.te_subject_mean_logit >= PAUSE_RULE['min_mean_te_logit'], rule=PAUSE_RULE, ba_drop_pp=r.ba_drop_pp,\n                 corrupted_ba=r.ba_pooled_fraction, te_subject_mean_logit=r.te_subject_mean_logit)\n",
+    "new": "# Held-out test run (decision of 2026-12-06, before any tracing test run): the pause rule is evaluated and reported, not enforced.\nPAUSE_RULE_RESULT = {}\nfor alpha in SEVERITIES.values():\n    r = severity.loc[alpha]\n    PAUSE_RULE_RESULT[f'alpha{alpha:g}'] = dict(\n        within_rule=bool(r.ba_drop_pp >= PAUSE_RULE['min_ba_drop_pp'] and r.ba_pooled_fraction > PAUSE_RULE['min_corrupted_ba']\n                         and r.te_subject_mean_logit >= PAUSE_RULE['min_mean_te_logit']),\n        ba_drop_pp=float(r.ba_drop_pp), corrupted_ba=float(r.ba_pooled_fraction), te_subject_mean_logit=float(r.te_subject_mean_logit))\nwrite_json(TRACE_DIR / 'noise' / 'pause_rule.json', dict(rule=PAUSE_RULE, result=PAUSE_RULE_RESULT, enforced=False,\n           decision='held-out test run: results-dependent stop rules are reported, not enforced (user decision of 2026-12-06, before any tracing test run)'))\nprint('pause rule (reported, not enforced on the test run):', PAUSE_RULE_RESULT)\n",
+    "why": "amendment (user, 2026-12-06, before any tracing test run): on the test run the pause rule is reported in noise/pause_rule.json, not enforced; integrity checks still stop the run"
+   },
+   {
+    "cell": 16,
+    "cell_type": "code",
+    "replace_whole_cell": false,
     "old": "old_sev = pd.read_csv(OLD['nb06'] / 'baseline_metrics.csv')\nold_sev = old_sev[old_sev.draw == 'mean'].set_index('alpha')\nrecord_check('corruption_baseline_reproduces_notebook06', all(abs(severity.loc[a, c] - old_sev.loc[a, c]) < 1e-12 for a in SEVERITIES.values()\n             for c in ('ba_pooled_fraction', 'te_subject_mean_logit', 'cross_entropy_mean')),\n             ours={a: severity.loc[a, 'ba_pooled_fraction'] for a in SEVERITIES.values()}, archived={a: old_sev.loc[a, 'ba_pooled_fraction'] for a in SEVERITIES.values()})\nstop_if_failed(METHOD, 'Corruption outside the predeclared rule or different from notebook 06: stopped for review (alpha is not re-tuned).')",
-    "new": "stop_if_failed(METHOD, 'Corruption outside the predeclared pause rule: stopped for review (alpha is not re-tuned).')",
-    "why": "notebook 06 ran on validation trials only; the predeclared pause rule itself is unchanged"
+    "new": "stop_if_failed(METHOD, 'A check before the restoration sweep failed: stopped for review (alpha is never re-tuned).')",
+    "why": "notebook 06 ran on validation trials only"
    },
    {
     "cell": 22,
@@ -564,7 +572,7 @@
     "why": "index text"
    }
   ],
-  "code_sha256": "6f40e63ac2a995787ed53b7c0240446f0dc8c5583f547455e9dd2a141cbdfe92"
+  "code_sha256": "d8c2cad8fe2520ec8b2ff74fbe5aea6f75be70b2d9107673c167c6d1ba2e646a"
  },
  "labram/04_causal_tracing_test.ipynb": {
   "test_notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
@@ -643,6 +651,22 @@
     "old": "on all validation trials",
     "new": "on all test trials",
     "why": "held-out test run"
+   },
+   {
+    "cell": 15,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "for alpha in SEVERITIES.values():\n    r = severity.loc[alpha]\n    record_check(f'alpha{alpha:g}_corruption_within_pause_rule', r.ba_drop_pp >= PAUSE_RULE['min_ba_drop_pp'] and r.ba_pooled_fraction > PAUSE_RULE['min_corrupted_ba']\n                 and r.te_subject_mean_logit >= PAUSE_RULE['min_mean_te_logit'], rule=PAUSE_RULE, ba_drop_pp=r.ba_drop_pp,\n                 corrupted_ba=r.ba_pooled_fraction, te_subject_mean_logit=r.te_subject_mean_logit)\n",
+    "new": "# Held-out test run (decision of 2026-12-06, before any tracing test run): the pause rule is evaluated and reported, not enforced.\nPAUSE_RULE_RESULT = {}\nfor alpha in SEVERITIES.values():\n    r = severity.loc[alpha]\n    PAUSE_RULE_RESULT[f'alpha{alpha:g}'] = dict(\n        within_rule=bool(r.ba_drop_pp >= PAUSE_RULE['min_ba_drop_pp'] and r.ba_pooled_fraction > PAUSE_RULE['min_corrupted_ba']\n                         and r.te_subject_mean_logit >= PAUSE_RULE['min_mean_te_logit']),\n        ba_drop_pp=float(r.ba_drop_pp), corrupted_ba=float(r.ba_pooled_fraction), te_subject_mean_logit=float(r.te_subject_mean_logit))\nwrite_json(TRACE_DIR / 'noise' / 'pause_rule.json', dict(rule=PAUSE_RULE, result=PAUSE_RULE_RESULT, enforced=False,\n           decision='held-out test run: results-dependent stop rules are reported, not enforced (user decision of 2026-12-06, before any tracing test run)'))\nprint('pause rule (reported, not enforced on the test run):', PAUSE_RULE_RESULT)\n",
+    "why": "amendment (user, 2026-12-06, before any tracing test run): on the test run the pause rule is reported in noise/pause_rule.json, not enforced; integrity checks still stop the run"
+   },
+   {
+    "cell": 15,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "stop_if_failed(METHOD, 'Corruption outside the predeclared rule: stopped for review (alpha is not re-tuned).')",
+    "new": "stop_if_failed(METHOD, 'A check before the restoration sweep failed: stopped for review (alpha is never re-tuned).')",
+    "why": "the pause rule no longer stops the test run; the other checks still do"
    },
    {
     "cell": 21,
@@ -749,7 +773,7 @@
     "why": "index text"
    }
   ],
-  "code_sha256": "43ea8705b628c4aee47330fdae6b67f4a939e7204098c6af540a12ded2d0e954"
+  "code_sha256": "fffd26415f9d6c1c00eb39c22f6188a01e954d3d1d0a00efebae38749c3f37e6"
  },
  "labram/06_head_group_supplement_test.ipynb": {
   "test_notebook": "notebooks/test_split/labram/06_head_group_supplement_test.ipynb",
