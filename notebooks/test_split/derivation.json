@@ -1,0 +1,92 @@
+{
+ "cbramod/01_zero_ablation_test.ipynb": {
+  "test_notebook": "notebooks/test_split/cbramod/01_zero_ablation_test.ipynb",
+  "derived_from": "notebooks/final_reproduction/01_zero_ablation.ipynb",
+  "source_sha256": "49a26c2c747f775e7a6c6c3192935017d07687c0531ffb8723b9a772ee1bd46a",
+  "inserted_first_cell": "# Held-out TEST run of the validation notebook notebooks/final_reproduction/01_zero_ablation.ipynb, derived by\n# notebooks/test_split/derive_test_notebooks.py (every edit: notebooks/test_split/derivation.json). Run the suite with\n#   STUDY_CONFIRM_TEST=1 python notebooks/test_split/run_test_suite.py\nimport os\nfrom pathlib import Path\nTEST_NOTEBOOK = 'cbramod/01_zero_ablation_test.ipynb'\nassert os.environ.get('STUDY_CONFIRM_TEST') == '1', 'held-out test run: set STUDY_CONFIRM_TEST=1 (notebooks/test_split/README.md)'\n_repo = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'notebooks' / 'test_split').is_dir())\nos.chdir(_repo / 'notebooks' / 'final_reproduction')       # the validation notebook's folder: its relative paths are unchanged\nprint('held-out test run:', TEST_NOTEBOOK, '| working directory', Path.cwd().relative_to(_repo))",
+  "edits": [
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "(seed 3407, epoch 32), validation\nThe 161 targets of `targets.csv`, each set to zero alone on the intact model. Validation only; the test split is never read.",
+    "new": "(seed 3407, epoch 32), held-out TEST\nThe 161 targets of `targets.csv`, each set to zero alone on the intact model, on the 1803 trials of the 20 held-out test subjects. Same checkpoint, targets, settings and statistics as the validation run; nothing is chosen on test data.",
+    "why": "title: held-out test run"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "%run -i {ENGINE}\n",
+    "new": "%run -i {ENGINE}\n%run -i ../test_split/test_split.py\n%run -i ../test_split/cbramod_engine_test.py\n",
+    "why": "load the test adapter after the engine"
+   },
+   {
+    "cell": 3,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "check_reuse()",
+    "new": "check_reuse()\nSOURCE_NOTEBOOK = '01_zero_ablation.ipynb'\nsave_adaptations(OUT, TEST_NOTEBOOK, CODE_FILES + [Path(ENGINE).parent / SOURCE_NOTEBOOK])",
+    "why": "record the adaptations and the identity of the reused code"
+   },
+   {
+    "cell": 22,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "## 11 · Comparison with archived notebooks 04, 05 and 07",
+    "new": "## 11 · Comparison with archived notebooks 04, 05 and 07 (validation only: not applicable)",
+    "why": "the archived runs are validation runs"
+   },
+   {
+    "cell": 23,
+    "cell_type": "code",
+    "replace_whole_cell": true,
+    "old": null,
+    "new": "print('Not applicable to the held-out test run: the archived notebooks 04-07 ran on validation trials only, so there is '\n      'no archived test run to compare with. The validation-vs-test comparison is made afterwards (results_test/).')",
+    "why": "the archived runs are validation runs"
+   }
+  ],
+  "code_sha256": "df107da9880389b36472715ae94f019e8050a9aac35aa2f4bf74f5e3c484240f"
+ },
+ "labram/02_zero_ablation_test.ipynb": {
+  "test_notebook": "notebooks/test_split/labram/02_zero_ablation_test.ipynb",
+  "derived_from": "notebooks/labram/02_zero_ablation.ipynb",
+  "source_sha256": "331147d9c10de439c58f02a09a9b4943349bb74662704f1c8445f0fde7702117",
+  "inserted_first_cell": "# Held-out TEST run of the validation notebook notebooks/labram/02_zero_ablation.ipynb, derived by\n# notebooks/test_split/derive_test_notebooks.py (every edit: notebooks/test_split/derivation.json). Run the suite with\n#   STUDY_CONFIRM_TEST=1 python notebooks/test_split/run_test_suite.py\nimport os\nfrom pathlib import Path\nTEST_NOTEBOOK = 'labram/02_zero_ablation_test.ipynb'\nassert os.environ.get('STUDY_CONFIRM_TEST') == '1', 'held-out test run: set STUDY_CONFIRM_TEST=1 (notebooks/test_split/README.md)'\n_repo = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'notebooks' / 'test_split').is_dir())\nos.chdir(_repo / 'notebooks' / 'labram')       # the validation notebook's folder: its relative paths are unchanged\nprint('held-out test run:', TEST_NOTEBOOK, '| working directory', Path.cwd().relative_to(_repo))",
+  "edits": [
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "(seed 3407, epoch 49), validation",
+    "new": "(seed 3407, epoch 49), held-out TEST",
+    "why": "title: held-out test run"
+   },
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "Validation only; the\ntest split is never read.",
+    "new": "Held-out test run: the 1803 trials of the 20 test subjects, with the same\ncheckpoint, targets, settings and statistics as the validation run; nothing is chosen on test data.",
+    "why": "held-out test run"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "%run -i {ENGINE}\n",
+    "new": "%run -i {ENGINE}\n%run -i ../test_split/test_split.py\n%run -i ../test_split/labram_engine_test.py\n",
+    "why": "load the test adapter after the engine"
+   },
+   {
+    "cell": 3,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "check_reuse()",
+    "new": "check_reuse()\nSOURCE_NOTEBOOK = '02_zero_ablation.ipynb'\nsave_adaptations(OUT, TEST_NOTEBOOK, CODE_FILES + [Path(ENGINE).parent / SOURCE_NOTEBOOK])",
+    "why": "record the adaptations and the identity of the reused code"
+   }
+  ],
+  "code_sha256": "464486d78fe5a4a85ede4538ed81720d817218af0f6190c6d229cf81dab103e8"
+ }
+}

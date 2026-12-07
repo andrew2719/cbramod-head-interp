@@ -43,3 +43,6 @@ explorer/dist/
 # verification screenshots: only the GitHub Pages version is tracked (the local build shows trial-level EEG and outputs)
 explorer/verification/screenshots/local/
 explorer/verification/screenshots/share/
+
+# held-out test run: partial notebook copies of failed runs
+notebooks/test_split/**/*.failed.ipynb
