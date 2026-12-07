@@ -47,6 +47,31 @@ def title(old, new):
     return (0, old, new, 'title: held-out test run')
 
 
+SEL_OLD = """RANKING = head_ranking(SUMMARY['main_primary'][1], list(HEAD_LOOKUP))
+SELECTED_HEADS = RANKING[RANKING.selected].target_id.tolist()
+direction_gaps = SUMMARY['main_primary'][0].query('target_id in @SELECTED_HEADS').gap_sum_matched_logit
+record_check('selected_heads_ranked_on_4_primary_directions_with_positive_denominators', len(SELECTED_HEADS) == N_TOP_HEADS
+             and bool((direction_gaps > 0).all()) and int(RANKING.n_directions.min()) == 4, selected=SELECTED_HEADS)
+"""
+SEL_NEW = """SELECTED_HEADS = validation_selected_heads()          # held-out test: the heads selected on validation (patching_test.py)
+RANKING = head_ranking(SUMMARY['main_primary'][1], list(HEAD_LOOKUP)).rename(columns={'selected': 'test_top3'})   # information only
+RANKING['selected'] = RANKING.target_id.isin(SELECTED_HEADS)
+direction_gaps = SUMMARY['main_primary'][0].query('target_id in @SELECTED_HEADS').gap_sum_matched_logit
+record_check('selected_heads_validation_selection_positive_denominators_on_test', len(SELECTED_HEADS) == N_TOP_HEADS
+             and bool((direction_gaps > 0).all()) and int(RANKING.n_directions.min()) == 4, selected=SELECTED_HEADS,
+             test_rank=RANKING.set_index('target_id').loc[SELECTED_HEADS, 'rank'].tolist(), test_top3=RANKING[RANKING.test_top3].target_id.tolist())
+"""
+SEL_WHY = 'the detailed head experiments use the validation-selected heads; the test ranking is saved for information (test_top3)'
+PATCH_INTRO_OLD = 'One pair manifest for both models (seed 7150), validation split only.'
+PATCH_INTRO_NEW = ('One pair manifest for both models (seed 7150), rebuilt on the held-out test trials with the same rules; the selected '
+                   'heads are the validation selection.')
+
+
+def patch_save(folder):
+    return (f"\nSOURCE_NOTEBOOK = REPO_ROOT / 'notebooks' / '{folder}'\n"
+            "save_adaptations(PATCH_OUT, TEST_NOTEBOOK, CODE_FILES + [SOURCE_NOTEBOOK])")
+
+
 # test notebook -> (validation notebook, folder, edits). Edits: (cell index, old, new, why); cell indices of the validation notebook.
 NOTEBOOKS = {
     'cbramod/01_zero_ablation_test.ipynb': ('final_reproduction/01_zero_ablation.ipynb', [
@@ -64,6 +89,27 @@ NOTEBOOKS = {
             'checkpoint, targets, settings and statistics as the validation run; nothing is chosen on test data.', 'held-out test run'),
         (1, ENGINE_RUN, LB_ADAPT, 'load the test adapter after the engine'),
         (3, 'check_reuse()', "check_reuse()\nSOURCE_NOTEBOOK = '02_zero_ablation.ipynb'" + SAVE, 'record the adaptations and the identity of the reused code')]),
+    'cbramod/04_activation_patching_test.ipynb': ('final_reproduction/04_activation_patching.ipynb', [
+        title('# 04 Activation patching: CBraMod (validation)', '# 04 Activation patching: CBraMod (held-out TEST)'),
+        (0, PATCH_INTRO_OLD, PATCH_INTRO_NEW, 'held-out test run'),
+        (0, 'seed_3407/validation/`.', 'seed_3407/test/`.', 'test output folder'),
+        (1, '%run -i final_engine.py\n', '%run -i final_engine.py\n%run -i ../test_split/test_split.py\n%run -i ../test_split/cbramod_engine_test.py\n',
+         'load the test adapter after the engine'),
+        (1, '%run -i patching_common.py\n', '%run -i patching_common.py\n%run -i ../test_split/patching_test.py\n', 'load the patching test adapter'),
+        (1, 'check_plan_hashes()', 'check_plan_hashes()' + patch_save('final_reproduction/04_activation_patching.ipynb'),
+         'record the adaptations and the identity of the reused code'),
+        (10, SEL_OLD, SEL_NEW, SEL_WHY)]),
+    'labram/05_activation_patching_test.ipynb': ('labram/05_activation_patching.ipynb', [
+        title('# 05 Activation patching: LaBraM-Base (validation)', '# 05 Activation patching: LaBraM-Base (held-out TEST)'),
+        (0, PATCH_INTRO_OLD, PATCH_INTRO_NEW, 'held-out test run'),
+        (0, 'seed_3407/validation/`.', 'seed_3407/test/`.', 'test output folder'),
+        (1, '%run -i labram_engine.py\n', '%run -i labram_engine.py\n%run -i ../test_split/test_split.py\n%run -i ../test_split/labram_engine_test.py\n',
+         'load the test adapter after the engine'),
+        (1, '%run -i ../final_reproduction/patching_common.py\n', '%run -i ../final_reproduction/patching_common.py\n%run -i ../test_split/patching_test.py\n',
+         'load the patching test adapter'),
+        (1, 'check_plan_hashes()', 'check_plan_hashes()' + patch_save('labram/05_activation_patching.ipynb'),
+         'record the adaptations and the identity of the reused code'),
+        (10, SEL_OLD, SEL_NEW, SEL_WHY)]),
 }
 SOURCE_OF = {k: v[0] for k, v in NOTEBOOKS.items()}
 

@@ -88,5 +88,135 @@
    }
   ],
   "code_sha256": "464486d78fe5a4a85ede4538ed81720d817218af0f6190c6d229cf81dab103e8"
+ },
+ "cbramod/04_activation_patching_test.ipynb": {
+  "test_notebook": "notebooks/test_split/cbramod/04_activation_patching_test.ipynb",
+  "derived_from": "notebooks/final_reproduction/04_activation_patching.ipynb",
+  "source_sha256": "5f20b19e9905d17512a492b6e3ee27fa2ad47ae286af796b39049b3ea29d7cdb",
+  "inserted_first_cell": "# Held-out TEST run of the validation notebook notebooks/final_reproduction/04_activation_patching.ipynb, derived by\n# notebooks/test_split/derive_test_notebooks.py (every edit: notebooks/test_split/derivation.json). Run the suite with\n#   STUDY_CONFIRM_TEST=1 python notebooks/test_split/run_test_suite.py\nimport os\nfrom pathlib import Path\nTEST_NOTEBOOK = 'cbramod/04_activation_patching_test.ipynb'\nassert os.environ.get('STUDY_CONFIRM_TEST') == '1', 'held-out test run: set STUDY_CONFIRM_TEST=1 (notebooks/test_split/README.md)'\n_repo = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'notebooks' / 'test_split').is_dir())\nos.chdir(_repo / 'notebooks' / 'final_reproduction')       # the validation notebook's folder: its relative paths are unchanged\nprint('held-out test run:', TEST_NOTEBOOK, '| working directory', Path.cwd().relative_to(_repo))",
+  "edits": [
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "# 04 Activation patching: CBraMod (validation)",
+    "new": "# 04 Activation patching: CBraMod (held-out TEST)",
+    "why": "title: held-out test run"
+   },
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "One pair manifest for both models (seed 7150), validation split only.",
+    "new": "One pair manifest for both models (seed 7150), rebuilt on the held-out test trials with the same rules; the selected heads are the validation selection.",
+    "why": "held-out test run"
+   },
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "seed_3407/validation/`.",
+    "new": "seed_3407/test/`.",
+    "why": "test output folder"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "%run -i final_engine.py\n",
+    "new": "%run -i final_engine.py\n%run -i ../test_split/test_split.py\n%run -i ../test_split/cbramod_engine_test.py\n",
+    "why": "load the test adapter after the engine"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "%run -i patching_common.py\n",
+    "new": "%run -i patching_common.py\n%run -i ../test_split/patching_test.py\n",
+    "why": "load the patching test adapter"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "check_plan_hashes()",
+    "new": "check_plan_hashes()\nSOURCE_NOTEBOOK = REPO_ROOT / 'notebooks' / 'final_reproduction/04_activation_patching.ipynb'\nsave_adaptations(PATCH_OUT, TEST_NOTEBOOK, CODE_FILES + [SOURCE_NOTEBOOK])",
+    "why": "record the adaptations and the identity of the reused code"
+   },
+   {
+    "cell": 10,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "RANKING = head_ranking(SUMMARY['main_primary'][1], list(HEAD_LOOKUP))\nSELECTED_HEADS = RANKING[RANKING.selected].target_id.tolist()\ndirection_gaps = SUMMARY['main_primary'][0].query('target_id in @SELECTED_HEADS').gap_sum_matched_logit\nrecord_check('selected_heads_ranked_on_4_primary_directions_with_positive_denominators', len(SELECTED_HEADS) == N_TOP_HEADS\n             and bool((direction_gaps > 0).all()) and int(RANKING.n_directions.min()) == 4, selected=SELECTED_HEADS)\n",
+    "new": "SELECTED_HEADS = validation_selected_heads()          # held-out test: the heads selected on validation (patching_test.py)\nRANKING = head_ranking(SUMMARY['main_primary'][1], list(HEAD_LOOKUP)).rename(columns={'selected': 'test_top3'})   # information only\nRANKING['selected'] = RANKING.target_id.isin(SELECTED_HEADS)\ndirection_gaps = SUMMARY['main_primary'][0].query('target_id in @SELECTED_HEADS').gap_sum_matched_logit\nrecord_check('selected_heads_validation_selection_positive_denominators_on_test', len(SELECTED_HEADS) == N_TOP_HEADS\n             and bool((direction_gaps > 0).all()) and int(RANKING.n_directions.min()) == 4, selected=SELECTED_HEADS,\n             test_rank=RANKING.set_index('target_id').loc[SELECTED_HEADS, 'rank'].tolist(), test_top3=RANKING[RANKING.test_top3].target_id.tolist())\n",
+    "why": "the detailed head experiments use the validation-selected heads; the test ranking is saved for information (test_top3)"
+   }
+  ],
+  "code_sha256": "41a5362503b6663edc93d3b7664c29a8a8e407a6fce6221e6b4f83b0a897fa39"
+ },
+ "labram/05_activation_patching_test.ipynb": {
+  "test_notebook": "notebooks/test_split/labram/05_activation_patching_test.ipynb",
+  "derived_from": "notebooks/labram/05_activation_patching.ipynb",
+  "source_sha256": "521130d0551b84626d5182e3edae5d36d06f7dcde9c535ac4137225da29afd00",
+  "inserted_first_cell": "# Held-out TEST run of the validation notebook notebooks/labram/05_activation_patching.ipynb, derived by\n# notebooks/test_split/derive_test_notebooks.py (every edit: notebooks/test_split/derivation.json). Run the suite with\n#   STUDY_CONFIRM_TEST=1 python notebooks/test_split/run_test_suite.py\nimport os\nfrom pathlib import Path\nTEST_NOTEBOOK = 'labram/05_activation_patching_test.ipynb'\nassert os.environ.get('STUDY_CONFIRM_TEST') == '1', 'held-out test run: set STUDY_CONFIRM_TEST=1 (notebooks/test_split/README.md)'\n_repo = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'notebooks' / 'test_split').is_dir())\nos.chdir(_repo / 'notebooks' / 'labram')       # the validation notebook's folder: its relative paths are unchanged\nprint('held-out test run:', TEST_NOTEBOOK, '| working directory', Path.cwd().relative_to(_repo))",
+  "edits": [
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "# 05 Activation patching: LaBraM-Base (validation)",
+    "new": "# 05 Activation patching: LaBraM-Base (held-out TEST)",
+    "why": "title: held-out test run"
+   },
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "One pair manifest for both models (seed 7150), validation split only.",
+    "new": "One pair manifest for both models (seed 7150), rebuilt on the held-out test trials with the same rules; the selected heads are the validation selection.",
+    "why": "held-out test run"
+   },
+   {
+    "cell": 0,
+    "cell_type": "markdown",
+    "replace_whole_cell": false,
+    "old": "seed_3407/validation/`.",
+    "new": "seed_3407/test/`.",
+    "why": "test output folder"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "%run -i labram_engine.py\n",
+    "new": "%run -i labram_engine.py\n%run -i ../test_split/test_split.py\n%run -i ../test_split/labram_engine_test.py\n",
+    "why": "load the test adapter after the engine"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "%run -i ../final_reproduction/patching_common.py\n",
+    "new": "%run -i ../final_reproduction/patching_common.py\n%run -i ../test_split/patching_test.py\n",
+    "why": "load the patching test adapter"
+   },
+   {
+    "cell": 1,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "check_plan_hashes()",
+    "new": "check_plan_hashes()\nSOURCE_NOTEBOOK = REPO_ROOT / 'notebooks' / 'labram/05_activation_patching.ipynb'\nsave_adaptations(PATCH_OUT, TEST_NOTEBOOK, CODE_FILES + [SOURCE_NOTEBOOK])",
+    "why": "record the adaptations and the identity of the reused code"
+   },
+   {
+    "cell": 10,
+    "cell_type": "code",
+    "replace_whole_cell": false,
+    "old": "RANKING = head_ranking(SUMMARY['main_primary'][1], list(HEAD_LOOKUP))\nSELECTED_HEADS = RANKING[RANKING.selected].target_id.tolist()\ndirection_gaps = SUMMARY['main_primary'][0].query('target_id in @SELECTED_HEADS').gap_sum_matched_logit\nrecord_check('selected_heads_ranked_on_4_primary_directions_with_positive_denominators', len(SELECTED_HEADS) == N_TOP_HEADS\n             and bool((direction_gaps > 0).all()) and int(RANKING.n_directions.min()) == 4, selected=SELECTED_HEADS)\n",
+    "new": "SELECTED_HEADS = validation_selected_heads()          # held-out test: the heads selected on validation (patching_test.py)\nRANKING = head_ranking(SUMMARY['main_primary'][1], list(HEAD_LOOKUP)).rename(columns={'selected': 'test_top3'})   # information only\nRANKING['selected'] = RANKING.target_id.isin(SELECTED_HEADS)\ndirection_gaps = SUMMARY['main_primary'][0].query('target_id in @SELECTED_HEADS').gap_sum_matched_logit\nrecord_check('selected_heads_validation_selection_positive_denominators_on_test', len(SELECTED_HEADS) == N_TOP_HEADS\n             and bool((direction_gaps > 0).all()) and int(RANKING.n_directions.min()) == 4, selected=SELECTED_HEADS,\n             test_rank=RANKING.set_index('target_id').loc[SELECTED_HEADS, 'rank'].tolist(), test_top3=RANKING[RANKING.test_top3].target_id.tolist())\n",
+    "why": "the detailed head experiments use the validation-selected heads; the test ranking is saved for information (test_top3)"
+   }
+  ],
+  "code_sha256": "cea451a96f6ec5b698f018f791ae9005a96c92b4d79ae9b5076700a60f545dde"
  }
 }

@@ -91,6 +91,43 @@ retarget('ablation_readme', [
      "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Held-out test run of the validation study (same targets, '\n"
      "             'settings and tests; validation results in the validation folder).'")],
     'README text of the test run')
+
+
+def check_reuse():
+    """The engine's check, with one addition: functions taken from the CBraMod study that this adapter edits (split labels, the
+    test check batches) receive the identical recorded edits on the CBraMod side too (as the CBraMod test adapter applies them)
+    before the comparison. Every other function must equal the CBraMod study's code exactly, as before."""
+    edits = {a['function']: [(e['old'], e['new']) for e in a['edits']] for a in ADAPTATIONS if a['kind'] == 'edited'}
+    differing, reused, edited = [], set(), []
+    for source, names in REUSED.items():
+        path = STUDY_CODE[source]
+        text = (path.read_text() if path.suffix == '.py' else
+                '\n'.join(''.join(c['source']) for c in json.loads(path.read_text())['cells'] if c['cell_type'] == 'code'))
+        text = '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith(('%', '!')))
+        lines, nodes = text.splitlines(), {n.name: n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)}
+        for name in names:
+            reused.add(name)
+            theirs = None
+            if name in nodes:
+                node = nodes[name]
+                src = '\n'.join(lines[min([d.lineno for d in node.decorator_list] + [node.lineno]) - 1:node.end_lineno]) + '\n'
+                for old, new in edits.get(name, []):
+                    assert src.count(old) == 1, f'{name}: the recorded test edit does not apply to the CBraMod source'
+                    src = src.replace(old, new)
+                edited += [name] if name in edits else []
+                theirs = without_docstring(ast.parse(textwrap.dedent(src)).body[0])
+            mine = without_docstring(ast.parse(textwrap.dedent(inspect.getsource(globals()[name]))).body[0])
+            if mine != theirs:
+                differing.append(f'{source}:{name}')
+    engine = REPO_ROOT / 'notebooks' / 'labram' / 'labram_engine.py'
+    adapted = [n for n in code_functions(engine) if n not in reused]
+    record_check('reused_functions_identical_to_the_cbramod_study', not differing, n_functions=len(reused),
+                 by_source={s: len(v) for s, v in REUSED.items()}, differing=differing, adapted_or_new=adapted,
+                 identical_after_the_same_recorded_test_edits=sorted(edited), source_sha256={s: sha256_file(p) for s, p in STUDY_CODE.items()})
+
+
+replaced('check_reuse', 'functions shared with the CBraMod engine that both test adapters edit identically are compared after applying the '
+                        'same recorded edits to the CBraMod source; every other function must still be identical')
 CODE_FILES = [REPO_ROOT / 'notebooks' / 'labram' / 'labram_engine.py', REPO_ROOT / 'notebooks' / 'labram' / 'labram_model.py']
 print(f'TEST SPLIT: outputs -> {rel(OUT)}; validation study (read only) {rel(VALIDATION_OUT)}; '
       f'{sum(a["kind"] != "note" for a in ADAPTATIONS)} engine steps adapted, interventions and statistics unchanged')
