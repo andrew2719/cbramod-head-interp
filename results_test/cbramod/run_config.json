@@ -1,0 +1,302 @@
+{
+  "shared": {
+    "pipeline": "cbramod-final-three-methods/v1",
+    "seed": 3407,
+    "split": "test",
+    "checkpoint": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+    "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+    "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+    "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+    "official_source_sha256": {
+      "models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+      "models/cbramod.py": "caa7c5a0e4acd488a6f625b56f7b54dc4e7190d6b68ef5b76dff2cef86874a14",
+      "models/criss_cross_transformer.py": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c",
+      "datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+      "preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+    },
+    "n_train_trials": 6300,
+    "n_test_trials": 1803,
+    "n_test_subjects": 20,
+    "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+    "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+    "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+    "targets": "targets.csv",
+    "targets_sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a",
+    "n_targets": 161,
+    "clean_logits": "baseline/clean_logits.npz",
+    "clean_logits_sha256": "3dfe3891b9b49cb8017eef10fa6bb7ecc903b8810101eeed69bbdfcb3fc55a27",
+    "batch_size": 32,
+    "validation_split": "not read (the completed validation study is compared afterwards)"
+  },
+  "zero": {
+    "fingerprint_id": "59cef2fa129ce43b",
+    "run_key": {
+      "pipeline": "cbramod-final-three-methods/v1",
+      "method": "zero",
+      "split": "test",
+      "seed": 3407,
+      "checkpoint": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+      "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+      "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "official_source_sha256": {
+        "models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+        "models/cbramod.py": "caa7c5a0e4acd488a6f625b56f7b54dc4e7190d6b68ef5b76dff2cef86874a14",
+        "models/criss_cross_transformer.py": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c",
+        "datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+        "preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+      },
+      "n_train_trials": 6300,
+      "n_test_trials": 1803,
+      "n_test_subjects": 20,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "targets": "targets.csv",
+      "targets_sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a",
+      "n_targets": 161,
+      "clean_logits": "baseline/clean_logits.npz",
+      "clean_logits_sha256": "3dfe3891b9b49cb8017eef10fa6bb7ecc903b8810101eeed69bbdfcb3fc55a27",
+      "batch_size": 32,
+      "validation_split": "not read (the completed validation study is compared afterwards)",
+      "engine_code_sha256": "6e1ee564fe2f5811061f3ef679f0acdef3f9632a6d4292df2d9d7d361d3f5c74",
+      "precision": "float32 (TF32 off), cudnn.deterministic, eval, inference_mode"
+    },
+    "status": "complete",
+    "started_utc": "2026-12-07T03:26:59+00:00",
+    "environment": {
+      "conda_env": "ml",
+      "versions": {
+        "python": "3.12.16",
+        "torch": "2.14.1+cu130",
+        "torch_cuda_build": "13.0",
+        "cudnn": 92400,
+        "numpy": "2.5.4",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "lmdb": "3.0.0"
+      },
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "batch_size": 32
+    },
+    "n_checks": 28,
+    "all_checks_passed": true,
+    "finished_utc": "2026-12-07T03:31:05+00:00",
+    "notebook_runtime_s": 246.26022397796623,
+    "n_conditions": 161,
+    "runtime_s": 223.84715597482864,
+    "outputs": [
+      "README.md",
+      "checks.json",
+      "conditions.csv",
+      "confusion_matrices.csv",
+      "figures",
+      "logits.npz",
+      "nonadditivity.csv",
+      "paired_contrasts.csv",
+      "pilot.csv",
+      "subject_effects.csv",
+      "summary.csv"
+    ]
+  },
+  "mean": {
+    "fingerprint_id": "0d1b8cf6cb07bfc8",
+    "run_key": {
+      "pipeline": "cbramod-final-three-methods/v1",
+      "method": "mean",
+      "split": "test",
+      "seed": 3407,
+      "checkpoint": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+      "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+      "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "official_source_sha256": {
+        "models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+        "models/cbramod.py": "caa7c5a0e4acd488a6f625b56f7b54dc4e7190d6b68ef5b76dff2cef86874a14",
+        "models/criss_cross_transformer.py": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c",
+        "datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+        "preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+      },
+      "n_train_trials": 6300,
+      "n_test_trials": 1803,
+      "n_test_subjects": 20,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "targets": "targets.csv",
+      "targets_sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a",
+      "n_targets": 161,
+      "clean_logits": "baseline/clean_logits.npz",
+      "clean_logits_sha256": "3dfe3891b9b49cb8017eef10fa6bb7ecc903b8810101eeed69bbdfcb3fc55a27",
+      "batch_size": 32,
+      "validation_split": "not read (the completed validation study is compared afterwards)",
+      "engine_code_sha256": "6e1ee564fe2f5811061f3ef679f0acdef3f9632a6d4292df2d9d7d361d3f5c74",
+      "precision": "float32 (TF32 off), cudnn.deterministic, eval, inference_mode",
+      "means_sha256": {
+        "head_means.npz": "98e5a45a46d0375b4ff7606a4641876810b899987c431ad232160a76799faa57",
+        "ffn_means.npz": "d2aa03b1393754214e4afe6ab5cb92c255d7b19168bcd8ae811f4d4bc36f1259"
+      }
+    },
+    "status": "complete",
+    "started_utc": "2026-12-07T04:20:50+00:00",
+    "environment": {
+      "conda_env": "ml",
+      "versions": {
+        "python": "3.12.16",
+        "torch": "2.14.1+cu130",
+        "torch_cuda_build": "13.0",
+        "cudnn": 92400,
+        "numpy": "2.5.4",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "lmdb": "3.0.0"
+      },
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "batch_size": 32
+    },
+    "n_checks": 34,
+    "all_checks_passed": true,
+    "finished_utc": "2026-12-07T04:30:23+00:00",
+    "notebook_runtime_s": 572.8639301660005,
+    "n_conditions": 161,
+    "runtime_s": 517.1837193397223,
+    "means": {
+      "files_sha256": {
+        "head_means.npz": "98e5a45a46d0375b4ff7606a4641876810b899987c431ad232160a76799faa57",
+        "ffn_means.npz": "d2aa03b1393754214e4afe6ab5cb92c255d7b19168bcd8ae811f4d4bc36f1259"
+      },
+      "n_training_trials": 6300
+    },
+    "outputs": [
+      "README.md",
+      "checks.json",
+      "conditions.csv",
+      "confusion_matrices.csv",
+      "equal_size_attention_vs_ffn.csv",
+      "figures",
+      "logits.npz",
+      "nonadditivity.csv",
+      "paired_contrasts.csv",
+      "pilot.csv",
+      "subject_effects.csv",
+      "summary.csv",
+      "zero_vs_mean.csv"
+    ]
+  },
+  "tracing": {
+    "fingerprint_id": "fa7b26df851086f9",
+    "run_key": {
+      "pipeline": "cbramod-final-three-methods/v1",
+      "method": "tracing",
+      "split": "test",
+      "seed": 3407,
+      "checkpoint": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+      "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+      "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "official_source_sha256": {
+        "models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+        "models/cbramod.py": "caa7c5a0e4acd488a6f625b56f7b54dc4e7190d6b68ef5b76dff2cef86874a14",
+        "models/criss_cross_transformer.py": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c",
+        "datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+        "preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+      },
+      "n_train_trials": 6300,
+      "n_test_trials": 1803,
+      "n_test_subjects": 20,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "targets": "targets.csv",
+      "targets_sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a",
+      "n_targets": 161,
+      "clean_logits": "baseline/clean_logits.npz",
+      "clean_logits_sha256": "3dfe3891b9b49cb8017eef10fa6bb7ecc903b8810101eeed69bbdfcb3fc55a27",
+      "batch_size": 32,
+      "validation_split": "not read (the completed validation study is compared afterwards)",
+      "sigma": 0.027807683316506807,
+      "severities": {
+        "alpha3": 3.0,
+        "alpha5": 5.0
+      },
+      "noise": {
+        "seed": 7150,
+        "stream": "main",
+        "n_draws": 3,
+        "generator": "numpy.random.Generator(numpy.random.PCG64(seed)).standard_normal((64, 4, 200), dtype=numpy.float32)",
+        "numpy": "2.5.4"
+      },
+      "conditions_sha256": "cdf4a4e3f41d452d58b3796e26b687e413b55758e54f249c12513a8feb99f622",
+      "engine_code_sha256": "ff455d37a82c66900e919c7cdad722e08cee5734b263601e231f4fcc1bc2c908",
+      "precision": "float32 (TF32 off), cudnn.deterministic, eval, inference_mode"
+    },
+    "status": "complete",
+    "started_utc": "2026-12-07T04:30:25+00:00",
+    "environment": {
+      "conda_env": "ml",
+      "versions": {
+        "python": "3.12.16",
+        "torch": "2.14.1+cu130",
+        "torch_cuda_build": "13.0",
+        "cudnn": 92400,
+        "numpy": "2.5.4",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "lmdb": "3.0.0"
+      },
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "batch_size": 32
+    },
+    "n_checks": 42,
+    "all_checks_passed": true,
+    "finished_utc": "2026-12-07T05:33:15+00:00",
+    "notebook_runtime_s": 230.59772768401308,
+    "n_conditions": 348,
+    "sigma": 0.027807683316506807,
+    "alphas": {
+      "alpha3": 3.0,
+      "alpha5": 5.0
+    },
+    "runtime_s": 3135.8863153926795,
+    "outputs": [
+      "README.md",
+      "checks.json",
+      "class_recovery.csv",
+      "conditions.csv",
+      "confusion_matrices.csv",
+      "controls.csv",
+      "corrupted_logits.npz",
+      "corruption_baseline.csv",
+      "figures",
+      "noise",
+      "noise_manifest.csv",
+      "paired_contrasts.csv",
+      "pilot.csv",
+      "restored_logits.npz",
+      "sensitivity_correct_only.csv",
+      "site_magnitudes.csv",
+      "subject_effects.csv",
+      "summary.csv"
+    ]
+  },
+  "final": {
+    "status": "complete",
+    "conditions": {
+      "zero": 161,
+      "mean": 161,
+      "tracing3.0": 174,
+      "tracing5.0": 174
+    },
+    "n_conditions": 670,
+    "verification": "verification.txt",
+    "verification_passed": true,
+    "tracing_checks_passed": true,
+    "finished_utc": "2026-12-07T05:34:19+00:00"
+  }
+}

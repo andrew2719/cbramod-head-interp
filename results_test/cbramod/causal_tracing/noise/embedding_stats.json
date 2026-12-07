@@ -1,0 +1,17 @@
+{
+  "quantity": "population std of all elements of the clean patch embedding E = model.backbone.patch_embedding(x)",
+  "split": "train",
+  "n_trials": 6300,
+  "trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+  "count": 322560000,
+  "mean": 0.002514034924558084,
+  "m2": 249425.08462162557,
+  "std": 0.027807683316506807,
+  "estimator": "float64 streaming count / mean / M2 (Chan et al.), std = sqrt(M2 / count)",
+  "batch_size": 64,
+  "runtime_s": 2.2715417849831283,
+  "archived": {
+    "file": "CBraMod-MI/results/causal_tracing/seed_3407/calibration/embedding_stats.json",
+    "std": 0.027807683316506807
+  }
+}

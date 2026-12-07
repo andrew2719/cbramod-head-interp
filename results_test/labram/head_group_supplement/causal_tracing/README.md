@@ -1,0 +1,5 @@
+# Causal tracing: LaBraM-Base head groups A / B (held-out test, seed 3407)
+
+noise E + α·σ·ε on the patch embedding (α = 3 and 5; the completed run's σ, noise seed and 3 draws: its corrupted logits are reproduced bit for bit); the group's clean Z_h of the same trial restored in the corrupted run. The 13 positive controls per α (clean embedding, each block output) are re-run as control restorations, not targets. Targets: `../targets.csv` (26). Columns and definitions are those of the completed study's `causal_tracing/README.md` (exported: `results/labram/causal_tracing/`). `p_sign_flip` / `q_bh`: exact sign-flip test, BH within the 26 supplement targets (`test_family = supplement_head_groups`) and α; the completed study's q values are unchanged. Held-out test run of the validation supplement.
+
+Files: `conditions.csv`, `summary.csv`, `subject_effects.csv`, `class_recovery.csv`, `sensitivity_correct_only.csv`, `controls.csv`, `confusion_matrices.csv`, `checks.json`; local only: `restored_logits.npz` [78, 3, N, 4], `corrupted_logits.npz`, `chunks/`.

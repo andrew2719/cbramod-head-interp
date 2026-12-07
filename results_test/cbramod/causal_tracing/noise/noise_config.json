@@ -1,0 +1,60 @@
+{
+  "alphas": {
+    "alpha3": 3.0,
+    "alpha5": 5.0
+  },
+  "noise_std": {
+    "alpha3": 0.08342304994952042,
+    "alpha5": 0.13903841658253402
+  },
+  "sigma": 0.027807683316506807,
+  "n_draws": 3,
+  "noise_seed": 7150,
+  "streams": {
+    "calibration": "calibration",
+    "main": "main"
+  },
+  "generator": "numpy.random.Generator(numpy.random.PCG64(seed)).standard_normal((64, 4, 200), dtype=numpy.float32)",
+  "seed_rule": "seed = int.from_bytes(sha256(f'{NOISE_SEED}|{stream}|{trial_id}|{draw}').digest()[:8], 'little')",
+  "corruption": "E -> E + alpha * sigma * epsilon at the output of model.backbone.patch_embedding (encoder input), FP32",
+  "same_epsilon": "the same epsilon per trial and draw for every target and both alphas (scaled by alpha)",
+  "origin": {
+    "validation_config": "CBraMod-MI/results/final_three_methods/seed_3407/validation/tracing/noise/noise_config.json",
+    "archived_config": "CBraMod-MI/results/causal_tracing/seed_3407/calibration/noise_config.json",
+    "frozen_utc": "2026-12-02T00:33:01+00:00",
+    "rule": {
+      "ba_drop_window_pp": [
+        10.0,
+        20.0
+      ],
+      "target_ba_drop_pp": 15.0,
+      "min_corrupted_ba": 0.3
+    },
+    "secondary_rule": {
+      "ba_drop_window_pp": [
+        5.0,
+        20.0
+      ],
+      "target_ba_drop_pp": 10.0,
+      "min_corrupted_ba": 0.3
+    },
+    "amendment": {
+      "date": "2026-12-01",
+      "approved_by": "user (study lead)",
+      "alphas_added": [
+        4.0,
+        5.0,
+        6.0,
+        8.0
+      ],
+      "reason": "no alpha on the predeclared grid met the rule; largest mean BA drop 9.0 pp at alpha 3",
+      "decided": "after the corruption-only calibration, before any restoration was run; rule, subjects and noise draws unchanged",
+      "superseded_attempt": "CBraMod-MI/results/causal_tracing/seed_3407/calibration/attempt1_original_grid",
+      "superseded_config_sha256": "92091baed092fa400394171baf3976f29c0c6639437e951947bcd51674c6350d"
+    }
+  },
+  "audit": {
+    "test_split": "calibration not repeated on the test split: alpha frozen on validation (notebook 06)",
+    "retuned": false
+  }
+}

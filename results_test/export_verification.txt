@@ -1,0 +1,31 @@
+results/ export check (29 checks)
+
+PASS  cbramod: local study complete and verified  (670 conditions)
+PASS  labram: local study complete and verified  (662 conditions)
+PASS  cbramod: activation patching complete and independently verified  (32 verification checks)
+PASS  labram: activation patching complete and independently verified  (33 verification checks)
+PASS  labram: head-group supplement complete and independently verified  (416 target conditions, 47 verification checks)
+PASS  every exported file is byte-identical to its source (SHA-256 and full comparison)  (278 files, 61.6 MiB)
+PASS  cbramod: every result file except raw logits / arrays / chunks exported  (72 files)
+PASS  labram: every result file except raw logits / arrays / chunks exported  (72 files)
+PASS  cbramod: every activation-patching file except logits, chunks and arrays exported  (39 files)
+PASS  cbramod: activation patching 6384 target-direction rows, all complete or flagged empty, none failed  (6384 complete, 0 empty)
+PASS  labram: every activation-patching file except logits, chunks and arrays exported  (52 files)
+PASS  labram: activation patching 6360 target-direction rows, all complete or flagged empty, none failed  (6360 complete, 0 empty)
+PASS  labram: every head-group supplement file except logits, chunks and arrays exported  (43 files)
+PASS  labram: head-group supplement 26 zero + 26 mean + 52 tracing + 312 patching = 416 target conditions, none failed or missing  (zero 26, mean 26, tracing 52, activation_patching 312, all 416)
+PASS  every file of the previous manifest.csv still has its recorded SHA-256  (278 files)
+PASS  every results file that existed before this export is unchanged (except the index files it rewrites)  (305 files before; changed: [])
+PASS  no raw logits, activation arrays or checkpoints exported
+PASS  cbramod: completed conditions = 670, none failed or missing
+PASS  cbramod: all_conditions.csv has 670 unique keys
+PASS  cbramod: comparison ablation values equal all_conditions.csv  (78 rows)
+PASS  cbramod: comparison tracing values equal all_conditions.csv  (78 rows)
+PASS  labram: completed conditions = 662, none failed or missing
+PASS  labram: all_conditions.csv has 662 unique keys
+PASS  labram: comparison ablation values equal all_conditions.csv  (78 rows)
+PASS  labram: comparison tracing values equal all_conditions.csv  (78 rows)
+PASS  comparison: head_groups.csv = 2 models x 13 scopes x 3 groupings x 15 measures (zero 3, mean 3, tracing 2 x 3, patching 3), no missing values  (1170 rows)
+PASS  comparison: head_group_collective.csv reproduces the original CBraMod nonadditivity rows (all heads - (S + T), 13 scopes, zero and mean)  (max abs deviation 6.7e-16)
+PASS  comparison: patching collective and half values recomputed from subject sums equal aggregate_primary.csv  (26 rows, max relative deviation 8.3e-10)
+PASS  comparison: head_group_collective.csv = 2 models x 13 scopes x (zero, mean, tracing alpha 3 and 5, patching)  (130 rows)

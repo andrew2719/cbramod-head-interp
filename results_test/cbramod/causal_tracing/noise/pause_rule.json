@@ -1,0 +1,23 @@
+{
+  "rule": {
+    "min_ba_drop_pp": 5.0,
+    "min_corrupted_ba": 0.3,
+    "min_mean_te_logit": 0.1
+  },
+  "result": {
+    "alpha3": {
+      "within_rule": true,
+      "ba_drop_pp": 10.071425297832693,
+      "corrupted_ba": 0.5299766256412246,
+      "te_subject_mean_logit": 0.18352319037672146
+    },
+    "alpha5": {
+      "within_rule": true,
+      "ba_drop_pp": 17.765948832230656,
+      "corrupted_ba": 0.453031390297245,
+      "te_subject_mean_logit": 0.39961982594776096
+    }
+  },
+  "enforced": false,
+  "decision": "held-out test run: results-dependent stop rules are reported, not enforced (user decision of 2026-12-06, before any tracing test run)"
+}

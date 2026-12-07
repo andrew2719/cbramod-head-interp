@@ -81,6 +81,8 @@ python notebooks/final_reproduction/verify_patching.py --split test             
 python results_test/export_test_results.py                                          # tables, validation-vs-test comparison, checks
 ```
 
+Run record: executed on 2026-12-06/07 in the order below. Two problems were found during the run and fixed without changing any computed value (a variable lost with a replaced validation-only cell; a verifier label check that expected the validation wording); both are described in [`results_test/README.md`](../../results_test/README.md#verification).
+
 Order: zero ablation (both models; writes each test baseline), activation patching (both; LaBraM's notebook builds the cross-model
 tables), mean ablation, causal tracing (consolidates the three methods), the head-group supplement. Local outputs (not in Git):
 `CBraMod-MI/results/{final_three_methods,activation_patching}/seed_3407/test/` and

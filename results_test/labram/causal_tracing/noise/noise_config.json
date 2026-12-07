@@ -1,0 +1,30 @@
+{
+  "alphas": {
+    "alpha3": 3.0,
+    "alpha5": 5.0
+  },
+  "noise_std": {
+    "alpha3": 0.29023094889552176,
+    "alpha5": 0.4837182481592029
+  },
+  "sigma": 0.09674364963184058,
+  "n_draws": 3,
+  "noise_seed": 7150,
+  "streams": {
+    "calibration": "calibration",
+    "main": "main"
+  },
+  "generator": "numpy.random.Generator(numpy.random.PCG64(seed)).standard_normal((64, 4, 200), dtype=numpy.float32)",
+  "seed_rule": "seed = int.from_bytes(sha256(f'{NOISE_SEED}|{stream}|{trial_id}|{draw}').digest()[:8], 'little')",
+  "corruption": "E_noisy = E + alpha * sigma * epsilon at the output of model.backbone.patch_embed; epsilon [256, 200] standard normal float32",
+  "same_epsilon": "the same epsilon per trial and draw for every target and both alphas (scaled by alpha), identical to the CBraMod study",
+  "choice": {
+    "alphas": "fixed in advance: the CBraMod study's alpha 3 and 5 (in units of this model's sigma); not tuned on LaBraM",
+    "validation_config": "LaBraM-MI/results/final_three_methods/seed_3407/validation/tracing/noise/noise_config.json",
+    "cbramod_config": "CBraMod-MI/results/causal_tracing/seed_3407/calibration/noise_config.json"
+  },
+  "audit": {
+    "test_split": "the validation calibration audit is not repeated on the test split",
+    "retuned": false
+  }
+}

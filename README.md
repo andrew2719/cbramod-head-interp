@@ -3,8 +3,9 @@
 ## Causal Intervention Results
 
 Zero ablation, mean ablation, causal tracing and activation patching of the fine-tuned CBraMod and LaBraM-Base classifiers
-(PhysioNet-MI, seed 3407), validation split only (1734 trials, 19 subjects); the test split was not used. Tables, figures, configurations and verification
+(PhysioNet-MI, seed 3407) on the validation split (1734 trials, 19 subjects). Tables, figures, configurations and verification
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
+The complete suite was then repeated once, unchanged, on the held-out test split: [Held-out test run](#held-out-test-run).
 
 **Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page website.
 Pages 01–04 are one interactive demo per intervention: click any part of either model, watch the intervention, and see what it does to
@@ -62,6 +63,41 @@ cause different corruption-induced degradation: pooled validation balanced accur
 Activation patching uses one pair manifest for both models (same subject, base and source correctly classified by both models,
 margin gap ≥ 1 logit in both); transfer is reported as a fraction of each pair's clean gap. Both models side by side, with paired
 subject-bootstrap differences and shared figure scales: [`results/comparison/activation_patching/`](results/comparison/activation_patching/).
+
+## Held-out test run
+
+The complete final suite above, repeated once on the held-out test split (1803 trials of the 20 subjects S090–S109) for both models:
+zero and mean ablation, causal tracing (α 3 and 5), activation patching (main sweep, residual position / electrode / time, the selected
+heads with pattern / value variants, matched controls) and the LaBraM-Base head-group supplement. Same checkpoints, code, training means,
+noise scale, pair rules, validation-selected heads and statistics; nothing was chosen or recalibrated on test data. The protocol and
+eight predeclared reproduction criteria were committed before the run ([`notebooks/test_split/README.md`](notebooks/test_split/README.md));
+results, coverage, verification and the validation-vs-test comparison are in [`results_test/README.md`](results_test/README.md).
+
+All eight predeclared findings reproduce on test (27 of 27 parts, interval criteria included;
+[findings.csv](results_test/validation_vs_test/findings.csv)):
+
+| | finding | test |
+|---|---|---|
+| F1 | Both models lose more balanced accuracy without all FFNs than without all heads (zero and mean ablation) | reproduces |
+| F2 | LaBraM-Base depends more on attention than CBraMod | reproduces |
+| F3 | CBraMod's block-1 FFN carries more than LaBraM-Base's (patching and tracing) | reproduces |
+| F4 | LaBraM-Base's heads act collectively (all heads vs the sum of groups A + B) | reproduces |
+| F5 | The class difference is carried by the first second of the trial (residual patching, every depth) | reproduces |
+| F6 | No single head matters much (strongest single head < 10% of the gap) | reproduces |
+| F7 | The selected heads pass on what they read, not where they look | reproduces |
+| F8 | Restoring all FFNs recovers more than restoring all heads (causal tracing) | reproduces |
+
+Clean test performance: CBraMod BA 0.6307 (its fine-tuning run's own test evaluation, reproduced exactly), LaBraM-Base 0.6223; both
+higher than on validation. Condition by condition the test estimates track the validation estimates (Pearson r 0.97–0.999 per model and
+method of the main study); what differs is small effects near the detection limit, e.g. ablation of single blocks or head groups with
+BA losses of at most 5 pp whose significance changes between the splits ([what differs](results_test/README.md#what-differs)). Every
+test study passed all its checks and was independently recomputed.
+
+```bash
+python notebooks/test_split/derive_test_notebooks.py --check          # test notebooks = their derivation from the validation notebooks
+STUDY_CONFIRM_TEST=1 python notebooks/test_split/run_test_suite.py    # all test notebooks (explicit opt-in)
+python results_test/export_test_results.py                            # export, validation-vs-test tables and checks
+```
 
 ## LaBraM-Base comparison model: fine-tuning (notebooks/labram)
 

@@ -1,0 +1,2 @@
+split,n_trials,n_subjects,n_subjects_eligible,ba_pooled_frac,ba_subject_mean_frac,f1_weighted,kappa,recall_left_fist_frac,recall_right_fist_frac,recall_both_fists_frac,recall_both_feet_frac,margin_trial_mean_logit,margin_subject_mean_logit,n_correct,checkpoint,batch_size
+test,1803,20,20,0.6223332459629222,0.6223539026392286,0.6242658874227153,0.49640568970276344,0.6031042128603105,0.6837416481069042,0.5755555555555556,0.6269315673289183,0.9972543665370632,0.9912262013218378,1122,epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth,32

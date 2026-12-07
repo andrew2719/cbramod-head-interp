@@ -1,0 +1,789 @@
+{
+  "split": "test",
+  "model": "labram",
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "n_checks": 85,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "official_code_cbramod_and_labram_at_pinned_commits_unmodified",
+      "passed": true,
+      "cbramod": "b9e961003214326972c567eff390e75b0287e32a",
+      "labram": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+      "unmodified": {
+        "cbramod": true,
+        "labram": true
+      }
+    },
+    {
+      "name": "architecture_statements_in_pinned_source",
+      "passed": true,
+      "missing": {},
+      "loader_divides_by_100": true
+    },
+    {
+      "name": "checkpoint_is_notebook01_selected_epoch49_file",
+      "passed": true,
+      "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+      "sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf"
+    },
+    {
+      "name": "finetuning_run_complete_full_mode_all_checks_passed",
+      "passed": true,
+      "n_checks": 21,
+      "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548"
+    },
+    {
+      "name": "test_ids_labels_data_and_manifest_identical_to_the_cbramod_test_study",
+      "passed": true,
+      "manifest_identical": true,
+      "hashes_identical": true,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4"
+    },
+    {
+      "name": "split_sizes_6300_1803_20_no_overlap_with_training_or_validation",
+      "passed": true,
+      "train_trials": 6300,
+      "test_trials": 1803,
+      "test_subjects": 20,
+      "eligible_subjects": 20
+    },
+    {
+      "name": "architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits",
+      "passed": true,
+      "input": [
+        64,
+        4,
+        200
+      ],
+      "patch_embedding": [
+        256,
+        200
+      ],
+      "tokens": 257,
+      "features": 200,
+      "layers": 12,
+      "heads": [
+        10
+      ],
+      "head_dim": 20,
+      "ffn_hidden": 800,
+      "classifier_input": [
+        64,
+        4,
+        200
+      ],
+      "logits": [
+        4
+      ]
+    },
+    {
+      "name": "strict_load_weights_equal_the_checkpoint",
+      "passed": true,
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "tensors": 227
+    },
+    {
+      "name": "reused_functions_identical_to_the_cbramod_study",
+      "passed": true,
+      "n_functions": 72,
+      "by_source": {
+        "final_engine": 52,
+        "03_causal_tracing": 20
+      },
+      "differing": [],
+      "adapted_or_new": [
+        "git_in",
+        "check_environment",
+        "check_provenance",
+        "load_data",
+        "load_model",
+        "clean_baseline",
+        "build_targets",
+        "shared_config",
+        "head_id",
+        "heads_view",
+        "attention_heads",
+        "intervene",
+        "capture_heads",
+        "group_heads",
+        "group_intervention",
+        "ffn_replacement",
+        "ablation_ok",
+        "branch_change",
+        "without_docstring",
+        "code_functions",
+        "check_reuse",
+        "ablation_checks",
+        "run_pilot",
+        "merge_sweep",
+        "nonadditivity_definitions",
+        "paired_contrasts",
+        "site_module",
+        "site_name",
+        "restoration",
+        "restoration_ok",
+        "encoder_input",
+        "site_magnitudes",
+        "head_grid",
+        "family_grid",
+        "draw_head_grid",
+        "draw_family_grid",
+        "draw_layers",
+        "ablation_figures",
+        "ablation_readme"
+      ],
+      "identical_after_the_same_recorded_test_edits": [
+        "ablation_run_key",
+        "check_batches",
+        "save_checks"
+      ],
+      "source_sha256": {
+        "final_engine": "afe3a561c41a7fa353f7f757bdac4230f743d7b0ff6bd73b2f0b622c692a0550",
+        "03_causal_tracing": "ce0d31e2282aabaacf99433a9084435b76f67d72715d456c60fdf3258f1f60aa"
+      }
+    },
+    {
+      "name": "clean_test_logits_finite_first_evaluation_of_labram_on_test",
+      "passed": true,
+      "ours": {
+        "ba": "0.62233",
+        "f1": "0.62427",
+        "kappa": "0.49641"
+      },
+      "note": "LaBraM-Base was never evaluated on the test split before (no reference)"
+    },
+    {
+      "name": "clean_logits_bit_identical_to_saved_baseline",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz"
+    },
+    {
+      "name": "target_manifest_159_unique_ids_exact_membership",
+      "passed": true,
+      "n_targets": 159,
+      "families": {
+        "single_head": 120,
+        "layer_all_heads": 12,
+        "layer_ffn": 12,
+        "layer_heads_and_ffn": 12,
+        "network_all_heads": 1,
+        "network_ffn": 1,
+        "network_heads_and_ffn": 1
+      }
+    },
+    {
+      "name": "targets_csv_identical_to_rebuilt_manifest",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/test/targets.csv",
+      "sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "shared_configuration_matches_run_config",
+      "passed": true,
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "targets_sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "supplement_26_new_target_ids_completed_study_columns_one_separate_test_family",
+      "passed": true,
+      "families": {
+        "layer_head_group_A": 12,
+        "layer_head_group_B": 12,
+        "network_head_group_A": 1,
+        "network_head_group_B": 1
+      },
+      "test_family": "supplement_head_groups"
+    },
+    {
+      "name": "group_A_heads_1_5_and_group_B_heads_6_10_disjoint_together_the_completed_studys_10_and_120_head_targets",
+      "passed": true,
+      "head_numbers": {
+        "-A": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "-B": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "partitioned": [
+        "L01-HEADS",
+        "L02-HEADS",
+        "L03-HEADS",
+        "L04-HEADS",
+        "L05-HEADS",
+        "L06-HEADS",
+        "L07-HEADS",
+        "L08-HEADS",
+        "L09-HEADS",
+        "L10-HEADS",
+        "L11-HEADS",
+        "L12-HEADS",
+        "ALL-HEADS"
+      ]
+    },
+    {
+      "name": "group_A_is_features_0_99_and_group_B_features_100_199_of_each_attn_proj_input_all_257_tokens",
+      "passed": true,
+      "features_per_token": 100,
+      "tokens": 257,
+      "values_per_trial": {
+        "layer": 25700,
+        "network": 308400
+      }
+    },
+    {
+      "name": "supplement_targets_csv_identical_to_rebuilt_manifest",
+      "passed": true,
+      "file": "LaBraM-MI/results/head_group_supplement/seed_3407/test/targets.csv",
+      "sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669"
+    },
+    {
+      "name": "supplement_configuration_matches_run_config_and_completed_studies_unchanged_since_its_first_run",
+      "passed": true,
+      "read_only_files": {
+        "folders": [
+          "LaBraM-MI/results/final_three_methods/seed_3407/test",
+          "LaBraM-MI/results/activation_patching/seed_3407/test",
+          "LaBraM-MI/results/physionet_mi_4class/seed_3407",
+          "CBraMod-MI/results/final_three_methods/seed_3407/test",
+          "CBraMod-MI/results/activation_patching/seed_3407/test"
+        ],
+        "n_files": 2697,
+        "combined_sha256": "37ee21543d3e0a2dfaef89890f60fbb6e4e705dab4b8ee1cb7bc5222191a7dcd"
+      }
+    },
+    {
+      "name": "reused_validation_code_byte_identical_and_committed",
+      "passed": true,
+      "files": {
+        "notebooks/labram/labram_engine.py": "cd04666f83ab5b8f",
+        "notebooks/labram/labram_model.py": "4c94b266ab7c8895",
+        "notebooks/labram/head_groups.py": "9c66226bc3944f1f",
+        "notebooks/labram/06_head_group_supplement.ipynb": "1e583203688c6201"
+      },
+      "reference": "main"
+    },
+    {
+      "name": "noop_attention_and_ffn_hooks_bit_identical_each_once",
+      "passed": true,
+      "n_cases": 4,
+      "n_failed": 0,
+      "batches": [
+        "test_first_16",
+        "test_S108_last_7"
+      ]
+    },
+    {
+      "name": "heads_at_proj_input_equal_independent_recomputation_all_12_blocks",
+      "passed": true,
+      "n_cases": 2,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "ffn_zero_replaces_only_the_ffn_output_no_layer_bypass",
+      "passed": true,
+      "n_cases": 24,
+      "n_failed": 0,
+      "layers": 12
+    },
+    {
+      "name": "every_target_zero_hooks_once_exact_values_others_untouched_bias_kept",
+      "passed": true,
+      "n_cases": 52,
+      "n_failed": 0,
+      "n_targets": 26
+    },
+    {
+      "name": "layer_head_groups_zero_equal_independent_attention_output_replacement",
+      "passed": true,
+      "n_cases": 24,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "batch_order_invariance_representative_targets",
+      "passed": true,
+      "n_cases": 7,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "targets": [
+        "L05-H03",
+        "L01-HEADS",
+        "L05-HEADS",
+        "L06-FFN",
+        "L01-HEADS+FFN",
+        "ALL-HEADS",
+        "ALL-HEADS+ALL-FFN"
+      ],
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "hooks_removed_intact_logits_bit_identical",
+      "passed": true,
+      "leftover_hooks": 0
+    },
+    {
+      "name": "weights_unchanged",
+      "passed": true,
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176"
+    },
+    {
+      "name": "zero_groups_A_plus_B_equal_the_completed_studys_10_and_120_head_targets_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 13
+    },
+    {
+      "name": "zero_completed_study_targets_reproduced_on_the_first_64_trials",
+      "passed": true,
+      "n_cases": 2,
+      "n_failed": 0,
+      "targets": [
+        "L01-HEADS",
+        "ALL-HEADS"
+      ],
+      "bitwise": true,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "pilot_every_family_zero_ran_checked_per_batch",
+      "passed": true,
+      "targets": [
+        "L01-HEADS-A",
+        "L01-HEADS-B",
+        "ALL-HEADS-A",
+        "ALL-HEADS-B"
+      ]
+    },
+    {
+      "name": "zero_26_of_26_group_targets_complete_shapes_finite",
+      "passed": true,
+      "shape": [
+        26,
+        1803,
+        4
+      ]
+    },
+    {
+      "name": "zero_intact_after_sweep_bit_identical_to_clean_baseline",
+      "passed": true
+    },
+    {
+      "name": "zero_pilot_and_sweep_agree_on_pilot_trials",
+      "passed": true,
+      "n_targets": 4,
+      "max_abs_err": 4.887580871582031e-06,
+      "bitwise_fraction": 0.9795918367346939
+    },
+    {
+      "name": "zero_saved_logits_equal_independent_plain_hook_recomputation_first_batch_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 26,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "zero_weights_unchanged_no_hooks_after_sweep",
+      "passed": true
+    },
+    {
+      "name": "zero_summary_one_row_per_target_in_order",
+      "passed": true,
+      "n_rows": 26,
+      "sign_flip": "exact: all 1048576 sign patterns over 20 subjects"
+    },
+    {
+      "name": "training_means_are_the_completed_studys_files",
+      "passed": true,
+      "files_sha256": {
+        "head_means.npz": "0b6df2ff2f9f516034cdc3d71bc9ac1cd72f947baa3657307a84481b91160cfd",
+        "ffn_means.npz": "c3e2b013ca5f10a22d5f8d8d751b85438abd41653ca4e6ecb94712fdbddae950"
+      },
+      "folder": "LaBraM-MI/results/final_three_methods/seed_3407/test/means"
+    },
+    {
+      "name": "noop_attention_and_ffn_hooks_bit_identical_each_once",
+      "passed": true,
+      "n_cases": 4,
+      "n_failed": 0,
+      "batches": [
+        "test_first_16",
+        "test_S108_last_7"
+      ]
+    },
+    {
+      "name": "heads_at_proj_input_equal_independent_recomputation_all_12_blocks",
+      "passed": true,
+      "n_cases": 2,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "ffn_mean_replaces_only_the_ffn_output_no_layer_bypass",
+      "passed": true,
+      "n_cases": 24,
+      "n_failed": 0,
+      "layers": 12
+    },
+    {
+      "name": "every_target_mean_hooks_once_exact_values_others_untouched_bias_kept",
+      "passed": true,
+      "n_cases": 52,
+      "n_failed": 0,
+      "n_targets": 26
+    },
+    {
+      "name": "layer_head_groups_mean_equal_independent_attention_output_replacement",
+      "passed": true,
+      "n_cases": 24,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "max_abs_err": 6.67572021484375e-06
+    },
+    {
+      "name": "batch_order_invariance_representative_targets",
+      "passed": true,
+      "n_cases": 7,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "targets": [
+        "L05-H03",
+        "L01-HEADS",
+        "L05-HEADS",
+        "L06-FFN",
+        "L01-HEADS+FFN",
+        "ALL-HEADS",
+        "ALL-HEADS+ALL-FFN"
+      ],
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "hooks_removed_intact_logits_bit_identical",
+      "passed": true,
+      "leftover_hooks": 0
+    },
+    {
+      "name": "weights_unchanged",
+      "passed": true,
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176"
+    },
+    {
+      "name": "mean_groups_A_plus_B_equal_the_completed_studys_10_and_120_head_targets_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 13
+    },
+    {
+      "name": "mean_completed_study_targets_reproduced_on_the_first_64_trials",
+      "passed": true,
+      "n_cases": 2,
+      "n_failed": 0,
+      "targets": [
+        "L01-HEADS",
+        "ALL-HEADS"
+      ],
+      "bitwise": true,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "pilot_every_family_mean_ran_checked_per_batch",
+      "passed": true,
+      "targets": [
+        "L01-HEADS-A",
+        "L01-HEADS-B",
+        "ALL-HEADS-A",
+        "ALL-HEADS-B"
+      ]
+    },
+    {
+      "name": "mean_26_of_26_group_targets_complete_shapes_finite",
+      "passed": true,
+      "shape": [
+        26,
+        1803,
+        4
+      ]
+    },
+    {
+      "name": "mean_intact_after_sweep_bit_identical_to_clean_baseline",
+      "passed": true
+    },
+    {
+      "name": "mean_pilot_and_sweep_agree_on_pilot_trials",
+      "passed": true,
+      "n_targets": 4,
+      "max_abs_err": 6.556510925292969e-06,
+      "bitwise_fraction": 0.9795918367346939
+    },
+    {
+      "name": "mean_saved_logits_equal_independent_plain_hook_recomputation_first_batch_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 26,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "mean_weights_unchanged_no_hooks_after_sweep",
+      "passed": true
+    },
+    {
+      "name": "mean_summary_one_row_per_target_in_order",
+      "passed": true,
+      "n_rows": 26,
+      "sign_flip": "exact: all 1048576 sign patterns over 20 subjects"
+    },
+    {
+      "name": "tracing_sigma_noise_seed_streams_draws_and_alphas_are_the_completed_runs",
+      "passed": true,
+      "sigma": 0.09674364963184058,
+      "alphas": {
+        "alpha3": 3.0,
+        "alpha5": 5.0
+      },
+      "noise": {
+        "seed": 7150,
+        "stream": "main",
+        "n_draws": 3,
+        "generator": "numpy.random.Generator(numpy.random.PCG64(seed)).standard_normal((64, 4, 200), dtype=numpy.float32)",
+        "numpy": "2.5.4"
+      },
+      "files_sha256": {
+        "embedding_stats.json": "5a5591c560a366944be53ea4ea6b6137a2ff159e26b817a63c417609a932e2a5",
+        "noise_config.json": "359506e082bf98f0edb6f14282087e87dfad15e7a5cf16aa32c157dabe974863"
+      }
+    },
+    {
+      "name": "tracing_every_group_restoration_hooks_once_same_trial_clean_slice_others_untouched_clean_self_restoration",
+      "passed": true,
+      "n_cases": 78,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "n_targets": 26,
+      "bitwise_self_restoration": "26/26"
+    },
+    {
+      "name": "tracing_groups_A_plus_B_equal_the_completed_studys_10_and_120_head_restorations_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 13
+    },
+    {
+      "name": "tracing_completed_study_restorations_and_corrupted_runs_reproduced_first_sweep_batch_all_draws",
+      "passed": true,
+      "targets": [
+        "L01-HEADS",
+        "ALL-HEADS"
+      ],
+      "bitwise": true,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "tracing_checks_hooks_removed_weights_unchanged",
+      "passed": true
+    },
+    {
+      "name": "tracing_78_of_78_restorations_complete_order_shapes_finite",
+      "passed": true,
+      "restored_shape": [
+        78,
+        3,
+        1803,
+        4
+      ]
+    },
+    {
+      "name": "sweep_clean_equals_baseline_corrupted_runs_and_fixed_competitor_bit_identical_to_the_completed_run",
+      "passed": true
+    },
+    {
+      "name": "noise_identical_to_the_completed_run_every_trial_and_draw",
+      "passed": true,
+      "n_tensors": 5409
+    },
+    {
+      "name": "all_26_control_restorations_bit_identical_to_the_completed_run_all_trials_and_draws",
+      "passed": true,
+      "n_restorations": 26,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "tracing_saved_logits_equal_independent_plain_hook_recomputation_first_batch_both_alphas_all_draws_bitwise",
+      "passed": true,
+      "n_cases": 156,
+      "n_failed": 0,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "tracing_weights_unchanged_no_hooks_after_sweep",
+      "passed": true
+    },
+    {
+      "name": "tracing_summary_one_row_per_restoration_in_order",
+      "passed": true,
+      "sign_flip": "exact: all 1048576 sign patterns over 20 subjects"
+    },
+    {
+      "name": "controls_recover_te_exactly_in_aggregate",
+      "passed": true,
+      "max_abs_diff": 0.0
+    },
+    {
+      "name": "reused_validation_code_byte_identical_and_committed",
+      "passed": true,
+      "files": {
+        "notebooks/labram/labram_engine.py": "cd04666f83ab5b8f",
+        "notebooks/labram/labram_model.py": "4c94b266ab7c8895",
+        "notebooks/labram/head_groups.py": "9c66226bc3944f1f",
+        "notebooks/final_reproduction/patching_common.py": "08eb8362e11f472e",
+        "notebooks/labram/06_head_group_supplement.ipynb": "1e583203688c6201"
+      },
+      "reference": "main"
+    },
+    {
+      "name": "cbramod_saved_clean_logits_match_its_run_config",
+      "passed": true,
+      "file": "CBraMod-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz",
+      "sha256": "3dfe3891b9b49cb8017eef10fa6bb7ecc903b8810101eeed69bbdfcb3fc55a27"
+    },
+    {
+      "name": "labram_saved_clean_logits_match_its_run_config",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz",
+      "sha256": "48f5bacfc82847a90790f66f0c138eba0d0ed46d7ecccfbcd3b576c312e10d8b"
+    },
+    {
+      "name": "own_clean_logits_recomputed_bit_identical_to_the_saved_ones",
+      "passed": true
+    },
+    {
+      "name": "pairs_and_control_donors_are_the_completed_studys_manifest_rebuilt_byte_identical",
+      "passed": true,
+      "n_pairs": 6126,
+      "matched": 5836,
+      "sha256": "bd5ee81701f61167201fd4e1d93cf635b5b4da75dff1407830a0b3891832cf4e",
+      "file": "LaBraM-MI/results/activation_patching/seed_3407/test/pairs/pair_manifest.csv"
+    },
+    {
+      "name": "patching_pilot_every_patched_run_checked_and_hooks_removed",
+      "passed": true,
+      "n_targets": 26,
+      "n_pairs": 16
+    },
+    {
+      "name": "patching_pilot_base_to_base_identity",
+      "passed": true,
+      "bitwise": true,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "patching_pilot_conditions_independent_of_target_order_bitwise",
+      "passed": true
+    },
+    {
+      "name": "patching_pilot_clean_caches_unchanged_by_patched_runs",
+      "passed": true
+    },
+    {
+      "name": "patching_completed_study_targets_reproduced_first_batch_of_primary_pairs_real_and_control",
+      "passed": true,
+      "targets": [
+        "L01-HEADS",
+        "ALL-HEADS"
+      ],
+      "bitwise": true,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "main_primary_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 2064,
+      "n_targets": 26,
+      "fingerprint_id": "70a8be6ccf0edf22",
+      "batches": 65,
+      "resumed": 65
+    },
+    {
+      "name": "main_primary_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 2.384185791015625e-06
+    },
+    {
+      "name": "main_exploratory_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 4062,
+      "n_targets": 26,
+      "fingerprint_id": "33100c141e56dd79",
+      "batches": 127,
+      "resumed": 127
+    },
+    {
+      "name": "main_exploratory_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 1.2516975402832031e-06
+    },
+    {
+      "name": "patching_saved_logits_equal_independent_plain_hook_recomputation_first_batch_real_and_control_bitwise",
+      "passed": true,
+      "n_cases": 104,
+      "n_failed": 0
+    },
+    {
+      "name": "activation_patching_312_target_direction_rows_complete_each_with_matched_controls",
+      "passed": true,
+      "complete": {
+        "main_primary": 104,
+        "main_exploratory": 208
+      }
+    },
+    {
+      "name": "weights_unchanged_and_no_hooks_left_after_the_patching_sweeps",
+      "passed": true
+    }
+  ],
+  "updated_utc": "2026-12-07T07:41:14+00:00"
+}
