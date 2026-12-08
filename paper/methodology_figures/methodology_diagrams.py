@@ -7,7 +7,7 @@
     fig_method_2_causal_tracing.png      clean, corrupted and restored runs
     fig_method_3_activation_patching.png one head's output copied from a source trial into a base trial of another class
                                          (a primary direction: both fists into both feet); the base trial's prediction
-                                         moves toward the source class. Control: a donor of the base trial's own class.
+                                         moves toward the source class.
 
 Skeleton (CBraMod as the representative model): EEG -> encoder -> transformer block (attention heads, FFN) x 12 -> readout,
 with every box labelled in every run. Times-style serif type (Nimbus Roman; STIX for symbols) to match the paper text.
@@ -37,7 +37,6 @@ REPLACED, REPLACED_TEXT = '#C28D7C', '#9A5F4E'   # replaced value / noise (terra
 CORRUPT, CORRUPT_EDGE = '#F1DED7', '#C9A193'     # activations computed from a corrupted input (light terracotta)
 CLEAN, CLEAN_DARK, CLEAN_LIGHT = '#A6B9A1', '#5F7A58', '#E3EBE1'   # clean / source activation and where it is put (sage)
 SCALE = '#B4BDC2'        # schematic prediction scale (figure 3)
-RULE = '#DCE0E3'         # separator
 
 # ---- type: Times-style serif, as in the paper text ---------------------------------------------------------------------
 FS, FS_SMALL, FS_ROW = 9.0, 8.0, 9.5
@@ -226,28 +225,26 @@ def fig_tracing():
 
 
 # ==== figure 3: activation patching ==========================================================================================
-def prediction_scale(c, yc, frac, note):
+def prediction_scale(c, yc, frac):
     """Schematic scale from the base class (left) to the source class (right). Open circle: the base trial as it is;
     sage circle: the base trial with the copied head output. No values."""
     x0, x1 = X['out0'] + 0.20, X['out1'] - 0.27
+    xa = x0 + frac * (x1 - x0)
     c.line([x0, x1], [yc, yc], color=SCALE, lw=1.4, z=2)
     for x in (x0, x1):
         c.line([x, x], [yc - 0.045, yc + 0.045], color=SCALE, lw=1.0, z=2)
     c.text(x0, yc - 0.14, 'both feet', size=FS_SMALL, style='italic', color=MUTED)
     c.text(x1, yc - 0.14, 'both fists', size=FS_SMALL, style='italic', color=MUTED)
-    xa = x0 + frac * (x1 - x0)
-    if frac > 0:
-        c.dot(x0, yc, 0.042, WHITE, MUTED, z=4)
-        c.ax.add_patch(FancyArrowPatch((x0 + 0.03, yc + 0.06), (xa - 0.03, yc + 0.065), arrowstyle='-|>', mutation_scale=7,
-                                       color=CLEAN_DARK, lw=1.1, connectionstyle='arc3,rad=-0.35', shrinkA=0, shrinkB=0, zorder=4))
+    c.dot(x0, yc, 0.042, WHITE, MUTED, z=4)
+    c.ax.add_patch(FancyArrowPatch((x0 + 0.03, yc + 0.06), (xa - 0.03, yc + 0.065), arrowstyle='-|>', mutation_scale=7,
+                                   color=CLEAN_DARK, lw=1.1, connectionstyle='arc3,rad=-0.35', shrinkA=0, shrinkB=0, zorder=4))
     c.dot(xa, yc, 0.05, CLEAN, CLEAN_DARK, lw=1.0)
-    if note:
-        c.text((x0 + xa) / 2, yc + 0.24, note, size=FS_SMALL + 0.5, style='italic', color=CLEAN_DARK)
+    c.text((x0 + xa) / 2, yc + 0.24, 'transfer', size=FS_SMALL + 0.5, style='italic', color=CLEAN_DARK)
 
 
 def fig_patching():
-    pitch, yb = 1.16, 0.72
-    c = Canvas(2.68)
+    pitch, yb = 1.16, 0.14
+    c = Canvas(2.10)
     src = run(c, yb + pitch, label='Source', sub='both fists', head='clean', output='both fists')
     base = run(c, yb, label='Base', sub='both feet', head='clean', flow_from=cell_x(SELECTED) + CELL_W, flow_color=CLEAN_DARK, phase=2.0)
     # the head's output is copied from the source trial into the base trial
@@ -258,13 +255,7 @@ def fig_patching():
     c.box(x - 0.075, ym - 0.075, x + 0.075, ym + 0.075, fc=CLEAN, ec=CLEAN_DARK, lw=1.2, r=0.02, z=5)
     c.text(x + 0.15, ym, 'copy this head\u2019s output', size=FS_SMALL + 0.5, ha='left', style='italic', color=CLEAN_DARK)
     # its effect: the base trial's prediction moves toward the source class
-    prediction_scale(c, base['yc'], 0.65, 'transfer')
-    # same-class control: the donor is a trial of the base trial's own class
-    yk = 0.28
-    c.line([0.12, W - 0.02], [0.52, 0.52], color=RULE, lw=0.8, z=0)
-    c.text(X['label'], yk, 'Control', size=FS_ROW, ha='right', weight='bold')
-    c.text(X['in0'], yk, 'copy from another both-feet trial instead: no transfer expected', ha='left', style='italic')
-    prediction_scale(c, yk, 0.0, None)
+    prediction_scale(c, base['yc'], 0.65)
     return c.save('fig_method_3_activation_patching')
 
 
