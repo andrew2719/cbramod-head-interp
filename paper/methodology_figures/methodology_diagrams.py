@@ -34,7 +34,7 @@ REPLACED = '#C28D7C'                      # replaced / noise (terracotta)
 CORRUPT, CORRUPT_EDGE = '#F1DED7', '#C9A193'   # activations computed from a corrupted input (light terracotta)
 CLEAN, CLEAN_DARK, CLEAN_LIGHT = '#A6B9A1', '#5F7A58', '#E3EBE1'   # clean activation copied in (sage)
 
-FS, FS_SMALL = 8.0, 7.0
+FS, FS_SMALL = 8.5, 7.5
 mpl.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Liberation Sans', 'DejaVu Sans'], 'font.size': FS,
                      'savefig.dpi': 600, 'figure.facecolor': WHITE})
 
@@ -167,7 +167,7 @@ def run(c, y, row_label=None, labels=False, corrupt=False, noise=False, noise_la
     if ffn == 'copied':
         ffc, fec, flw = CLEAN, CLEAN_DARK, 1.3
     elif ffn == 'source':
-        ffc, fec, flw = FFN, CLEAN_DARK, 1.6
+        ffc, fec, flw = CLEAN, CLEAN_DARK, 1.3
     c.box(X['ffn0'], y, X['ffn1'], y + H, fc=ffc, ec=fec, lw=flw)
     if labels:
         c.text((X['ffn0'] + X['ffn1']) / 2, yc, 'FFN')
@@ -200,48 +200,45 @@ def fig_ablation():
     c.text(bx, 0.195, '0  or  μ', size=FS, weight='bold', color=INK)
     c.line([bx, bx], [0.33, r['head_y0'] - 0.07], color=REPLACED, lw=1.1, z=4)
     c.head(bx, r['head_y0'] - 0.005, color=REPLACED, direction='up')
-    c.text(bx + 0.45, 0.195, 'zero ablation: 0     mean ablation: μ = mean over training trials', size=FS_SMALL, ha='left', color=MUTED)
+    c.text(bx + 0.45, 0.195, 'μ: mean over training trials', size=FS_SMALL, ha='left', color=MUTED)
     # the forward pass simply continues with the modified output
-    c.text((X['ro0'] + X['out1']) / 2, y + H + 0.12, 'forward pass continues as usual', size=FS_SMALL, color=MUTED, style='italic')
+    c.text((X['ro0'] + X['out1']) / 2, y + H + 0.12, 'forward pass continues', size=FS_SMALL, color=MUTED, style='italic')
     return c.save('fig_method_1_ablation')
 
 
 # ==== figure 2: causal tracing ============================================================================================
 def fig_tracing():
     pitch = 1.08
-    c = Canvas(3.6)
-    ys = [2.62, 2.62 - pitch, 2.62 - 2 * pitch]
+    c = Canvas(3.32)
+    ys = [2.34, 2.34 - pitch, 2.34 - 2 * pitch]
     clean = run(c, ys[0], row_label='Clean', labels=True, ffn='source', output='correct')
     corr = run(c, ys[1], row_label='Corrupted', corrupt=True, noise=True, noise_label=True, output='degraded', out_fc=CORRUPT, out_ec=CORRUPT_EDGE)
     rest = run(c, ys[2], row_label='Restored', corrupt=True, noise=True, ffn='copied', output='recovered?', out_fc=CLEAN_LIGHT, out_ec=CLEAN_DARK)
     # one clean activation (the FFN output of the same block) put back into the corrupted run
     lane, dy = X['ffn1'] + 0.2, 0.13
-    c.line([X['ffn1'], lane, lane, X['ffn1'] + 0.07], [clean['yc'] - dy, clean['yc'] - dy, rest['yc'] - dy, rest['yc'] - dy], color=CLEAN_DARK, lw=1.5, z=4, halo=True)
+    c.line([X['ffn1'], lane, lane, X['ffn1'] + 0.07], [clean['yc'] - dy, clean['yc'] - dy, rest['yc'] - dy, rest['yc'] - dy], color=CLEAN_DARK, lw=1.5, z=4)
     c.head(X['ffn1'] + 0.005, rest['yc'] - dy, color=CLEAN_DARK, direction='left', size=0.075)
-    c.text(lane + 0.08, (corr['frame_y0'] + rest['frame_y1']) / 2, 'restore the clean activation', size=FS_SMALL, ha='left', color=CLEAN_DARK, weight='bold')
-    # legend
-    x = X['enc0']
-    x = swatch(c, x, 0.16, REPLACED, REPLACED, 'noise added to the embedding')
-    x = swatch(c, x, 0.16, CORRUPT, CORRUPT_EDGE, 'corrupted activations')
-    swatch(c, x, 0.16, CLEAN, CLEAN_DARK, 'clean activation (restored)')
+    c.text(lane + 0.08, (corr['frame_y0'] + rest['frame_y1']) / 2, 'restore clean activation', size=FS_SMALL, ha='left', color=CLEAN_DARK, weight='bold')
     return c.save('fig_method_2_causal_tracing')
 
 
 # ==== figure 3: activation patching ==========================================================================================
 def fig_patching():
     pitch = 1.12
-    c = Canvas(3.18)
-    ys = [2.18, 2.18 - pitch]
+    c = Canvas(3.0)
+    ys = [2.06, 2.06 - pitch]
     src = run(c, ys[0], row_label='Source\nclass A', labels=True, head='source', output='class A')
     base = run(c, ys[1], row_label='Base\nclass B', head='copied', output='B → A?', out_fc=CLEAN_LIGHT, out_ec=CLEAN_DARK,
                flow_from=cell_x(SELECTED) + CELL_W, flow_color=CLEAN_DARK)
     # the selected activation copied from the source run into the base run
     x = src['head_x']
-    c.line([x, x], [src['head_y0'], base['head_y1'] + 0.07], color=CLEAN_DARK, lw=1.5, z=4, halo=True)
+    c.line([x, x], [src['head_y0'], base['head_y1'] + 0.07], color=CLEAN_DARK, lw=1.5, z=4)
     c.head(x, base['head_y1'] + 0.005, color=CLEAN_DARK, direction='down', size=0.075)
     c.text(x + 0.09, (src['frame_y0'] + base['frame_y1']) / 2, 'copy', size=FS_SMALL, ha='left', color=CLEAN_DARK, weight='bold')
     # small same-class control
-    x0, x1, y0, y1 = 3.62, W - 0.02, 0.04, 0.62
+    width = W - 0.02 - 3.62                                  # centred under the skeleton (encoder to output)
+    x0 = (X['enc0'] + X['out1']) / 2 - width / 2
+    x1, y0, y1 = x0 + width, 0.04, 0.62
     c.box(x0, y0, x1, y1, fc='#FBFBFA', ec=MUTED, lw=0.6, ls=(0, (3, 2)), r=0.06, z=0)
     c.text(x0 + 0.1, y1 - 0.13, 'Control: same-class donor', size=FS_SMALL, ha='left', weight='bold')
     yy = y0 + 0.2
@@ -253,8 +250,6 @@ def fig_patching():
     c.box(x0 + 1.38, yy - 0.1, x0 + 2.18, yy + 0.1, fc=WHITE, ec=EDGE, lw=0.7, r=0.08)
     c.text(x0 + 1.78, yy, 'base, class B', size=FS_SMALL)
     c.text(x0 + 2.27, yy, 'no shift expected', size=FS_SMALL, ha='left', color=MUTED, style='italic')
-    # legend
-    swatch(c, X['enc0'], 0.30, CLEAN, CLEAN_DARK, 'activation copied from the source run')
     return c.save('fig_method_3_activation_patching')
 
 
