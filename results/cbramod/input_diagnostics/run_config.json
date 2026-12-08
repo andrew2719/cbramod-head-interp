@@ -1,0 +1,371 @@
+{
+  "fingerprint_id": "0b69902c3b4d5955",
+  "run_key": {
+    "pipeline": "cbramod-final-diagnostics/v1",
+    "seed": 3407,
+    "epoch": 32,
+    "run_mode": "validation",
+    "eval_split": "val",
+    "eval_subjects": [
+      "S071",
+      "S072",
+      "S073",
+      "S074",
+      "S075",
+      "S076",
+      "S077",
+      "S078",
+      "S079",
+      "S080",
+      "S081",
+      "S082",
+      "S083",
+      "S084",
+      "S085",
+      "S086",
+      "S087",
+      "S088",
+      "S089"
+    ],
+    "n_eval_trials": 1734,
+    "eval_trial_ids_sha256": "95a56a968557f11549075a43e2dba16124881b866755c13c7be4d285c2414f59",
+    "eval_data_sha256": "3b958f75fd795c943b88950a5a18052d2755276a9844aef4a69fdda760138318",
+    "checkpoint": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+    "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+    "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+    "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+    "head_means_sha256": "98e5a45a46d0375b4ff7606a4641876810b899987c431ad232160a76799faa57",
+    "train_means_sha256": "9ad99022b39da6d7a597000e05b145ea2eff5fca961612b8b4047c9d1382f3ed",
+    "channel_map_sha256": "53170b0a9648e75b444cfc59323dbefb481b09fb9dd0bc9080335cbfb6e26aba",
+    "condition_definitions_sha256": "b61bdd7b8284f733168ee936e8c1eccd32b346a6c99762f9dbdad0e962a4ee8b",
+    "conditions": [
+      "A-zero-L01-FFN",
+      "A-zero-L02-FFN",
+      "A-zero-L03-FFN",
+      "A-zero-L04-FFN",
+      "A-zero-L05-FFN",
+      "A-zero-L06-FFN",
+      "A-zero-L07-FFN",
+      "A-zero-L08-FFN",
+      "A-zero-L09-FFN",
+      "A-zero-L10-FFN",
+      "A-zero-L11-FFN",
+      "A-zero-L12-FFN",
+      "A-zero-ALL-S-HEADS",
+      "A-zero-ALL-T-HEADS",
+      "A-zero-ALL-HEADS",
+      "A-zero-ALL-FFN",
+      "A-mean-L01-FFN",
+      "A-mean-L02-FFN",
+      "A-mean-L03-FFN",
+      "A-mean-L04-FFN",
+      "A-mean-L05-FFN",
+      "A-mean-L06-FFN",
+      "A-mean-L07-FFN",
+      "A-mean-L08-FFN",
+      "A-mean-L09-FFN",
+      "A-mean-L10-FFN",
+      "A-mean-L11-FFN",
+      "A-mean-L12-FFN",
+      "A-mean-ALL-S-HEADS",
+      "A-mean-ALL-T-HEADS",
+      "A-mean-ALL-HEADS",
+      "A-mean-ALL-FFN",
+      "B-emb-patch0",
+      "B-emb-patch1",
+      "B-emb-patch2",
+      "B-emb-patch3",
+      "B-emb-frontal",
+      "B-emb-central",
+      "B-emb-random1",
+      "B-emb-random2",
+      "B-emb-random3",
+      "B-emb-random4",
+      "B-emb-random5",
+      "B-emb-random6",
+      "B-emb-random7",
+      "B-emb-random8",
+      "B-input-patch0",
+      "B-input-patch1",
+      "B-input-patch2",
+      "B-input-patch3",
+      "B-input-frontal",
+      "B-input-central",
+      "B-input-random1",
+      "B-input-random2",
+      "B-input-random3",
+      "B-input-random4",
+      "B-input-random5",
+      "B-input-random6",
+      "B-input-random7",
+      "B-input-random8"
+    ],
+    "batch_size": 32,
+    "engine_code_sha256": "26de7af52d3a551da930074a3a2961cab5f3fd4a47d9167869713d05ad0a1d92",
+    "precision": "float32 (TF32 off), cudnn.deterministic, model.eval(), torch.inference_mode()"
+  },
+  "status": "complete",
+  "seed": 3407,
+  "epoch": 32,
+  "run_mode": "validation",
+  "pilot": false,
+  "eval_split": "val",
+  "inputs": {
+    "notebook04_run": "CBraMod-MI/results/head_ablation/seed_3407/validation",
+    "notebook04_fingerprint_id": "319b8471bb8bae46",
+    "notebook05_run": "CBraMod-MI/results/group_ablation/seed_3407/validation",
+    "notebook05_fingerprint_id": "822d471a87bfc77b",
+    "notebook06_run": "CBraMod-MI/results/causal_tracing/seed_3407/validation",
+    "notebook06_fingerprint_id": "a6ffdaebee8e4293",
+    "baseline_logits": "CBraMod-MI/results/head_ablation/seed_3407/validation/trial_logits/intact.csv.gz",
+    "baseline_logits_sha256": "5802d17babe2b9bd89434ddd4dca0f3a972902207ad593ee18da3273f26146f1",
+    "raw_edf": "CBraMod-MI/data/physionet_mi/files"
+  },
+  "checkpoint": {
+    "path": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+    "sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+    "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77"
+  },
+  "upstream": {
+    "repository": "https://github.com/wjq-learning/CBraMod",
+    "commit": "b9e961003214326972c567eff390e75b0287e32a",
+    "checkout": "../CBraMod",
+    "local_modifications": false
+  },
+  "means": {
+    "head_means": "CBraMod-MI/results/head_ablation/seed_3407/means/train_full/head_means.npz",
+    "head_means_sha256": "98e5a45a46d0375b4ff7606a4641876810b899987c431ad232160a76799faa57",
+    "train_means": "CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/means/train_means.npz",
+    "train_means_sha256": "9ad99022b39da6d7a597000e05b145ea2eff5fca961612b8b4047c9d1382f3ed",
+    "provenance": {
+      "quantities": {
+        "input": "scaled model input x = sample / 100 (the input of patch_embedding)",
+        "embedding": "patch embedding output E (the encoder input)",
+        "ffn": "output of layer.linear2 for each of the 12 layers: the FFN contribution before its residual addition"
+      },
+      "split": "train",
+      "n_trials": 6300,
+      "trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+      "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "preprocessing": "official CustomDataset transform (sample / 100 -> float32), no augmentation",
+      "shapes": {
+        "input": [
+          64,
+          4,
+          200
+        ],
+        "embedding": [
+          64,
+          4,
+          200
+        ],
+        "ffn": [
+          12,
+          64,
+          4,
+          200
+        ]
+      },
+      "axes": "channel (official order), patch, sample (input) or feature (embedding, FFN)",
+      "estimator": "intact model in eval mode; per position: float64 sum over trials / number of trials",
+      "dtype": "float64"
+    }
+  },
+  "channels": {
+    "map": "CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/validation/channel_map.csv",
+    "channel_order_verified": true,
+    "timing_verified": true,
+    "timing": "patch p = seconds p to p+1 after the T1/T2 annotation onset (the target / cue onset in PhysioNet); the annotation-to-screen latency is not measurable from these files",
+    "frontal": [
+      "F7",
+      "FT7",
+      "F8",
+      "FT8"
+    ],
+    "central": [
+      "C3",
+      "CP3",
+      "C4",
+      "CP4"
+    ],
+    "random_sets": [
+      [
+        "FCz",
+        "Cz",
+        "Fp2",
+        "P5"
+      ],
+      [
+        "AF3",
+        "F1",
+        "Fz",
+        "T10"
+      ],
+      [
+        "C5",
+        "F2",
+        "TP7",
+        "O1"
+      ],
+      [
+        "C1",
+        "AF8",
+        "P5",
+        "P3"
+      ],
+      [
+        "C6",
+        "CPz",
+        "P4",
+        "PO8"
+      ],
+      [
+        "FC2",
+        "CP6",
+        "Fpz",
+        "AFz"
+      ],
+      [
+        "FC1",
+        "FCz",
+        "PO8",
+        "Oz"
+      ],
+      [
+        "C5",
+        "T10",
+        "TP7",
+        "P5"
+      ]
+    ],
+    "random_seed": 7150,
+    "teammate_label_crosscheck": {
+      "status": "agree",
+      "commit": "118161cedadfb09ab9e1bf83243aef3dc461ac14",
+      "n_channels": 64,
+      "differences": {}
+    }
+  },
+  "environment": {
+    "conda_env": "ml",
+    "versions": {
+      "python": "3.12.16",
+      "torch": "2.14.1+cu130",
+      "torch_cuda_build": "13.0",
+      "cudnn": 92400,
+      "numpy": "2.5.4",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2",
+      "lmdb": "3.0.0",
+      "einops": "0.8.2"
+    },
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "batch_size": 32,
+    "precision": "float32; TF32 off; cudnn.deterministic; model.eval(); torch.inference_mode()"
+  },
+  "data": {
+    "eval_subjects": [
+      "S071",
+      "S072",
+      "S073",
+      "S074",
+      "S075",
+      "S076",
+      "S077",
+      "S078",
+      "S079",
+      "S080",
+      "S081",
+      "S082",
+      "S083",
+      "S084",
+      "S085",
+      "S086",
+      "S087",
+      "S088",
+      "S089"
+    ],
+    "n_eval_trials": 1734,
+    "n_subjects_eligible_4class": 19,
+    "class_counts": {
+      "left_fist": 435,
+      "right_fist": 432,
+      "both_fists": 434,
+      "both_feet": 433
+    }
+  },
+  "class_map": {
+    "0": "left_fist",
+    "1": "right_fist",
+    "2": "both_fists",
+    "3": "both_feet"
+  },
+  "pairs": {
+    "LR": [
+      "left_fist",
+      "right_fist"
+    ],
+    "FF": [
+      "both_fists",
+      "both_feet"
+    ]
+  },
+  "conditions": {
+    "n_defined": 60,
+    "n_run": 60,
+    "condition_set": "all"
+  },
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "all_checks_passed": true,
+  "n_checks": 33,
+  "statistics": {
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 3407,
+      "interval": "95% percentile, paired subject resampling"
+    },
+    "sign_flip": {
+      "method": "exact: all 524288 sign patterns over 19 subjects",
+      "role": "exploratory (validation): exact paired sign-flip over subjects on the four-class subject BA drop; BH within the 16 zero or 16 mean conditions of A"
+    },
+    "fdr": {
+      "method": "Benjamini-Hochberg",
+      "q": 0.05,
+      "families": [
+        "16 zero conditions of A",
+        "16 mean conditions of A",
+        "4 primary contrasts of B"
+      ]
+    }
+  },
+  "execution": {
+    "conditions_run_this_session": 0,
+    "resumed": 60,
+    "sweep_session_s": 0.001790631009498611,
+    "sweep_cost_from_chunks": {
+      "compute_s": 80.22992362396326,
+      "peak_gpu_allocated_mib": 677.1435546875,
+      "peak_gpu_reserved_mib": 822.0,
+      "peak_rss_mib": 3156.84375
+    },
+    "edf_verification_s": 3.0824149760010187,
+    "means_runtime_s": 7.489680758008035,
+    "notebook_runtime_s": 24.647333200002322
+  },
+  "figures": {
+    "ffn_vs_attention_by_layer": "CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/validation/figures/ffn_vs_attention_by_layer.png",
+    "network_wide_ablation": "CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/validation/figures/network_wide_ablation.png",
+    "temporal_masks": "CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/validation/figures/temporal_masks.png",
+    "electrode_masks": "CBraMod-MI/results/final_diagnostics/seed_3407/epoch32/validation/figures/electrode_masks.png"
+  },
+  "started_utc": "2026-12-03T07:15:35+00:00",
+  "finished_utc": "2026-12-03T07:16:00+00:00"
+}

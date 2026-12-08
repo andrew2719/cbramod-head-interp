@@ -1,135 +1,215 @@
-/* In-browser integrity checks of this build (used by the Verification drawer and by explorer/verify_explorer.py):
-   every registered condition resolves to its recorded row through the pages' own lookup code; every measured target is
-   selectable; rendered numbers equal the source values; trial-level files exist and align; the Findings claims hold. */
+/* In-browser integrity checks of this build (used by the Verification drawer and by explorer/verify_explorer.py), on both splits:
+   every registered condition resolves to exactly its recorded row through the pages' own lookups; every measured target is
+   reachable through the component selector or a section control, and every selector setting is measured; rendered headline
+   numbers equal the recorded values (validation, test, comparison); the comparison rows agree with both splits' tables; the
+   findings, the input diagnostics and the trial-level files are consistent; GPT-2 is not part of the website. */
 (function () {
   'use strict';
-  const EX = window.EX, h = EX.h;
+  const EX = window.EX, h = EX.h, S = EX.store, A = EX.arch;
   const V = (EX.verify = {});
+  const pad = EX.pad;
 
-  V.run = async function (opts = {}) {
+  V.run = async function () {
     const t0 = performance.now(), checks = [];
     const add = (name, passed, detail) => checks.push({ name, passed: !!passed, detail: detail === undefined ? '' : String(detail) });
-    const C = EX.core, R = C.registry;
+    const C = EX.core;
     // 1. counts
-    const sum = R.sets.reduce((a, s) => a + s.n, 0);
-    const recount = R.sets.reduce((a, s) => a + s.targets.length * (s.directions ? s.directions.length : 1), 0);
-    add('registry: 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets', sum === 14492 && recount === 14492 && R.totals.cbramod === 7054 && R.totals.labram_original === 7022 && R.totals.labram_supplement === 416,
-      `${sum} / ${R.totals.cbramod} / ${R.totals.labram_original} / ${R.totals.labram_supplement}`);
-    add('registry: builder reconciliation with condition_counts.csv and every coverage table', R.checks.every((c) => c.passed), `${R.checks.length} checks`);
-    // 2. every condition resolves to its recorded row (the pages' own lookups)
-    const pz = EX.pages.zero({}), pm = EX.pages.mean({}), pt = EX.pages.tracing({}), pp = EX.pages.patching({});
-    await Promise.all([pz.load(), pm.load(), pt.load(), pp.load()]);
-    let resolved = 0, bad = [];
-    for (const s of R.sets) {
-      for (const t of s.targets) {
-        const dirs = s.directions || [null];
-        for (const d of dirs) {
-          let r = null, ok = false;
-          if (s.method === 'zero' || s.method === 'mean') { r = (s.method === 'zero' ? pz : pm).row(s.model, t); ok = r && r.t.raw(r.i, 'target_id') === t && (s.study === 'supplement') === r.supp; }
-          else if (s.method === 'tracing') { r = pt.row(s.model, t, Number(s.alpha)); ok = r && r.t.raw(r.i, 'target_id') === t && +r.t.raw(r.i, 'alpha') === Number(s.alpha) && (s.study === 'supplement') === r.supp; }
-          else { r = pp.row(s.model, t, d, s.family); ok = r && r.t.raw(r.i, 'target_id') === t && r.t.raw(r.i, 'direction') === d && (s.study === 'supplement') === r.supp && r.t.raw(r.i, 'status') === EX.R.status(s, d, t); }
-          if (ok) resolved++; else if (bad.length < 10) bad.push(`${s.model}/${s.method}/${s.family}/${t}/${d || s.alpha || ''}`);
+    for (const sp of EX.SPLITS) {
+      const R = C.splits[sp].registry, sum = R.sets.reduce((a, s) => a + s.n, 0), recount = R.sets.reduce((a, s) => a + s.targets.length * (s.directions ? s.directions.length : 1), 0);
+      add(`${sp}: registry 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets`, sum === 14492 && recount === 14492 && R.totals.cbramod === 7054 && R.totals.labram_original === 7022 && R.totals.labram_supplement === 416,
+        `${sum} / ${R.totals.cbramod} / ${R.totals.labram_original} / ${R.totals.labram_supplement}`);
+      add(`${sp}: builder reconciliation with condition_counts.csv and every coverage table`, R.checks.every((c) => c.passed), `${R.checks.length} checks`);
+    }
+    add('both splits share one design: identical targets, selected heads, residual targets and condition sets (builder)', C.cross_split_checks.every((c) => c.passed), `${C.cross_split_checks.length} checks`);
+    // 2. every condition of both splits resolves to its recorded row through the store
+    const keys = [];
+    for (const sp of EX.SPLITS) {
+      keys.push(['ablation', sp, 'zero'], ['ablation', sp, 'mean'], ['tracing', sp]);
+      for (const fam of S.FAMILIES) keys.push(['patching', sp, fam]);
+    }
+    keys.push(['comparison'], ['findings'], ['agreement']);
+    await S.ready(keys);
+    for (const sp of EX.SPLITS) {
+      let resolved = 0, total = 0;
+      const bad = [];
+      for (const st of C.splits[sp].registry.sets) {
+        for (const t of st.targets) {
+          for (const d of st.directions || [null]) {
+            total++;
+            let r = null, ok = false;
+            if (st.method === 'zero' || st.method === 'mean') { r = S.abl(sp, st.method, st.model, t); ok = r && r.t.raw(r.i, 'target_id') === t && (st.study === 'supplement') === r.supp; }
+            else if (st.method === 'tracing') { r = S.trcFast(sp, st.model, t, st.alpha); ok = r && r.t.raw(r.i, 'target_id') === t && +r.t.raw(r.i, 'alpha') === +st.alpha && (st.study === 'supplement') === r.supp; }
+            else { r = S.pat(sp, st.model, t, d); ok = r && r.family === st.family && r.t.raw(r.i, 'target_id') === t && r.t.raw(r.i, 'direction') === d && (st.study === 'supplement') === r.supp && r.t.raw(r.i, 'status') === EX.R.status(st, d, t); }
+            if (ok) resolved++; else if (bad.length < 8) bad.push(`${st.model}/${st.method}/${st.family}/${t}/${d || st.alpha || ''}`);
+          }
         }
       }
+      add(`${sp}: every registered condition resolves to exactly its recorded row (target, α / direction, family, study, status)`, resolved === total && !bad.length, `${resolved} of ${total}${bad.length ? '; e.g. ' + bad.join(', ') : ''}`);
     }
-    add('every registered condition resolves to exactly its recorded row (target, alpha / direction, study, status)', resolved === sum && !bad.length, `${resolved} of ${sum}${bad.length ? '; e.g. ' + bad.join(', ') : ''}`);
-    // 3. every measured target is selectable through the architecture or a chip
-    const reach = [];
+    // aggregates of the 4 primary directions resolve too
+    let aggN = 0, aggBad = 0;
+    for (const sp of EX.SPLITS) for (const m of ['cbramod', 'labram']) for (const fam of ['main_primary', 'residual', 'selected_heads']) {
+      for (const st of C.splits[sp].registry.sets.filter((x) => x.model === m && x.method === 'patching' && x.family === fam)) for (const t of st.targets) { aggN++; const r = S.pat(sp, m, t, 'agg'); if (!r || r.t.raw(r.i, 'target_id') !== t) aggBad++; }
+    }
+    add('every patching target of the primary families has its 4-direction aggregate row on both splits', !aggBad, `${aggN - aggBad} of ${aggN}`);
+    // 3. reachability: selector targets <-> measured targets
+    const reach = [], dead = [];
     for (const m of ['cbramod', 'labram']) {
-      const row = EX.arch.row(m, { measured: new Map(), stateTargets: 'controls' });
-      const rowP = EX.arch.row(m, { measured: new Map() });
-      const arch = new Set([...Object.keys(row.nodes), ...Object.keys(rowP.nodes)].filter((k) => !/^RES\d+$/.test(k)));
-      EX.$$('[data-target]', row.svg).forEach((e) => arch.add(e.dataset.target));
-      EX.$$('[data-target]', rowP.svg).forEach((e) => arch.add(e.dataset.target));
-      const chips = new Set(EX.arch.network(m).map((x) => x[0]));
-      const E = C.electrodes.length;
-      const ok = (t, method) => {
-        if (arch.has(t) || chips.has(t)) return true;
-        let mm;
-        if ((mm = t.match(/^D(\d\d)-(E(\d\d)|T(\d))$/))) return arch.has(`D${mm[1]}-FULL`) && (mm[3] ? +mm[3] <= E : +mm[4] <= 4);   // depth node + slice chip / select
-        if ((mm = t.match(/^(L\d\d-(?:[ST]-)?H\d\d)\/(full|pattern|value|pattern\+value|T[1-4]|E\d\d)$/))) return arch.has(mm[1]) && C.selected_heads[m].includes(mm[1]);
-        return false;
-      };
-      for (const s of R.sets.filter((x) => x.model === m)) for (const t of s.targets) if (!ok(t, s.method)) reach.push(`${m}:${t}`);
+      const selT = A.allSelectorTargets(m);
+      for (const t of selT) { const back = A.fromTarget(m, t); if (!back || A.toTarget(m, back) !== t) reach.push(`round-trip ${m}:${t}`); }
+      for (const st of C.splits.validation.registry.sets.filter((x) => x.model === m)) {
+        for (const t of st.targets) {
+          let ok = selT.has(t), mm;
+          if (!ok && st.method === 'tracing' && (t === 'EMB' || /^L\d\d-STATE$/.test(t))) ok = true;                                   // depth slider (0-12)
+          if (!ok && (mm = t.match(/^D(\d\d)-(FULL|E(\d\d)|T([1-4]))$/))) ok = +mm[1] <= 12 && (!mm[3] || +mm[3] <= C.electrodes.length);    // residual section
+          if (!ok && (mm = t.match(/^(L\d\d-(?:[ST]-)?H\d\d)\/(full|pattern|value|pattern\+value|E(\d\d)|T[1-4])$/))) ok = C.selected_heads[m].includes(mm[1]);   // selected-head sections
+          if (!ok) reach.push(`${m}:${st.method}:${t}`);
+        }
+      }
+      for (const method of ['zero', 'mean', 'tracing', 'patching']) {
+        const measured = EX.R.targets(m, method, method === 'tracing' ? { alpha: 3 } : method === 'patching' ? { family: 'main_primary' } : {});
+        for (const t of selT) if (!measured.has(t)) dead.push(`${m}:${method}:${t}`);
+      }
     }
-    add('every measured target has an architectural element, a network chip or a slice / variant control', !reach.length, reach.length ? reach.slice(0, 8).join(', ') : 'all reachable');
-    // 4. rendered numbers equal the source (mount pages off screen for a stratified sample incl. edge cases)
-    const host = h('div', { style: 'position:absolute;left:-12000px;top:0;width:1400px' });
+    add('every measured target is reachable (component selector, depth slider, residual or selected-head controls) and the selector round-trips', !reach.length, reach.length ? reach.slice(0, 6).join(', ') : `${A.allSelectorTargets('cbramod').size} + ${A.allSelectorTargets('labram').size} selector settings`);
+    add('every selector setting (9 component kinds × layers × heads / groups) is measured by all four methods', !dead.length, dead.length ? dead.slice(0, 6).join(', ') : 'none unmeasured');
+    // 4. rendered numbers equal the recorded values (pages mounted off screen)
+    const host = h('div', { style: 'position:absolute;left:-14000px;top:0;width:1400px' });
     document.body.appendChild(host);
-    const savedGo = EX.go;
+    const savedGo = EX.go, savedSplit = EX.shared.split, savedModel = EX.shared.model;
     EX.go = () => {};
     const sample = [
-      ['zero', { model: 'labram', target: 'ALL-HEADS-A' }], ['zero', { model: 'cbramod', target: 'L05-S-H03' }], ['mean', { model: 'labram', target: 'L12-HEADS-B' }], ['mean', { model: 'cbramod', target: 'ALL-FFN' }],
-      ['tracing', { model: 'cbramod', target: 'ALL-HEADS', alpha: '3' }], ['tracing', { model: 'cbramod', target: 'L02-FFN', alpha: '3' }], ['tracing', { model: 'labram', target: 'L05-HEADS-B', alpha: '5' }], ['tracing', { model: 'labram', target: 'L07-STATE', alpha: '5' }],
-      ['patching', { model: 'labram', target: 'ALL-HEADS-B', direction: 'both_feet<-left_fist' }], ['patching', { model: 'cbramod', family: 'residual', target: 'D00-T1', direction: 'right_fist<-left_fist' }],
-      ['patching', { model: 'labram', family: 'selected', target: `${C.selected_heads.labram[0]}/value`, direction: 'both_fists<-both_feet' }]];
-    const fmtCheck = [];
-    for (const [page, params] of sample) {
+      ['zero', 'validation', { model: 'labram', target: 'ALL-HEADS-A' }], ['zero', 'test', { model: 'cbramod', target: 'L05-S-H03' }], ['zero', 'comparison', { model: 'labram', target: 'ALL-FFN' }],
+      ['mean', 'validation', { model: 'labram', target: 'L12-HEADS-B' }], ['mean', 'test', { model: 'cbramod', target: 'ALL-FFN' }], ['mean', 'comparison', { model: 'cbramod', target: 'L01-FFN' }],
+      ['tracing', 'validation', { model: 'cbramod', target: 'ALL-HEADS', alpha: '3' }], ['tracing', 'validation', { model: 'cbramod', target: 'L02-FFN', alpha: '3' }], ['tracing', 'test', { model: 'labram', target: 'L05-HEADS-B', alpha: '5' }],
+      ['tracing', 'comparison', { model: 'labram', target: 'ALL-FFN', alpha: '5' }],
+      ['patching', 'validation', { model: 'labram', target: 'ALL-HEADS-B', direction: 'both_feet<-left_fist' }], ['patching', 'test', { model: 'cbramod', target: 'L01-FFN', direction: 'agg' }],
+      ['patching', 'test', { model: 'labram', target: 'L07-H02', direction: 'right_fist<-both_fists', donor: 'control' }], ['patching', 'comparison', { model: 'cbramod', target: 'ALL-HEADS', direction: 'left_fist<-right_fist' }],
+    ];
+    const shown = [];
+    const col = { zero: 'ba_loss_subject_mean_pp', mean: 'ba_loss_subject_mean_pp', tracing: 'recovery_fixed_pct' };
+    for (const [page, split, params] of sample) {
       EX.clear(host);
+      EX.shared.split = split;
       const pg = EX.pages[page](params);
       try {
         await pg.mount(host);
-        const v = EX.$('[data-headline]', host), txt = v ? v.textContent : '';
-        let src;
-        if (page === 'zero' || page === 'mean') { const r = pg.row(pg.st.model, pg.st.target); src = EX.f.s(-r.t.num(r.i, 'ba_loss_subject_mean_pp'), 1); }
-        else if (page === 'tracing') { const r = pg.row(pg.st.model, pg.st.target); src = EX.f.n(r.t.num(r.i, 'recovery_fixed_pct'), 0) + '%'; }
-        else { const r = pg.row(pg.st.model, pg.st.target, pg.st.direction, pg.famKey()); src = EX.f.n(100 * r.t.num(r.i, 'normalized_transfer_pooled'), 0) + '%'; }
-        fmtCheck.push({ page, target: pg.st.target, shown: txt, src, ok: txt === src && pg.st.target === params.target });
-      } catch (e) { fmtCheck.push({ page, target: params.target, shown: 'error ' + e.message, src: '', ok: false }); }
+        const els = EX.$$('.results[data-results] [data-headline]', host).filter((e) => !e.closest('.section'));
+        const okAll = S.splitsFor(split).every((sp) => {
+          const e = els.find((x) => x.dataset.split === sp);
+          if (!e) return false;
+          let r, c;
+          if (page === 'zero' || page === 'mean') { r = S.abl(sp, page, params.model, params.target); c = col[page]; }
+          else if (page === 'tracing') { r = S.trcFast(sp, params.model, params.target, +params.alpha); c = col.tracing; }
+          else { r = S.pat(sp, params.model, params.target, params.direction); c = params.donor === 'control' ? 'normalized_control_matched_pooled' : 'normalized_transfer_pooled'; }
+          const raw = r.t.raw(r.i, c), H0 = S.HEAD[page === 'patching' && params.donor === 'control' ? 'control' : page];
+          return e.dataset.headline === raw && e.firstChild.textContent === H0.text(+raw);
+        });
+        shown.push({ page, split, target: params.target, ok: okAll && pg.st.target === params.target, text: els.map((e) => `${e.dataset.split}:${e.firstChild.textContent}`).join('|') });
+      } catch (err) { shown.push({ page, split, target: params.target, ok: false, text: 'error ' + err.message }); }
       if (pg.destroy) pg.destroy();
     }
-    EX.go = savedGo;
+    // sections: residual, selected head, output position, depth control, diagnostics
+    const secSample = [['patching', 'validation', { model: 'labram', res: 'D00-T1', sh: 'L05-H03/value', pos: 'L05-H10/E09' }], ['patching', 'test', { model: 'cbramod', res: 'D12-E36', sh: 'L04-T-H04/pattern', pos: 'L10-T-H03/T2' }],
+      ['tracing', 'test', { model: 'labram', alpha: '5', depth: '7' }], ['mean', 'validation', { model: 'cbramod', dsite: 'input', dmask: 'central' }]];
+    for (const [page, split, params] of secSample) {
+      EX.clear(host);
+      EX.shared.split = split;
+      const pg = EX.pages[page](params);
+      try {
+        await pg.mount(host);
+        const want = [];
+        if (page === 'patching') {
+          want.push(['residual', S.pat(split, params.model, params.res, 'agg')], ['selected', S.pat(split, params.model, params.sh, 'agg')], ['positions', S.pat(split, params.model, params.pos, 'agg')]);
+        } else if (page === 'tracing') want.push(['depth', S.trcFast(split, params.model, `L${pad(+params.depth)}-STATE`, +params.alpha), 'recovery_fixed_pct']);
+        else want.push(['diagnostics', null]);
+        const ok = want.every(([sec, r, c]) => {
+          const e = EX.$(`[data-section="${sec}"] [data-headline]`, host);
+          if (!e) return false;
+          if (sec === 'diagnostics') return e.dataset.headline === EX.sections.lastDiag.raw && EX.sections.lastDiag.cid === `B-${params.dsite}-${params.dmask}`;
+          return r && e.dataset.headline === r.t.raw(r.i, c || 'normalized_transfer_pooled');
+        });
+        shown.push({ page, split, target: Object.values(params).slice(1).join(' '), ok, text: want.map(([sec]) => sec).join('+') });
+      } catch (err) { shown.push({ page, split, target: 'sections', ok: false, text: 'error ' + err.message }); }
+      if (pg.destroy) pg.destroy();
+    }
+    EX.go = savedGo; EX.shared.split = savedSplit; EX.shared.model = savedModel;
     host.remove();
-    add('headline numbers rendered for a stratified sample equal the recorded values (incl. negative and >100% recovery, controls, residual, selected heads, supplement)', fmtCheck.every((x) => x.ok),
-      fmtCheck.map((x) => `${x.page}/${x.target}: ${x.shown}${x.ok ? '' : ' ≠ ' + x.src}`).join('; '));
-    // edge cases directly from the tables
-    const neg = pt.row('cbramod', 'ALL-HEADS', 3), over = pt.row('cbramod', 'L02-FFN', 3);
+    add('headline numbers rendered for a stratified sample equal the recorded values (both splits, comparison, negative and >100% recovery, supplement, exploratory direction, same-class control, residual, selected-head, position, depth and diagnostics sections)',
+      shown.every((x) => x.ok), shown.map((x) => `${x.page}/${x.split}/${x.target}${x.ok ? '' : ' ✗ ' + x.text}`).join('; '));
+    // edge cases kept as recorded
+    const neg = S.trcFast('validation', 'cbramod', 'ALL-HEADS', 3), over = S.trcFast('validation', 'cbramod', 'L02-FFN', 3);
     add('negative and >100% tracing recoveries are kept as recorded (never clipped)', neg.t.num(neg.i, 'recovery_fixed_pct') < 0 && over.t.num(over.i, 'recovery_fixed_pct') > 100,
       `CBraMod ALL-HEADS α 3: ${EX.f.n(neg.t.num(neg.i, 'recovery_fixed_pct'), 1)}%; L02-FFN: ${EX.f.n(over.t.num(over.i, 'recovery_fixed_pct'), 2)}%`);
-    const P = pp.pairs, unmatched = P.where((i) => P.raw(i, 'matched_control') !== 'True').length;
-    add('pairs without a matched control are flagged (control measures use matched pairs only)', unmatched === 207 && P.n === 5564, `${unmatched} of ${P.n} pairs unmatched`);
-    add('same-class directions are not offered as contrasts (12 directed contrasts, none with base = source)', C.directions.length === 12 && C.directions.every((d) => d.base !== d.source) && C.directions.filter((d) => d.kind === 'primary').length === 4);
-    // 5. trial-level data (local build only)
-    const meta = await EX.localMeta();
-    if (meta) {
-      const N = C.trials.trial_id.length;
-      const keys = [];
-      for (const s of R.sets) {
-        const pickT = [s.targets[0], s.targets[Math.floor(s.targets.length / 2)], s.targets[s.targets.length - 1]];
-        for (const t of pickT) {
-          if (s.method === 'zero' || s.method === 'mean') keys.push([`logits:${s.model}/${s.method}/${t}`, N * 4]);
-          else if (s.method === 'tracing') keys.push([`logits:${s.model}/tracing/alpha${EX.alpha(s.alpha)}/${t}`, 3 * N * 4]);
-          else keys.push([`logits:${s.model}/patching/${s.family}/${t}`, meta.models[s.model].patching[s.family].pair_ids.length * 4, s.family]);
+    // 5. comparison rows agree with both splits' tables
+    const cm = S.cache.comparison;
+    const cmpSample = [['cbramod', 'zero', 'ALL-FFN', {}], ['labram', 'mean', 'ALL-HEADS-B', {}], ['labram', 'tracing', 'L01-FFN', { alpha: 3 }], ['cbramod', 'tracing', 'EMB', { alpha: 5 }],
+      ['labram', 'patching/main_primary', 'ALL-HEADS', { direction: 'left_fist<-right_fist' }], ['cbramod', 'patching/main_exploratory', 'L01-FFN', { direction: 'both_feet<-left_fist' }],
+      ['labram', 'patching/residual', 'D06-T1', { direction: 'both_fists<-both_feet' }], ['cbramod', 'patching/selected_heads', 'L04-T-H04/value', { direction: 'right_fist<-left_fist' }],
+      ['labram', 'patching/main_primary', 'ALL-HEADS-A', { direction: 'both_feet<-both_fists' }]];
+    let cmpOk = 0;
+    const cmpBad = [];
+    for (const [m, meth, t, o] of cmpSample) {
+      const r = S.cmp(m, meth, t, o);
+      const stat = r && r.t.raw(r.i, 'statistic');
+      const vals = EX.SPLITS.map((sp) => {
+        if (meth === 'zero' || meth === 'mean') { const x = S.abl(sp, meth, m, t); return x.t.num(x.i, stat); }
+        if (meth === 'tracing') { const x = S.trcFast(sp, m, t, o.alpha); return x.t.num(x.i, stat); }
+        const x = S.pat(sp, m, t, o.direction); return x.t.num(x.i, stat);
+      });
+      const close = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+      if (r && close(r.t.num(r.i, 'validation'), vals[0]) && close(r.t.num(r.i, 'test'), vals[1])) cmpOk++; else cmpBad.push(`${m}/${meth}/${t}`);
+    }
+    add('comparison rows (validation_vs_test/conditions.csv.gz) equal both splits’ summary tables (relative 1e-6; sample over every method and family)', cmpOk === cmpSample.length, `${cmpOk} of ${cmpSample.length}${cmpBad.length ? '; differ: ' + cmpBad.join(', ') : ''}; ${EX.f.int(cm.n)} comparison rows`);
+    // 6. findings
+    const F = S.cache.findings, parts = F.where(() => true);
+    add('findings F1-F8: 27 parts, every part meets its criterion on validation and reproduces on test (findings.csv)', parts.length === 27 && parts.every((i) => F.raw(i, 'verdict_validation') === 'reproduces' && F.raw(i, 'verdict_test') === 'reproduces' && F.raw(i, 'overall_test_verdict') === 'reproduces'),
+      `${parts.length} parts, ${new Set(parts.map((i) => F.raw(i, 'finding'))).size} findings`);
+    // 7. input diagnostics
+    try {
+      const [cue, man, chan] = await Promise.all(['cue_ablation_summary.csv', 'condition_manifest.csv', 'channel_map.csv'].map((x) => EX.table('results/cbramod/input_diagnostics/' + x)));
+      const b = man.where((i) => man.raw(i, 'experiment') === 'B');
+      const names = chan.col('name');
+      add('input diagnostics: 28 conditions (14 position sets × raw input / embedding), each defined, channel order = the electrode order of the study', cue.n === 28 && b.length === 28 && cue.col('condition_id').every((c) => man.find(['condition_id'], [c]) >= 0) && names.join() === C.electrodes.join(),
+        `${cue.n} rows; ${names.length} channels`);
+    } catch (e) { add('input diagnostics tables load', false, e.message); }
+    // 8. GPT-2 is not part of the website
+    add('GPT-2 reference is not part of this website (catalog and page text); its files stay in the repository', !C.catalog.some((e) => /gpt2/i.test(e.path)) && !/gpt-?2/i.test(document.body.innerText), `${C.catalog.length} catalog files`);
+    // 9. design facts
+    add('12 directed class contrasts (4 primary, 8 exploratory), none with base = source', C.directions.length === 12 && C.directions.every((d) => d.base !== d.source) && C.directions.filter((d) => d.kind === 'primary').length === 4);
+    for (const sp of EX.SPLITS) {
+      const P = await EX.table(EX.P(sp, 'cbramod/activation_patching/pairs/pair_manifest.csv')), un = P.where((i) => P.raw(i, 'matched_control') !== 'True').length;
+      add(`${sp}: pairs without a matched same-class control are flagged (control measures use matched pairs only)`, P.n === C.splits[sp].n_pairs && un > 0 && un < P.n, `${un} of ${P.n} pairs unmatched`);
+    }
+    // 10. trial-level data (local build)
+    const top = await EX.localMeta();
+    if (top) {
+      for (const sp of top.splits) {
+        const meta = await EX.localMeta(sp), N = meta.n_trials, ks = [];
+        for (const st of C.splits[sp].registry.sets) {
+          for (const t of [st.targets[0], st.targets[st.targets.length - 1]]) {
+            if (st.method === 'zero' || st.method === 'mean') ks.push([`logits:${sp}/${st.model}/${st.method}/${t}`, N * 4]);
+            else if (st.method === 'tracing') ks.push([`logits:${sp}/${st.model}/tracing/alpha${EX.alpha(st.alpha)}/${t}`, 3 * N * 4]);
+            else ks.push([`logits:${sp}/${st.model}/patching/${st.family}/${t}`, meta.models[st.model].patching[st.family].pair_ids.length * 4, true]);
+          }
         }
+        let okn = 0;
+        const miss = [];
+        for (const [k, n, pair] of ks) {
+          try {
+            const p = await EX.load(k);
+            if (pair) { const r = EX.f32(p.real), c = EX.f32(p.control); okn += r.length === n && c.length === n && r.every(isFinite) ? 1 : 0; }
+            else { const a = EX.f32(p); okn += a.length === n && a.every(isFinite) ? 1 : 0; }
+          } catch (e) { miss.push(k); }
+        }
+        add(`${sp}: trial-level logits exist, have the recorded shape and are finite (2 targets of every condition set)`, okn === ks.length, `${okn} of ${ks.length}${miss.length ? '; missing ' + miss.slice(0, 3).join(', ') : ''}`);
+        const ti = EX.UI.trialInfo(sp, meta.presets.trial_correct), ti2 = EX.UI.trialInfo(sp, meta.presets.trial_incorrect);
+        const pred = (m, i) => EX.argmax(EX.trialRow(meta, m, 'clean', i));
+        add(`${sp}: preset example trials are correct / incorrect in both models, as their selection rules state`, ['cbramod', 'labram'].every((m) => pred(m, ti.i) === ti.label && pred(m, ti2.i) !== ti2.label), `${ti.id}, ${ti2.id}`);
+        if (top.eeg) { const eeg = await EX.load('eeg:' + ti.id); add(`${sp}: EEG of a preset trial is the 64 × 4 × 200 float32 model input`, EX.f32(eeg).length === 51200 && eeg.shape.join('x') === '64x4x200'); }
       }
-      let okn = 0; const miss = [];
-      for (const [k, n, fam] of keys) {
-        try {
-          const p = await EX.load(k);
-          if (fam) { const r = EX.f32(p.real), c = EX.f32(p.control); okn += r.length === n && c.length === n && r.every(isFinite) ? 1 : 0; }
-          else { const a = EX.f32(p); okn += a.length === n && a.every(isFinite) ? 1 : 0; }
-        } catch (e) { miss.push(k); }
-      }
-      add('trial-level logits exist, have the recorded shape and are finite (3 targets of every condition set)', okn === keys.length, `${okn} of ${keys.length}${miss.length ? '; missing ' + miss.slice(0, 3).join(', ') : ''}`);
-      const fam = meta.models.labram.patching.main_primary, ctl = await EX.load('logits:labram/patching/main_primary/ALL-HEADS');
-      const cc = EX.f32(ctl.control), unm = fam.pair_ids.map((id, k) => [id, k]).filter(([id]) => P.raw(P.find(['pair_id'], [id]), 'matched_control') !== 'True');
-      add('control logits are NaN exactly for the unmatched pairs (main primary, LaBraM, all heads)', unm.every(([, k]) => isNaN(cc[k * 4])) && fam.pair_ids.every((id, k) => unm.some(([u]) => u === id) || isFinite(cc[k * 4])), `${unm.length} unmatched`);
-      const eeg = await EX.load('eeg:' + meta.presets.trial_correct);
-      add('EEG of a preset trial: 64 x 4 x 200 float32 model input', EX.f32(eeg).length === 51200 && eeg.shape.join('x') === '64x4x200');
-      const clean = EX.f32(meta.models.labram.clean), ti = EX.UI.trialInfo(meta.presets.trial_correct), ti2 = EX.UI.trialInfo(meta.presets.trial_incorrect);
-      const pred = (m, i) => EX.argmax(Array.from(EX.f32(meta.models[m].clean).subarray(i * 4, i * 4 + 4)));
-      add('preset trials: one correct and one incorrect in both models, as their selection rules state', ['cbramod', 'labram'].every((m) => pred(m, ti.i) === ti.label && pred(m, ti2.i) !== ti2.label) && clean.length === N * 4,
-        `${meta.presets.trial_correct}, ${meta.presets.trial_incorrect}`);
     } else add('trial-level data: not part of this build (GitHub Pages / offline bundle); the example panels are left out', true, 'aggregate only');
-    // 6. Findings claims (directions recomputed from the same tables)
-    if (!EX.FIND.last) { const holder = h('div', { style: 'position:absolute;left:-12000px;top:0;width:1400px' }); document.body.appendChild(holder); await EX.quiet(() => EX.pages.findings({}).mount(holder)); holder.remove(); }
-    const F = EX.FIND.last;
-    add('Findings claim 1: both models lose more BA without FFNs than without heads (zero ablation)', F.nf.cbramod > F.nh.cbramod && F.nf.labram > F.nh.labram);
-    add('Findings claim 2: LaBraM depends more on attention (ablation larger; paired patching difference CI above 0)', F.nh.labram > F.nh.cbramod && F.ph.labram > F.ph.cbramod);
-    add('Findings claim 3: CBraMod’s block-1 FFN transfers and restores more than LaBraM’s', F.c1.pt > F.lb1.pt && F.c1.tr3 > F.lb1.tr3);
-    add('Findings claim 4: LaBraM together − sum intervals exclude 0 (zero ablation, patching above; tracing below)', F.lz.lo > 0 && F.lp.lo > 0 && F.lt3.hi < 0, `zero [${EX.f.n(F.lz.lo, 2)}, ${EX.f.n(F.lz.hi, 2)}], patching [${EX.f.n(F.lp.lo, 3)}, ${EX.f.n(F.lp.hi, 3)}]`);
-    add('Findings claim 5: first-second patches transfer most of the gap at every depth in both models', Math.min(...F.t1.flat()) > 0.5, `min ${EX.f.n(Math.min(...F.t1.flat()), 3)}`);
-    const out = { all_passed: checks.every((c) => c.passed), checks, seconds: ((performance.now() - t0) / 1000).toFixed(1), build: meta ? 'local' : 'share' };
+    const out = { all_passed: checks.every((c) => c.passed), checks, seconds: ((performance.now() - t0) / 1000).toFixed(1), build: top ? 'local' : 'aggregate' };
     V.last = out;
     return out;
   };

@@ -7,17 +7,22 @@ Zero ablation, mean ablation, causal tracing and activation patching of the fine
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
 The complete suite was then repeated once, unchanged, on the held-out test split: [Held-out test run](#held-out-test-run).
 
-**Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page website.
-Pages 01–04 are one interactive demo per intervention: click any part of either model, watch the intervention, and see what it does to
-the predictions. Page 05 gives the final findings. All 14,492 measured target conditions are reachable, including the head-group
-supplement, and a fullscreen presenter steps through each page. It replays recorded results from `results/`; nothing is recomputed.
+**Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page illustrated
+website. Pages 01–04 cover the four methods: pick a model and a component (single head, group, all heads, FFN or heads + FFN, per
+layer or network-wide). The diagram then shows the aligned runs with the intervened components in terracotta, followed by the
+recorded results, plots and every statistic. The method-specific sections cover the CBraMod input diagnostics, depth-wise residual
+restoration, pair selection, residual-position, selected-head and output-position patching. Page 05 gives the predeclared findings
+F1–F8. A **Validation / Test / Compare** switch shows the validation split, the held-out test split or both. All 14,492 target
+conditions of each split are reachable, and a fullscreen presenter steps through each page. It replays recorded results from
+`results/` and `results_test/`; nothing is recomputed. The GPT-2 reference below is not part of the website; its website version stays
+on the branch `gpt2-website`.
 
 - **GitHub Pages:** the site is the repository root, so Settings → Pages → "Deploy from a branch" → `main`, folder `/ (root)` publishes
   it as is (`.nojekyll` makes Pages serve the files unchanged).
 - **On this computer:** `python -m http.server 8000 --bind 127.0.0.1` in the repository folder, then open http://127.0.0.1:8000/.
 
 ```bash
-python explorer/build.py                  # after results/ changes: rebuilds explorer/data/core.js (tracked) + local-only extras
+python explorer/build.py                  # after results/ or results_test/ changes: rebuilds explorer/data/core.js (tracked) + local-only extras
 python explorer/build.py --share          # offline bundle for any computer: explorer/dist/cbramod-labram-explorer.zip
 python explorer/verify_explorer.py --pages   # checks what GitHub Pages serves (also: no flag = local build, --share = bundle)
 ```

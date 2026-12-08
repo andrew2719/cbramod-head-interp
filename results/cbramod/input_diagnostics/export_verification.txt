@@ -1,0 +1,11 @@
+results/cbramod/input_diagnostics/ export check (9 checks)
+
+PASS  source run complete, every notebook check passed, validation split  (33 checks, fingerprint 0b69902c3b4d5955)
+PASS  same checkpoint as the final CBraMod studies (SHA-256)  (83303323896217ad)
+PASS  same validation trials and data as the final CBraMod studies (SHA-256 of the trial IDs and of the data)  (1734 trials)
+PASS  every exported file is byte-identical to its source (SHA-256 and full comparison)  (20 files)
+PASS  every diagnostics file except raw logits and chunks exported  (20 files)
+PASS  experiment B: 28 conditions = 14 masks x {raw input, patch embedding}, training-mean replacement, 1734 trials, 19 subjects  (28 rows)
+PASS  every B condition is defined in condition_manifest.csv with its electrode / second mask  (28 definitions)
+PASS  no raw logits, arrays or chunks exported
+PASS  no other results/ file changed  (302 files outside input_diagnostics/)

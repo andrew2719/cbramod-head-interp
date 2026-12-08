@@ -1,9 +1,13 @@
-/* Charts: hand-built SVG (no runtime dependency). Every chart draws at the pixel width of its container (text stays legible),
-   keeps sign and scale, shows full-precision values on hover, can select the measured condition it shows and exports SVG / CSV. */
+/* Charts: small hand-built SVG forms (no runtime dependency) in the site's illustration style. Each chart draws at the pixel width
+   of its container, keeps sign and scale (never clips negative or >100% values: the axis extends instead), shows the recorded
+   value on hover and redraws on resize (el._render). Identity is never colour alone: validation = filled circle, test = diamond,
+   legends and labels name every series. */
 (function () {
   'use strict';
   const EX = window.EX, s = EX.s, h = EX.h, f = EX.f;
   const C = (EX.chart = {});
+  const COL = (C.COL = { val: '#34434B', test: '#5E86A3', bar: '#5E86A3', sel: '#C28D7C', selInk: '#A8634F', before: '#929DA3', after: '#C28D7C',
+    clean: '#929DA3', corrupt: '#C28D7C', restored: '#6F8A67', real: '#5E86A3', control: '#B7C0C5', grid: '#ECE9E3', axis: '#85919A', ink: '#34434B' });
 
   function niceTicks(lo, hi, n = 5) {
     if (!isFinite(lo) || !isFinite(hi)) return [0];
@@ -11,409 +15,261 @@
     const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), err = step0 / mag;
     const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
     const out = [];
-    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : +v.toPrecision(12));
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : +v.toPrecision(12));
     return out;
   }
   C.niceTicks = niceTicks;
-  function extent(vals, pad = 0.06, includeZero = true) {
-    let lo = Infinity, hi = -Infinity;
+  /** Domain covering every value (and 0), padded to nice ticks. */
+  function domain(vals, o = {}) {
+    let lo = o.min !== undefined ? o.min : Infinity, hi = o.max !== undefined ? o.max : -Infinity;
     for (const v of vals) if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    if (!isFinite(lo)) { lo = -1; hi = 1; }
-    if (includeZero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
-    const span = hi - lo || 1;
-    return [lo - pad * span, hi + pad * span];
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    if (o.zero !== false) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (lo === hi) hi = lo + 1;
+    const n = o.ticks || 5, step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), err = step0 / mag;
+    const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+    const lo2 = Math.floor(lo / step + 1e-9) * step, hi2 = Math.ceil(hi / step - 1e-9) * step;   // whole ticks around every value
+    return [lo2, hi2, niceTicks(lo2, hi2, Math.round((hi2 - lo2) / step))];
   }
-  C.extent = extent;
+  C.domain = domain;
   const lin = (d0, d1, r0, r1) => (v) => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0);
-
-  /** Container scaffold: title, subtitle, export buttons; returns {box, width}. */
-  function scaffold(el, o, render) {
+  function frame(el, render) {
     EX.clear(el);
     el.classList.add('chart');
     el._render = render;
-    if (o.title) el.appendChild(h('div', { class: 'title' }, o.title));
-    if (o.sub) el.appendChild(h('div', { class: 'sub' }, o.sub));
-    const box = h('div', { class: 'chart-body' });
-    el.appendChild(box);
-    if (o.exportName !== false) {
-      const ex = h('div', { class: 'export' },
-        h('button', { onclick: () => { const svg = box.querySelector('svg'); if (svg) EX.download((o.exportName || 'chart') + '.svg', EX.svgString(svg), 'image/svg+xml'); } }, 'SVG'),
-        o.data ? h('button', { onclick: () => { const d = o.data(); EX.download((o.exportName || 'chart') + '.csv', EX.toCSV(d.columns, d.rows)); } }, 'CSV') : null);
-      el.appendChild(ex);
-    }
-    return { box, width: Math.max(260, Math.floor(el.clientWidth || el.parentNode?.clientWidth || 640)) };
+    return Math.max(280, Math.floor(el.clientWidth || (el.parentNode && el.parentNode.clientWidth) || 560));
   }
-  function svgRoot(width, height, cls) {
-    return s('svg', { viewBox: `0 0 ${width} ${height}`, width, height, class: cls || '', role: 'img', preserveAspectRatio: 'xMinYMin meet' });
+  const root = (w, hgt, aria) => s('svg', { viewBox: `0 0 ${w} ${hgt}`, width: w, height: hgt, role: 'img', 'aria-label': aria || '' });
+  function marker(g, x, y, key, r = 4.5, extra = {}) {
+    if (key === 'test') return g.appendChild(s('rect', Object.assign({ x: x - r * 0.85, y: y - r * 0.85, width: r * 1.7, height: r * 1.7, transform: `rotate(45 ${x} ${y})`, fill: COL.test, stroke: '#FAF9F6', 'stroke-width': 1.6 }, extra)));
+    return g.appendChild(s('circle', Object.assign({ cx: x, cy: y, r, fill: key === 'val' ? COL.val : key, stroke: '#FAF9F6', 'stroke-width': 1.6 }, extra)));
   }
-  function defs(svg) {
-    const d = s('defs', {});
-    const p = s('pattern', { id: 'na-hatch', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-    p.appendChild(s('rect', { width: 5, height: 5, fill: '#F4F2ED' }));
-    p.appendChild(s('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: '#D6D2CA', 'stroke-width': 1.4 }));
-    d.appendChild(p);
-    svg.appendChild(d);
-  }
-  function legendBar(svg, x, y, w, vmax, unit, label) {
-    const g = s('g', { class: 'legend' });
-    const n = 40;
-    for (let i = 0; i < n; i++) {
-      const v = -vmax + (2 * vmax * (i + 0.5)) / n;
-      g.appendChild(s('rect', { x: x + (w * i) / n, y, width: w / n + 0.6, height: 8, fill: EX.color.diverging(v, vmax) }));
-    }
-    g.appendChild(s('text', { x, y: y + 20, 'text-anchor': 'start' }, f.s(-vmax, vmax < 1 ? 3 : vmax < 10 ? 2 : 1)));
-    g.appendChild(s('text', { x: x + w / 2, y: y + 20, 'text-anchor': 'middle' }, '0'));
-    g.appendChild(s('text', { x: x + w, y: y + 20, 'text-anchor': 'end' }, f.s(vmax, vmax < 1 ? 3 : vmax < 10 ? 2 : 1)));
-    if (label) g.appendChild(s('text', { x: x + w / 2, y: y - 4, 'text-anchor': 'middle' }, label + (unit ? ` (${unit})` : '')));
-    svg.appendChild(g);
-  }
+  C.marker = marker;
+  /** Legend row in HTML (identity never by colour alone). items: [{key:'val'|'test'|colour, label, kind:'dot'|'bar'|'line'}] */
+  C.legend = function (items) {
+    return h('div', { class: 'legend', style: 'margin:2px 0 6px' }, ...items.map((it) => h('span', { class: 'k' },
+      it.key === 'val' ? h('span', { class: 'mk val' }) : it.key === 'test' ? h('span', { class: 'mk test' }) :
+        h('span', { class: 'sw', style: `background:${it.key};${it.kind === 'line' ? 'height:3px;width:14px' : ''}` }), it.label)));
+  };
 
-  // ---- heatmap ---------------------------------------------------------------------------------------------------------
-  C.heatmap = function (el, o) {
-    const { box, width } = scaffold(el, o, () => C.heatmap(el, o));
-    const nr = o.rows.length, nc = o.cols.length;
-    const left = o.left ?? 46, top = o.colGroups ? 40 : 26, right = 8, cellH = o.cellH ?? 18, legendH = 34;
-    const cw = Math.max(8, (width - left - right) / nc);
-    const W = left + cw * nc + right, H = top + cellH * nr + legendH + 8;
-    const svg = svgRoot(W, H);
-    defs(svg);
-    let vmax = o.vmax;
-    if (!vmax) { vmax = 0; for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const v = o.value(i, j); if (isFinite(v)) vmax = Math.max(vmax, Math.abs(v)); } vmax = vmax || 1; }
-    if (o.colGroups) for (const g of o.colGroups) {
-      const x0 = left + g.from * cw, x1 = left + (g.to + 1) * cw;
-      svg.appendChild(s('line', { x1: x0 + 2, x2: x1 - 2, y1: 14, y2: 14, stroke: '#89979D' }));
-      svg.appendChild(s('text', { x: (x0 + x1) / 2, y: 10, 'text-anchor': 'middle', class: 'lbl', style: 'font-size:10.5px;fill:#47555C' }, g.label));
-    }
-    const ax = s('g', { class: 'ax' });
-    o.cols.forEach((c, j) => ax.appendChild(s('text', { x: left + (j + 0.5) * cw, y: top - 6, 'text-anchor': 'middle' }, c)));
-    o.rows.forEach((r, i) => ax.appendChild(s('text', { x: left - 6, y: top + (i + 0.5) * cellH + 3.5, 'text-anchor': 'end' }, r)));
-    svg.appendChild(ax);
+  /** Horizontal bars (one series) or dot-and-interval rows (several series, e.g. validation and test).
+      o.rows: [{label, sel, series:[{key, v, lo, hi, tip}]}] · o.fmt(v) · o.unit · o.bars (true: bars for a single series) */
+  C.rows = function (el, o) {
+    const W = frame(el, () => C.rows(el, o));
+    const rows = o.rows, nS = Math.max(...rows.map((r) => r.series.length), 1);
+    const all = rows.flatMap((r) => r.series.flatMap((x) => [x.v, x.lo, x.hi]));
+    const lw = Math.min(o.labelW || 210, W * 0.42), rpad = o.valueW !== undefined ? o.valueW : 64, rowH = o.rowH || (nS > 1 ? (o.bars ? 12 * nS + 8 : 26) : 24), top = 6, H = top + rows.length * rowH + 24;
+    const [d0, d1, ticks] = domain(all, { min: o.min, max: o.max, zero: o.zero, ticks: Math.max(2, Math.min(6, Math.floor((W - lw - rpad) / 85))) });
+    const X = lin(d0, d1, lw + 8, W - rpad);
+    const svg = root(W, H, o.aria);
     const g = s('g', {});
-    for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) {
-      const v = o.value(i, j), key = o.key ? o.key(i, j) : null;
-      const na = !isFinite(v);
-      const rect = s('rect', { x: left + j * cw, y: top + i * cellH, width: cw, height: cellH, class: 'cell' + (na ? ' na' : '') + (key && key === o.selected ? ' sel' : ''),
-        fill: na ? 'url(#na-hatch)' : EX.color.diverging(v, vmax), tabindex: na ? null : 0, 'data-key': key || '' });
-      const tip = o.tip ? o.tip(i, j) : `${o.rows[i]} · ${o.cols[j]}<br><b>${na ? 'not measured' : f.n(v, 4)}</b> ${o.unit || ''}`;
-      EX.hover(rect, tip);
-      if (!na && key && o.onClick) { rect.addEventListener('click', () => o.onClick(key, i, j)); rect.addEventListener('keydown', (e) => { if (e.key === 'Enter') o.onClick(key, i, j); }); }
-      g.appendChild(rect);
-      if (o.showValues && !na && cw >= 30 && cellH >= 15) {
-        g.appendChild(s('text', { x: left + (j + 0.5) * cw, y: top + (i + 0.5) * cellH + 3.5, 'text-anchor': 'middle', 'pointer-events': 'none',
-          style: `font-size:${Math.min(10.5, cw / 4.2)}px;fill:${EX.color.textOn(v, vmax)}` }, o.fmt ? o.fmt(v) : f.n(v, 1)));
-      }
-    }
-    if (o.vsplit) for (const j of o.vsplit) g.appendChild(s('line', { x1: left + j * cw, x2: left + j * cw, y1: top, y2: top + nr * cellH, stroke: '#FAF9F6', 'stroke-width': 3 }));
-    if (o.hsplit) for (const i of o.hsplit) g.appendChild(s('line', { x1: left, x2: left + nc * cw, y1: top + i * cellH, y2: top + i * cellH, stroke: '#FAF9F6', 'stroke-width': 3 }));
     svg.appendChild(g);
-    legendBar(svg, left, top + nr * cellH + 22, Math.min(220, nc * cw), vmax, o.unit, o.legend || '');
-    box.appendChild(svg);
-    return svg;
-  };
-
-  // ---- dots with intervals (horizontal) ---------------------------------------------------------------------------------
-  C.dots = function (el, o) {
-    const { box, width } = scaffold(el, o, () => C.dots(el, o));
-    const items = o.items, rowH = o.rowH ?? 22, labelW = Math.min(o.labelW ?? 230, width * 0.45), right = o.right ?? 70, top = 8;
-    let groups = 0, prev;
-    for (const it of items) { if (it.group !== undefined && it.group !== prev) groups++; prev = it.group; }
-    const H = top + items.length * rowH + groups * 18 + 34;
-    const svg = svgRoot(width, H);
-    const vals = items.flatMap((it) => [it.value, it.lo, it.hi]).concat((o.ref || []).map((r) => r.v));
-    const [d0, d1] = o.domain || extent(vals);
-    const x = lin(d0, d1, labelW + 6, width - right);
-    const grid = s('g', { class: 'grid' }), ax = s('g', { class: 'ax' });
-    const ticks = niceTicks(d0, d1, Math.max(3, Math.floor((width - labelW - right) / 80)));
     for (const t of ticks) {
-      grid.appendChild(s('line', { x1: x(t), x2: x(t), y1: top, y2: H - 26 }));
-      ax.appendChild(s('text', { x: x(t), y: H - 12, 'text-anchor': 'middle' }, o.tickFmt ? o.tickFmt(t) : f.n(t, Math.abs(d1 - d0) < 0.5 ? 2 : Math.abs(d1 - d0) < 5 ? 1 : 0)));
+      g.appendChild(s('line', { x1: X(t), x2: X(t), y1: top - 2, y2: H - 20, class: t === 0 ? 'zero' : 'grid' }));
+      g.appendChild(s('text', { x: X(t), y: H - 6, 'text-anchor': 'middle', class: 'tick' }, (o.tickFmt || o.fmt)(t)));
     }
-    svg.appendChild(grid);
-    if (d0 < 0 && d1 > 0) svg.appendChild(s('line', { class: 'zero', x1: x(0), x2: x(0), y1: top, y2: H - 26 }));
-    for (const r of o.ref || []) {
-      svg.appendChild(s('line', { x1: x(r.v), x2: x(r.v), y1: top, y2: H - 26, stroke: r.color || '#89979D', 'stroke-dasharray': '4 3' }));
-      svg.appendChild(s('text', { x: x(r.v) + 3, y: top + 9, class: 'lbl', style: 'font-size:10px;fill:#66737A' }, r.label));
-    }
-    if (o.xlabel) ax.appendChild(s('text', { x: (labelW + width - right) / 2, y: H - 1, 'text-anchor': 'middle', style: 'fill:#47555C' }, o.xlabel));
-    svg.appendChild(ax);
-    let y = top; prev = undefined;
-    for (const it of items) {
-      if (it.group !== undefined && it.group !== prev) {
-        svg.appendChild(s('text', { x: 0, y: y + 12, style: 'font-size:10.5px;font-weight:600;letter-spacing:.06em;fill:#66737A;text-transform:uppercase' }, it.group));
-        y += 18; prev = it.group;
-      }
-      const cy = y + rowH / 2;
-      const lab = s('text', { x: labelW, y: cy + 4, 'text-anchor': 'end', style: `font-size:12px;fill:${it.muted ? '#89979D' : '#2A363D'};${it.bold ? 'font-weight:600' : ''}` }, it.label);
-      svg.appendChild(lab);
-      const col = it.color || '#34434B';
-      if (isFinite(it.lo) && isFinite(it.hi)) svg.appendChild(s('line', { class: 'ciline', x1: x(it.lo), x2: x(it.hi), y1: cy, y2: cy, stroke: col }));
-      if (isFinite(it.value)) {
-        const mk = it.shape === 'diamond'
-          ? s('path', { d: `M${x(it.value)},${cy - 5.5}l5.5,5.5l-5.5,5.5l-5.5,-5.5z`, fill: it.hollow ? '#FAF9F6' : col, stroke: col, 'stroke-width': 1.5, class: 'dot' + (it.key && it.key === o.selected ? ' sel' : '') })
-          : s('circle', { cx: x(it.value), cy, r: 4.6, fill: it.hollow ? '#FAF9F6' : col, stroke: col, 'stroke-width': 1.5, class: 'dot' + (it.key && it.key === o.selected ? ' sel' : '') });
-        EX.hover(mk, it.tip || `<b>${EX.esc(it.label)}</b><br>${f.n(it.value, 4)} ${o.unit || ''}${isFinite(it.lo) ? `<br>95% CI ${f.ci(it.lo, it.hi, 4)}` : ''}`);
-        if (it.key && o.onClick) mk.addEventListener('click', () => o.onClick(it.key, it));
-        svg.appendChild(mk);
-        if (o.valueLabels !== false) svg.appendChild(s('text', { x: Math.min(width - 4, Math.max(x(it.hi ?? it.value), x(it.value)) + 8), y: cy + 4, style: 'font-size:11px;fill:#47555C' },
-          (o.fmt || ((v) => f.s(v, 2)))(it.value)));
-      } else {
-        svg.appendChild(s('text', { x: x(0) + 6, y: cy + 4, style: 'font-size:11px;fill:#89979D;font-style:italic' }, it.naText || 'undefined'));
-      }
-      y += rowH;
-    }
-    box.appendChild(svg);
-    return svg;
+    rows.forEach((r, i) => {
+      const y = top + i * rowH, cy = y + rowH / 2;
+      const grp = s('g', { class: 'hlrow' });
+      grp.appendChild(s('rect', { x: 0, y, width: W, height: rowH, class: 'hl' }));
+      if (r.sel) grp.appendChild(s('rect', { x: 0, y: y + 1, width: 3, height: rowH - 2, fill: COL.sel }));
+      grp.appendChild(s('text', { x: lw, y: cy + 4, 'text-anchor': 'end', class: 'lbl' + (r.sel ? ' sel' : '') }, r.label));
+      let maxX = X(0);
+      r.series.forEach((x, k) => {
+        const yy = nS > 1 ? cy + (k - (nS - 1) / 2) * (o.bars ? 12 : 8) : cy;
+        if (!isFinite(x.v)) { grp.appendChild(s('text', { x: X(0) + 6, y: yy + 4, class: 'tick' }, 'not measured')); return; }
+        if (o.bars) {
+          const bh = nS > 1 ? 10 : Math.min(16, rowH - 8), x0 = X(0), x1 = X(x.v);
+          grp.appendChild(s('rect', { x: Math.min(x0, x1), y: yy - bh / 2, width: Math.max(1.5, Math.abs(x1 - x0)), height: bh, rx: 2, fill: x.color || (r.sel ? COL.sel : COL.bar) }));
+          if (nS > 1) grp.appendChild(s('text', { x: Math.max(x0, x1) + 5, y: yy + 3.5, class: 'val', style: 'font-size:10px' }, o.fmt(x.v)));
+          maxX = Math.max(maxX, x1);
+        }
+        if (isFinite(x.lo) && isFinite(x.hi)) {
+          grp.appendChild(s('line', { x1: X(x.lo), x2: X(x.hi), y1: yy, y2: yy, class: 'ci', stroke: o.bars ? COL.ink : (x.key === 'test' ? COL.test : x.key === 'val' ? COL.val : COL.ink) }));
+          if (o.bars) [x.lo, x.hi].forEach((v) => grp.appendChild(s('line', { x1: X(v), x2: X(v), y1: yy - 4, y2: yy + 4, class: 'ci' })));
+          maxX = Math.max(maxX, X(x.hi));
+        }
+        if (!o.bars) { marker(grp, X(x.v), yy, x.key || 'val', 4.4); maxX = Math.max(maxX, X(x.v)); }
+      });
+      if (nS === 1 && isFinite(r.series[0].v) && rpad > 30) grp.appendChild(s('text', { x: Math.min(W - 4, maxX + 6), y: cy + 4, class: 'val', 'text-anchor': maxX + 6 > W - rpad + 50 ? 'end' : 'start' }, o.fmt(r.series[0].v)));
+      const tip = () => `<b>${EX.esc(r.tipLabel || r.label)}</b>` + r.series.map((x) => `<br>${x.name ? EX.esc(x.name) + ': ' : ''}${isFinite(x.v) ? o.fmt(x.v) : 'not measured'}${isFinite(x.lo) ? ` <span class="tt-k">95% CI ${o.fmt(x.lo)} to ${o.fmt(x.hi)}</span>` : ''}${x.tip ? '<br><span class="tt-k">' + x.tip + '</span>' : ''}`).join('');
+      EX.hover(grp, tip);
+      if (o.onPick && r.id) { grp.style.cursor = 'pointer'; grp.addEventListener('click', () => o.onPick(r.id)); }
+      g.appendChild(grp);
+    });
+    if (o.unitLabel) svg.appendChild(s('text', { x: W - rpad, y: H - 6, 'text-anchor': 'end', class: 'tick' }, ''));
+    el.appendChild(svg);
   };
 
-  // ---- layer profiles -------------------------------------------------------------------------------------------------------
+  /** Values over an ordered axis (layers 1-12, depths 0-12): dots with intervals joined by a thin line; several series offset. */
   C.profile = function (el, o) {
-    const { box, width } = scaffold(el, o, () => C.profile(el, o));
-    const H = o.height ?? 230, left = 48, right = 10, top = o.legend === false ? 10 : 30, bottom = 30;
-    const svg = svgRoot(width, H);
-    const nx = o.x.length;
-    const vals = o.series.flatMap((se) => [...se.values, ...(se.lo || []), ...(se.hi || [])]).concat((o.ref || []).map((r) => r.v));
-    const [d0, d1] = o.domain || extent(vals, 0.08);
-    const y = lin(d0, d1, H - bottom, top);
-    const band = (width - left - right) / nx;
-    const xc = (i) => left + (i + 0.5) * band;
-    const grid = s('g', { class: 'grid' }), ax = s('g', { class: 'ax' });
-    for (const t of niceTicks(d0, d1, 4)) {
-      grid.appendChild(s('line', { x1: left, x2: width - right, y1: y(t), y2: y(t) }));
-      ax.appendChild(s('text', { x: left - 6, y: y(t) + 3.5, 'text-anchor': 'end' }, o.tickFmt ? o.tickFmt(t) : f.n(t, Math.abs(d1 - d0) < 0.6 ? 2 : Math.abs(d1 - d0) < 6 ? 1 : 0)));
+    const W = frame(el, () => C.profile(el, o));
+    const xs = o.x, n = xs.length, H = o.height || 210, l = 46, r = o.right || 14, t = 10, b = 30;
+    const all = o.series.flatMap((sr) => sr.values.flatMap((p) => [p.v, sr.noCI ? NaN : p.lo, sr.noCI ? NaN : p.hi]));
+    const [d0, d1, ticks] = domain(all, { min: o.min, max: o.max, zero: o.zero, ticks: 4 });
+    const both = o.series.some((x) => x.key === 'test') && o.series.some((x) => x.key === 'val');
+    const X = (i) => l + ((i + 0.5) / n) * (W - l - r), Y = lin(d0, d1, H - b, t);
+    const svg = root(W, H, o.aria);
+    for (const tk of ticks) {
+      svg.appendChild(s('line', { x1: l, x2: W - r, y1: Y(tk), y2: Y(tk), class: tk === 0 ? 'zero' : 'grid' }));
+      svg.appendChild(s('text', { x: l - 6, y: Y(tk) + 3.5, 'text-anchor': 'end', class: 'tick' }, (o.tickFmt || o.fmt)(tk)));
     }
-    o.x.forEach((lab, i) => ax.appendChild(s('text', { x: xc(i), y: H - bottom + 16, 'text-anchor': 'middle' }, lab)));
-    if (o.ylabel) ax.appendChild(s('text', { x: 10, y: (top + H - bottom) / 2, transform: `rotate(-90 10 ${(top + H - bottom) / 2})`, 'text-anchor': 'middle', style: 'fill:#47555C' }, o.ylabel));
-    svg.appendChild(grid); svg.appendChild(ax);
-    if (d0 < 0 && d1 > 0) svg.appendChild(s('line', { class: 'zero', x1: left, x2: width - right, y1: y(0), y2: y(0) }));
-    for (const r of o.ref || []) {
-      svg.appendChild(s('line', { x1: left, x2: width - right, y1: y(r.v), y2: y(r.v), stroke: r.color || '#89979D', 'stroke-dasharray': '4 3' }));
-      svg.appendChild(s('text', { x: width - right - 2, y: y(r.v) - 4, 'text-anchor': 'end', style: 'font-size:10px;fill:#66737A' }, r.label));
-    }
-    const ns = o.series.length, dodge = Math.min(7, band / (ns + 2));
-    o.series.forEach((se, k) => {
-      const off = (k - (ns - 1) / 2) * dodge;
-      const pts = se.values.map((v, i) => (isFinite(v) ? [xc(i) + off, y(v)] : null));
-      let d = '', pen = false;
-      for (const p of pts) { if (!p) { pen = false; continue; } d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); pen = true; }
-      svg.appendChild(s('path', { d, fill: 'none', stroke: se.color, 'stroke-width': se.width || 1.6, 'stroke-dasharray': se.dash || null }));
-      se.values.forEach((v, i) => {
-        if (!isFinite(v)) return;
-        const cx = xc(i) + off;
-        if (se.lo && isFinite(se.lo[i])) svg.appendChild(s('line', { x1: cx, x2: cx, y1: y(se.lo[i]), y2: y(se.hi[i]), stroke: se.color, 'stroke-width': 1.1, opacity: 0.85 }));
-        const key = se.keys ? se.keys[i] : null;
-        const mk = se.marker === 'square' ? s('rect', { x: cx - 3.6, y: y(v) - 3.6, width: 7.2, height: 7.2, fill: se.hollow ? '#FAF9F6' : se.color, stroke: se.color, 'stroke-width': 1.4 })
-          : se.marker === 'diamond' ? s('path', { d: `M${cx},${y(v) - 4.6}l4.6,4.6l-4.6,4.6l-4.6,-4.6z`, fill: se.hollow ? '#FAF9F6' : se.color, stroke: se.color, 'stroke-width': 1.4 })
-          : s('circle', { cx, cy: y(v), r: 3.6, fill: se.hollow ? '#FAF9F6' : se.color, stroke: se.color, 'stroke-width': 1.4 });
-        mk.setAttribute('class', 'dot' + (key && key === o.selected ? ' sel' : ''));
-        EX.hover(mk, `<b>${EX.esc(se.name)}</b> · ${o.x[i]}<br>${f.n(v, 4)} ${o.unit || ''}${se.lo && isFinite(se.lo[i]) ? `<br>95% CI ${f.ci(se.lo[i], se.hi[i], 4)}` : ''}${key ? `<br><span class="tt-k">${EX.esc(key)}</span>` : ''}`);
-        if (key && o.onClick) mk.addEventListener('click', () => o.onClick(key));
-        svg.appendChild(mk);
+    xs.forEach((x, i) => {
+      if (o.sel === i) svg.appendChild(s('rect', { x: X(i) - (W - l - r) / n / 2, y: t, width: (W - l - r) / n, height: H - b - t, fill: '#F6EEEA' }));
+      if (o.xEvery && i % o.xEvery && i !== n - 1 && o.sel !== i) return;
+      svg.appendChild(s('text', { x: X(i), y: H - b + 15, 'text-anchor': 'middle', class: 'tick' + (o.sel === i ? ' sel' : ''), style: o.sel === i ? 'font-weight:650;fill:#34434B' : '' }, x));
+    });
+    if (o.xlabel) svg.appendChild(s('text', { x: W - r, y: H - 2, 'text-anchor': 'end', class: 'tick' }, o.xlabel));
+    const nS = o.series.length;
+    o.series.forEach((sr, k) => {
+      const off = both ? (sr.key === 'test' ? 1 : -1) * Math.min(4, (W - l - r) / n / 6) : 0;
+      const pts = sr.values.map((p, i) => [X(i) + off, p.v]).filter(([, v]) => isFinite(v));
+      if (pts.length > 1 && sr.line !== false) svg.appendChild(s('path', { d: pts.map(([x, v], j) => `${j ? 'L' : 'M'}${x.toFixed(1)},${Y(v).toFixed(1)}`).join(''), fill: 'none', stroke: sr.color || (sr.key === 'test' ? COL.test : COL.val), 'stroke-width': sr.faint ? 1.2 : 1.6, opacity: sr.faint ? 0.6 : 0.85 }));
+      sr.values.forEach((p, i) => {
+        if (!isFinite(p.v)) return;
+        const x = X(i) + off, g = s('g', {});
+        if (isFinite(p.lo) && isFinite(p.hi) && !sr.noCI) g.appendChild(s('line', { x1: x, x2: x, y1: Y(p.lo), y2: Y(p.hi), stroke: sr.key === 'test' ? COL.test : COL.val, 'stroke-width': 1.2, opacity: 0.75 }));
+        const selPt = o.sel === i && sr.markSel !== false;
+        if (sr.key === 'test') marker(g, x, Y(p.v), 'test', selPt ? 5 : 3.8);
+        else marker(g, x, Y(p.v), selPt && nS === 1 ? COL.sel : (sr.color || COL.val), selPt ? 5 : 3.6);
+        g.appendChild(s('circle', { cx: x, cy: Y(p.v), r: 9, fill: 'transparent' }));
+        EX.hover(g, () => `<b>${EX.esc(sr.name || '')}${sr.name ? ' · ' : ''}${EX.esc(o.xName ? o.xName(i) : String(xs[i]))}</b><br>${o.fmt(p.v)}${isFinite(p.lo) ? ` <span class="tt-k">95% CI ${o.fmt(p.lo)} to ${o.fmt(p.hi)}</span>` : ''}`);
+        if (o.onPick) { g.style.cursor = 'pointer'; g.addEventListener('click', () => o.onPick(i)); }
+        svg.appendChild(g);
       });
+      if (sr.endLabel && pts.length) { const [x, v] = pts[pts.length - 1]; svg.appendChild(s('text', { x: x + 6, y: Y(v) + 3.5, class: 'tick', style: 'fill:#56656C' }, sr.endLabel)); }
     });
-    if (o.legend !== false) {
-      let lx = left;
-      o.series.forEach((se) => {
-        const g = s('g', {});
-        g.appendChild(s('line', { x1: lx, x2: lx + 16, y1: 10, y2: 10, stroke: se.color, 'stroke-width': 2, 'stroke-dasharray': se.dash || null }));
-        const t = s('text', { x: lx + 20, y: 13.5, style: 'font-size:11px;fill:#47555C' }, se.name);
-        g.appendChild(t); svg.appendChild(g);
-        lx += 30 + se.name.length * 5.8;
-      });
+    el.appendChild(svg);
+  };
+
+  /** Heatmap grid. o.rows / o.cols: labels; o.value(i, j) -> number; o.color(v) -> fill; o.sel {i, j} or {row} / {col}. */
+  C.grid = function (el, o) {
+    const W = frame(el, () => C.grid(el, o));
+    const nr = o.rows.length, nc = o.cols.length, lw = o.labelW || 46, top = o.top || 18, gap = o.gap === undefined ? 1 : o.gap;
+    const cw = Math.max(4, Math.min(o.maxCell || 46, (W - lw - 8) / nc)), ch = o.cellH || Math.min(o.maxCell || 46, Math.max(10, cw * (o.aspect || 0.62)));
+    const H = top + nr * ch + (o.bottom || 6);
+    const svg = root(Math.max(W, lw + nc * cw + 8), H, o.aria);
+    o.cols.forEach((c, j) => { if (!o.colEvery || j % o.colEvery === 0 || (o.sel && o.sel.col === j)) svg.appendChild(s('text', { x: lw + j * cw + cw / 2, y: top - 5, 'text-anchor': 'middle', class: 'tick' }, c)); });
+    o.rows.forEach((r, i) => { if (!o.rowEvery || i % o.rowEvery === 0 || (o.sel && o.sel.row === i)) svg.appendChild(s('text', { x: lw - 5, y: top + i * ch + ch / 2 + 3.5, 'text-anchor': 'end', class: 'tick' }, r)); });
+    for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) {
+      const v = o.value(i, j), g = s('g', {});
+      g.appendChild(s('rect', { x: lw + j * cw + gap / 2, y: top + i * ch + gap / 2, width: cw - gap, height: ch - gap, fill: isFinite(v) ? o.color(v) : '#F1EFEA', rx: Math.min(2, cw / 6) }));
+      if (o.text && cw > 30 && isFinite(v)) g.appendChild(s('text', { x: lw + j * cw + cw / 2, y: top + i * ch + ch / 2 + 3.5, 'text-anchor': 'middle', style: `font-size:10.5px;fill:${o.textColor ? o.textColor(v) : '#34434B'}` }, o.text(v)));
+      EX.hover(g, () => o.tip(i, j, v));
+      if (o.onPick) { g.style.cursor = 'pointer'; g.addEventListener('click', () => o.onPick(i, j)); }
+      svg.appendChild(g);
     }
-    box.appendChild(svg);
-    return svg;
+    const sel = o.sel || {};
+    const ring = (x, y, w, hh) => svg.appendChild(s('rect', { x, y, width: w, height: hh, fill: 'none', stroke: '#34434B', 'stroke-width': 1.8, rx: 2, 'pointer-events': 'none' }));
+    if (sel.i !== undefined && sel.j !== undefined) ring(lw + sel.j * cw, top + sel.i * ch, cw, ch);
+    if (sel.row !== undefined) ring(lw, top + sel.row * ch, nc * cw, ch);
+    if (sel.col !== undefined) ring(lw + sel.col * cw, top, cw, nr * ch);
+    if (sel.all) ring(lw, top, nc * cw, nr * ch);
+    el.appendChild(svg);
   };
 
-  // ---- logits of one trial / pair -------------------------------------------------------------------------------------------
-  C.logits = function (el, o) {
-    const { box, width } = scaffold(el, Object.assign({ exportName: o.exportName || 'logits' }, o), () => C.logits(el, o));
-    const runs = o.runs, k = runs.length, rowH = 12 * k + 12, left = 82;
-    const preds = runs.map((r) => (r.values ? EX.argmax(Array.from(r.values)) : -1));
-    // legend items wrap onto further rows instead of running past the edge
-    const leg = []; let lx = left, ly = 11.5;
-    runs.forEach((r) => { const w = 30 + r.name.length * 5.9; if (lx + w > width - 4 && lx > left) { lx = left; ly += 15; } leg.push({ r, x: lx, y: ly }); lx += w; });
-    const top = ly + 9;
-    // reserve room for the value labels so negative labels never run into the class names
-    const label = (v, ri, ci) => f.n(v, 2) + (preds[ri] === ci ? ' ← pred' : '');
-    let padL = 0, padR = 14;
-    runs.forEach((r, ri) => { if (r.values) Array.from(r.values).forEach((v, ci) => { const w = label(v, ri, ci).length * 5.8 + 8; if (v < 0) padL = Math.max(padL, w); else padR = Math.max(padR, w); }); });
-    const H = top + rowH * 4 + 26;
-    const svg = svgRoot(width, H);
-    const vals = runs.flatMap((r) => (r.values ? Array.from(r.values) : []));
-    const [d0, d1] = extent(vals, 0.1);
-    const x = lin(d0, d1, left + padL, width - padR);
-    const grid = s('g', { class: 'grid' }), ax = s('g', { class: 'ax' });
-    for (const t of niceTicks(d0, d1, 5)) { grid.appendChild(s('line', { x1: x(t), x2: x(t), y1: top - 4, y2: H - 22 })); ax.appendChild(s('text', { x: x(t), y: H - 8, 'text-anchor': 'middle' }, f.n(t, 0))); }
-    svg.appendChild(grid); svg.appendChild(ax);
-    svg.appendChild(s('line', { class: 'zero', x1: x(0), x2: x(0), y1: top - 4, y2: H - 22 }));
-    leg.forEach(({ r, x: gx, y: gy }) => {
-      svg.appendChild(s('rect', { x: gx, y: gy - 8.5, width: 12, height: 9, fill: r.color, stroke: r.stroke || 'none', 'stroke-dasharray': r.dash || null }));
-      svg.appendChild(s('text', { x: gx + 16, y: gy, style: 'font-size:11px;fill:#47555C' }, r.name));
-    });
-    o.classes.forEach((c, ci) => {
-      const y0 = top + ci * rowH + 4;
-      const truth = ci === o.truth;
-      svg.appendChild(s('text', { x: left - 8, y: y0 + (k * 12) / 2 + 4, 'text-anchor': 'end', style: `font-size:12px;fill:#2A363D;${truth ? 'font-weight:700' : ''}` }, c + (truth ? ' ◀' : '')));
-      runs.forEach((r, ri) => {
-        if (!r.values) return;
-        const v = r.values[ci], y = y0 + ri * 12;
-        const x0 = Math.min(x(0), x(v)), w = Math.abs(x(v) - x(0));
-        const bar = s('rect', { x: x0, y, width: Math.max(0.8, w), height: 10, fill: r.color, stroke: r.stroke || 'none', 'stroke-width': 1, 'stroke-dasharray': r.dash || null, class: 'logit-bar' });
-        EX.hover(bar, `<b>${EX.esc(r.name)}</b> · ${c}<br>logit ${f.n(v, 5)}${preds[ri] === ci ? '<br>predicted class' : ''}`);
-        svg.appendChild(bar);
-        svg.appendChild(s('text', { x: v >= 0 ? x(v) + 4 : x(v) - 4, y: y + 8.5, 'text-anchor': v >= 0 ? 'start' : 'end', style: `font-size:10.5px;fill:#47555C;${preds[ri] === ci ? 'font-weight:700' : ''}` },
-          label(v, ri, ci)));
-      });
-    });
-    box.appendChild(svg);
-    return svg;
-  };
-
-  // ---- confusion matrix (row-normalised) ------------------------------------------------------------------------------------
-  C.confusion = function (el, o) {
-    const { box, width } = scaffold(el, Object.assign({ exportName: false }, o), () => C.confusion(el, o));
-    const n = 4, left = 64, top = 16, size = Math.min(34, (width - left - 8) / n), H = top + size * n + 30;
-    const svg = svgRoot(width, H);
-    const counts = o.counts;
-    for (let i = 0; i < n; i++) {
-      const tot = counts.slice(i * n, i * n + n).reduce((a, b) => a + b, 0);
-      svg.appendChild(s('text', { x: left - 6, y: top + (i + 0.5) * size + 4, 'text-anchor': 'end', style: 'font-size:11px;fill:#47555C' }, o.classes[i]));
-      for (let j = 0; j < n; j++) {
-        const c = counts[i * n + j], p = tot ? c / tot : NaN;
-        const r = s('rect', { x: left + j * size, y: top + i * size, width: size, height: size, fill: EX.color.seq(p), stroke: '#FAF9F6' });
-        EX.hover(r, `true ${o.classes[i]} → predicted ${o.classes[j]}<br><b>${c}</b> trials (${f.pct(p)} of the row)`);
-        svg.appendChild(r);
-        svg.appendChild(s('text', { x: left + (j + 0.5) * size, y: top + (i + 0.5) * size + 4, 'text-anchor': 'middle', 'pointer-events': 'none', style: `font-size:10px;fill:${p > 0.55 ? '#fff' : '#2A363D'}` }, f.n(100 * p, 0)));
-      }
-    }
-    o.classes.forEach((c, j) => svg.appendChild(s('text', { x: left + (j + 0.5) * size, y: top + n * size + 13, 'text-anchor': 'middle', style: 'font-size:10px;fill:#66737A' }, c.split(' ')[0])));
-    svg.appendChild(s('text', { x: left + (n * size) / 2, y: top + n * size + 26, 'text-anchor': 'middle', style: 'font-size:10px;fill:#89979D' }, 'predicted (row %)'));
-    box.appendChild(svg);
-    return svg;
-  };
-
-  // ---- subject-level dots ----------------------------------------------------------------------------------------------------
-  C.subjects = function (el, o) {
-    const { box, width } = scaffold(el, o, () => C.subjects(el, o));
-    const n = o.subjects.length, left = 44, right = 10, top = 10, H = o.height ?? 170, bottom = 34;
-    const svg = svgRoot(width, H);
-    const vals = [...o.values, o.lo, o.hi].filter(isFinite);
-    const [d0, d1] = extent(vals, 0.1);
-    const y = lin(d0, d1, H - bottom, top);
-    const band = (width - left - right) / n;
-    const grid = s('g', { class: 'grid' }), ax = s('g', { class: 'ax' });
-    for (const t of niceTicks(d0, d1, 4)) { grid.appendChild(s('line', { x1: left, x2: width - right, y1: y(t), y2: y(t) })); ax.appendChild(s('text', { x: left - 6, y: y(t) + 3.5, 'text-anchor': 'end' }, f.n(t, Math.abs(d1 - d0) < 1 ? 2 : 1))); }
-    svg.appendChild(grid); svg.appendChild(ax);
-    if (d0 < 0 && d1 > 0) svg.appendChild(s('line', { class: 'zero', x1: left, x2: width - right, y1: y(0), y2: y(0) }));
-    if (isFinite(o.lo)) svg.appendChild(s('rect', { x: left, width: width - left - right, y: y(o.hi), height: Math.max(1, y(o.lo) - y(o.hi)), fill: '#C6D6DF', opacity: 0.45 }));
-    if (isFinite(o.mean)) {
-      svg.appendChild(s('line', { x1: left, x2: width - right, y1: y(o.mean), y2: y(o.mean), stroke: '#3A5D77', 'stroke-width': 1.4 }));
-      svg.appendChild(s('text', { x: width - right - 2, y: y(o.mean) - 4, 'text-anchor': 'end', style: 'font-size:10.5px;fill:#3A5D77' }, `subject mean ${f.s(o.mean, 2)}${isFinite(o.lo) ? ' ' + f.ci(o.lo, o.hi, 2) : ''}`));
-    }
-    o.subjects.forEach((sub, i) => {
-      const v = o.values[i], cx = left + (i + 0.5) * band;
-      ax.appendChild(s('text', { x: cx, y: H - bottom + 12, 'text-anchor': 'middle', style: 'font-size:9.5px' }, sub.replace('S0', '')));
-      if (!isFinite(v)) return;
-      const c = s('circle', { cx, cy: y(v), r: 4, fill: v >= 0 ? '#B0705C' : '#4F7290', stroke: '#FAF9F6' });
-      EX.hover(c, `${sub}<br><b>${f.n(v, 4)}</b> ${o.unit || ''}${o.extra ? '<br>' + o.extra(i) : ''}`);
-      svg.appendChild(c);
-    });
-    if (o.ylabel) svg.appendChild(s('text', { x: left, y: H - 4, style: 'font-size:10.5px;fill:#66737A' }, o.ylabel));
-    box.appendChild(svg);
-    return svg;
-  };
-
-  // ---- EEG traces (actual model input) --------------------------------------------------------------------------------------
-  C.eeg = function (el, o) {
-    const { box, width } = scaffold(el, Object.assign({ exportName: o.exportName || 'eeg' }, o), () => C.eeg(el, o));
-    const chans = o.channels, nC = chans.length, left = 46, right = 8, top = 16, laneH = o.laneH ?? (nC > 12 ? 14 : nC > 4 ? 26 : 44);
-    const note = '4 s · 200 Hz · preprocessed model input × 100 = µV', narrow = width - left - right - 30 < note.length * 5.3, bottom = narrow ? 36 : 24;
-    const pw = (width - left - right) / 4, plabel = (k) => (pw >= 90 ? `patch ${k + 1} · ${k}–${k + 1} s` : pw >= 34 ? `${k}–${k + 1} s` : `${k + 1}`);
-    const H = top + nC * laneH + bottom;
-    const svg = svgRoot(width, H);
-    const data = o.data, T = 800, uv = 100;                                     // model input = microvolts / 100
-    let amp = 0;
-    for (const c of chans) for (let t = 0; t < T; t++) amp = Math.max(amp, Math.abs(data[c * T + t] * uv));
-    const scale = (laneH * (nC > 12 ? 0.9 : 0.55)) / (o.robust ? o.robust : amp || 1);
-    const x = lin(0, T - 1, left, width - right);
-    for (let k = 1; k < 4; k++) svg.appendChild(s('line', { x1: x(k * 200 - 0.5), x2: x(k * 200 - 0.5), y1: top - 6, y2: H - bottom, stroke: '#CFCCC4', 'stroke-dasharray': '3 3' }));
-    for (let k = 0; k < 4; k++) svg.appendChild(s('text', { x: x(k * 200 + 100), y: top - 4, 'text-anchor': 'middle', style: 'font-size:10px;fill:#89979D' }, plabel(k)));
-    chans.forEach((c, i) => {
-      const cy = top + (i + 0.5) * laneH;
-      let d = '';
-      for (let t = 0; t < T; t++) d += (t ? 'L' : 'M') + x(t).toFixed(1) + ',' + (cy - data[c * T + t] * uv * scale).toFixed(1);
-      svg.appendChild(s('path', { d, fill: 'none', stroke: o.color || '#34434B', 'stroke-width': nC > 12 ? 0.6 : 0.9 }));
-      svg.appendChild(s('text', { x: left - 6, y: cy + 3.5, 'text-anchor': 'end', style: `font-size:${nC > 20 ? 8 : 10.5}px;fill:#47555C` }, o.names[c]));
-    });
-    const bar = Math.pow(10, Math.floor(Math.log10(Math.max(1e-6, (laneH * 0.45) / scale))));
-    svg.appendChild(s('line', { x1: width - right - 2, x2: width - right - 2, y1: H - bottom - bar * scale, y2: H - bottom, stroke: '#2A363D', 'stroke-width': 1.5 }));
-    svg.appendChild(s('text', { x: width - right - 6, y: H - bottom - (bar * scale) / 2 + 3, 'text-anchor': 'end', style: 'font-size:10px;fill:#47555C' }, `${bar} µV`));
-    const yb = H - bottom + 18;
-    svg.appendChild(s('text', { x: left, y: yb, style: 'font-size:10px;fill:#89979D' }, '0 s'));
-    if (narrow) {
-      svg.appendChild(s('text', { x: width - right, y: yb, 'text-anchor': 'end', style: 'font-size:10px;fill:#89979D' }, '4 s · 200 Hz'));
-      svg.appendChild(s('text', { x: width - right, y: yb + 12, 'text-anchor': 'end', style: 'font-size:10px;fill:#89979D' }, 'model input × 100 = µV'));
-    } else svg.appendChild(s('text', { x: width - right, y: yb, 'text-anchor': 'end', style: 'font-size:10px;fill:#89979D' }, note));
-    box.appendChild(svg);
-    return svg;
-  };
-
-  // ---- matrix (actual tensors, e.g. a stored training mean) --------------------------------------------------------------------
-  C.matrix = function (el, o) {
-    const { box, width } = scaffold(el, Object.assign({ exportName: o.exportName || 'tensor' }, o), () => C.matrix(el, o));
-    const { rows, cols } = o, left = 40, top = 8, right = 8, H = o.height ?? 150, bottom = 30;
-    const cw = (width - left - right) / cols, ch = (H - top - bottom) / rows;
-    const canvas = h('canvas', { width: cols, height: rows, style: `position:absolute;left:${left}px;top:${top + (o.title ? 18 : 0) + (o.sub ? 18 : 0)}px;width:${cw * cols}px;height:${ch * rows}px;image-rendering:pixelated` });
-    const ctx = canvas.getContext('2d'), img = ctx.createImageData(cols, rows);
-    let vmax = 0;
-    for (let i = 0; i < rows * cols; i++) vmax = Math.max(vmax, Math.abs(o.value(Math.floor(i / cols), i % cols)));
-    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-      const m = EX.color.diverging(o.value(i, j), vmax).match(/\d+/g).map(Number), k = 4 * (i * cols + j);
-      img.data[k] = m[0]; img.data[k + 1] = m[1]; img.data[k + 2] = m[2]; img.data[k + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    const svg = svgRoot(width, H);
-    svg.appendChild(s('rect', { x: left, y: top, width: cw * cols, height: ch * rows, fill: 'none', stroke: '#CFCCC4' }));
-    svg.appendChild(s('text', { x: left, y: H - 14, style: 'font-size:10px;fill:#66737A' }, o.xlabel || ''));
-    svg.appendChild(s('text', { x: 4, y: top + (ch * rows) / 2, style: 'font-size:10px;fill:#66737A', transform: `rotate(-90 10 ${top + (ch * rows) / 2})` }, o.ylabel || ''));
-    svg.appendChild(s('text', { x: width - right, y: H - 14, 'text-anchor': 'end', style: 'font-size:10px;fill:#66737A' }, `range ±${f.n(vmax, 3)}`));
-    const hit = s('rect', { x: left, y: top, width: cw * cols, height: ch * rows, fill: 'transparent' });
-    hit.addEventListener('mousemove', (e) => {
-      const r = hit.getBoundingClientRect(), j = Math.floor(((e.clientX - r.left) / r.width) * cols), i = Math.floor(((e.clientY - r.top) / r.height) * rows);
-      if (i >= 0 && i < rows && j >= 0 && j < cols) EX.tip.show(e, `${o.rowName ? o.rowName(i) : 'row ' + i} · ${o.colName ? o.colName(j) : 'col ' + j}<br><b>${f.n(o.value(i, j), 6)}</b>`);
-    });
-    hit.addEventListener('mouseleave', EX.tip.hide);
-    svg.appendChild(hit);
-    const wrap = h('div', { style: 'position:relative' }, svg, canvas);
-    box.appendChild(wrap);
-    return svg;
-  };
-
-  // ---- distribution strip (e.g. every single head of one model) ---------------------------------------------------------------
+  /** Per-subject effects: one dot per subject, subject mean and its 95% CI. */
   C.strip = function (el, o) {
-    const { box, width } = scaffold(el, o, () => C.strip(el, o));
-    const left = 10, right = 10, H = o.height ?? 64, cy = 26;
-    const svg = svgRoot(width, H);
-    const [d0, d1] = o.domain || extent(o.items.map((it) => it.value), 0.06);
-    const x = lin(d0, d1, left, width - right);
-    const ax = s('g', { class: 'ax' });
-    for (const t of niceTicks(d0, d1, 6)) ax.appendChild(s('text', { x: x(t), y: H - 6, 'text-anchor': 'middle' }, f.n(t, Math.abs(d1 - d0) < 2 ? 2 : 1)));
-    svg.appendChild(ax);
-    svg.appendChild(s('line', { x1: left, x2: width - right, y1: cy, y2: cy, stroke: '#E3E0D9' }));
-    if (d0 < 0 && d1 > 0) svg.appendChild(s('line', { class: 'zero', x1: x(0), x2: x(0), y1: cy - 14, y2: cy + 14 }));
-    o.items.forEach((it, i) => {
-      if (!isFinite(it.value)) return;
-      const sel = it.key === o.selected;
-      const jit = ((i * 7919) % 17) / 17 - 0.5;
-      const c = s('circle', { cx: x(it.value), cy: cy + jit * 16, r: sel ? 5.5 : 3, fill: sel ? '#3A5D77' : it.color || '#89979D', opacity: sel ? 1 : 0.7, stroke: sel ? '#FAF9F6' : 'none', class: 'dot' });
-      EX.hover(c, `<b>${EX.esc(it.label)}</b><br>${f.n(it.value, 4)} ${o.unit || ''}${it.rank ? `<br>rank ${it.rank} of ${o.items.length}` : ''}`);
-      if (it.key && o.onClick) c.addEventListener('click', () => o.onClick(it.key));
-      svg.appendChild(c);
+    const W = frame(el, () => C.strip(el, o));
+    const groups = o.groups, H = 22 + groups.length * 40 + 8, lw = o.labelW || 78;
+    const all = groups.flatMap((g) => g.points.map((p) => p.v).concat([g.lo, g.hi]));
+    const [d0, d1, ticks] = domain(all, { zero: true, ticks: Math.max(2, Math.min(6, Math.floor((W - lw) / 80))) });
+    const X = lin(d0, d1, lw + 8, W - 14);
+    const svg = root(W, H, o.aria);
+    for (const t of ticks) {
+      svg.appendChild(s('line', { x1: X(t), x2: X(t), y1: 4, y2: H - 22, class: t === 0 ? 'zero' : 'grid' }));
+      svg.appendChild(s('text', { x: X(t), y: H - 7, 'text-anchor': 'middle', class: 'tick' }, o.fmt(t)));
+    }
+    groups.forEach((g, k) => {
+      const cy = 20 + k * 40, key = g.key || 'val';
+      svg.appendChild(s('text', { x: lw, y: cy + 4, 'text-anchor': 'end', class: 'lbl' }, g.label));
+      g.points.forEach((p, i) => {
+        const jitter = ((i * 37) % 11 - 5) * 1.3, gg = s('g', {});
+        gg.appendChild(s('circle', { cx: X(p.v), cy: cy + jitter, r: 3.4, fill: key === 'test' ? COL.test : '#8E9AA0', opacity: 0.75 }));
+        EX.hover(gg, () => `<b>${EX.esc(p.subject)}</b><br>${o.fmt(p.v)}${p.n ? ` <span class="tt-k">(${p.n} trials)</span>` : ''}`);
+        svg.appendChild(gg);
+      });
+      if (isFinite(g.lo)) svg.appendChild(s('line', { x1: X(g.lo), x2: X(g.hi), y1: cy + 13, y2: cy + 13, stroke: key === 'test' ? COL.test : COL.val, 'stroke-width': 1.6 }));
+      if (isFinite(g.mean)) marker(svg, X(g.mean), cy + 13, key, 4.4);
     });
-    box.appendChild(svg);
-    return svg;
+    el.appendChild(svg);
   };
 
-  // re-render on resize
-  window.addEventListener('resize', EX.debounce(() => EX.$$('.chart').forEach((el) => el.isConnected && el._render && el._render()), 200));
+  /** Agreement scatter: validation (x) against test (y) for every condition of a family, y = x line, selected point ringed. */
+  C.scatter = function (el, o) {
+    const W = frame(el, () => C.scatter(el, o));
+    const size = Math.min(W, o.max || 340), H = size, l = 44, b = 30, t = 8, r = 10;
+    const all = o.points.flatMap((p) => [p.x, p.y]);
+    const [d0, d1, ticks] = domain(all, { zero: true, ticks: 4 });
+    const X = lin(d0, d1, l, size - r), Y = lin(d0, d1, H - b, t);
+    const svg = root(size, H, o.aria);
+    for (const tk of ticks) {
+      svg.appendChild(s('line', { x1: X(tk), x2: X(tk), y1: t, y2: H - b, class: tk === 0 ? 'zero' : 'grid' }));
+      svg.appendChild(s('line', { x1: l, x2: size - r, y1: Y(tk), y2: Y(tk), class: tk === 0 ? 'zero' : 'grid' }));
+      svg.appendChild(s('text', { x: X(tk), y: H - b + 14, 'text-anchor': 'middle', class: 'tick' }, o.fmt(tk)));
+      svg.appendChild(s('text', { x: l - 5, y: Y(tk) + 3.5, 'text-anchor': 'end', class: 'tick' }, o.fmt(tk)));
+    }
+    svg.appendChild(s('line', { x1: X(d0), y1: Y(d0), x2: X(d1), y2: Y(d1), stroke: '#B7C0C5', 'stroke-dasharray': '4 3' }));
+    svg.appendChild(s('text', { x: (l + size - r) / 2, y: H - 2, 'text-anchor': 'middle', class: 'tick' }, 'validation'));
+    svg.appendChild(s('text', { x: 10, y: (t + H - b) / 2, 'text-anchor': 'middle', class: 'tick', transform: `rotate(-90 10 ${(t + H - b) / 2})` }, 'test'));
+    let selP = null;
+    for (const p of o.points) {
+      if (!isFinite(p.x) || !isFinite(p.y)) continue;
+      if (p.sel) { selP = p; continue; }
+      const g = s('g', {});
+      g.appendChild(s('circle', { cx: X(p.x), cy: Y(p.y), r: o.points.length > 400 ? 2 : 3, fill: p.both ? '#5E86A3' : '#A9B3B8', opacity: o.points.length > 400 ? 0.45 : 0.7 }));
+      if (o.points.length <= 400) EX.hover(g, () => `<b>${EX.esc(p.label)}</b><br>validation ${o.fmt(p.x)} · test ${o.fmt(p.y)}`);
+      if (o.onPick && p.id) { g.style.cursor = 'pointer'; g.addEventListener('click', () => o.onPick(p.id)); }
+      svg.appendChild(g);
+    }
+    if (selP) {
+      const g = s('g', {});
+      g.appendChild(s('circle', { cx: X(selP.x), cy: Y(selP.y), r: 6.5, fill: COL.sel, stroke: '#34434B', 'stroke-width': 1.5 }));
+      EX.hover(g, () => `<b>${EX.esc(selP.label)}</b> (selected)<br>validation ${o.fmt(selP.x)} · test ${o.fmt(selP.y)}`);
+      svg.appendChild(g);
+    }
+    el.appendChild(svg);
+  };
+
+  /** Grouped bars per class: e.g. before / after, or clean / noisy / restored recall. o.groups: [{label, bars:[{name, v, color}]}] */
+  C.groupBars = function (el, o) {
+    const W = frame(el, () => C.groupBars(el, o));
+    const nG = o.groups.length, nB = o.groups[0].bars.length, H = o.height || 170, l = 40, b = 34, t = 8, r = 6;
+    const [d0, d1, ticks] = domain(o.groups.flatMap((g) => g.bars.map((x) => x.v)), { min: o.min, max: o.max, zero: true, ticks: 4 });
+    const Y = lin(d0, d1, H - b, t), gw = (W - l - r) / nG, bw = Math.min(22, (gw - 14) / nB);
+    const svg = root(W, H, o.aria);
+    for (const tk of ticks) {
+      svg.appendChild(s('line', { x1: l, x2: W - r, y1: Y(tk), y2: Y(tk), class: tk === 0 ? 'zero' : 'grid' }));
+      svg.appendChild(s('text', { x: l - 6, y: Y(tk) + 3.5, 'text-anchor': 'end', class: 'tick' }, o.tickFmt(tk)));
+    }
+    o.groups.forEach((g, i) => {
+      const x0 = l + i * gw + (gw - nB * (bw + 2)) / 2;
+      g.bars.forEach((x, k) => {
+        if (!isFinite(x.v)) return;
+        const gg = s('g', {}), y0 = Y(0), y1 = Y(x.v);
+        gg.appendChild(s('rect', { x: x0 + k * (bw + 2), y: Math.min(y0, y1), width: bw, height: Math.max(1, Math.abs(y1 - y0)), rx: 2, fill: x.color }));
+        EX.hover(gg, () => `<b>${EX.esc(g.label)} · ${EX.esc(x.name)}</b><br>${o.fmt(x.v)}`);
+        svg.appendChild(gg);
+      });
+      svg.appendChild(s('text', { x: l + i * gw + gw / 2, y: H - b + 15, 'text-anchor': 'middle', class: 'tick' }, g.label));
+    });
+    el.appendChild(svg);
+  };
+
+  /** Diverging colour (positive = terracotta, negative = slate, 0 = paper); sequential slate. */
+  const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  const mix = (a, b, t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
+  const PAPER = hex('#F4F2ED'), POS = hex('#A8634F'), POS2 = hex('#DDB9AC'), NEG = hex('#4E7089'), NEG2 = hex('#B5C7D4');
+  C.div = function (v, vmax) {
+    if (!isFinite(v)) return '#F1EFEA';
+    const t = Math.max(-1, Math.min(1, v / (vmax || 1))), a = Math.abs(t);
+    const [lo, hi] = t < 0 ? [NEG2, NEG] : [POS2, POS];
+    return a < 0.5 ? mix(PAPER, lo, a / 0.5) : mix(lo, hi, (a - 0.5) / 0.5);
+  };
+  C.seq = (t) => mix(PAPER, hex('#3E5F77'), Math.max(0, Math.min(1, t)));
+  C.inkOn = (v, vmax) => (Math.abs(v / (vmax || 1)) > 0.62 ? '#FFFFFF' : '#34434B');
+  C.rampCSS = (vmax, neg) => `linear-gradient(90deg, ${neg ? C.div(-vmax, vmax) + ', ' : ''}${C.div(0, vmax)}, ${C.div(vmax / 2, vmax)}, ${C.div(vmax, vmax)})`;
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => EX.$$('.chart').forEach((el) => el._render && el.isConnected && el._render()), 160); });
 })();

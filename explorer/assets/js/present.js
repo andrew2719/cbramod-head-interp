@@ -1,41 +1,44 @@
-/* Presenter: the live page in fullscreen, stepped through a short script. Each step sets the demo (model, part, noise level)
-   and replays the intervention; on the Findings page each step shows one finding. Keys: right / space next, left back,
-   R restart, F fullscreen, Esc exit. */
+/* Presenter: the live page in fullscreen, stepped through a short script. Each step sets the page (model, component, noise level,
+   direction, split) and, if given, scrolls to one section; on the Findings page each step shows one finding.
+   Keys: right / space next, left back, R restart, F fullscreen, Esc exit. */
 (function () {
   'use strict';
   const EX = window.EX, h = EX.h;
   const P = (EX.present = {});
   const SCRIPT = {
     zero: [
-      { model: 'labram', target: 'ALL-HEADS', say: 'LaBraM-Base: switch off all 120 attention heads at once.' },
+      { split: 'validation', model: 'labram', target: 'ALL-HEADS', say: 'LaBraM-Base: switch off all 120 attention heads at once.' },
       { model: 'cbramod', target: 'ALL-HEADS', say: 'CBraMod: the same for its 96 heads. Much less is lost.' },
       { model: 'cbramod', target: 'ALL-FFN', say: 'CBraMod: switch off the 12 FFNs instead.' },
       { model: 'labram', target: 'ALL-FFN', say: 'LaBraM-Base: its 12 FFNs. Both models depend most on their FFNs.' },
-      { model: 'cbramod', target: 'L01-FFN', say: 'CBraMod: only the FFN of block 1.' },
-      { model: 'labram', target: 'ALL-HEADS-A', say: 'LaBraM-Base: only half of the heads (group A). Far less than all of them together.' },
+      { model: 'cbramod', target: 'L01-FFN', say: 'CBraMod: only the FFN of layer 1.' },
+      { model: 'labram', target: 'ALL-HEADS-A', say: 'LaBraM-Base: only head group A, in every layer. Far less than all heads together.' },
+      { split: 'comparison', model: 'labram', target: 'ALL-FFN', say: 'The held-out test split, run once with the same settings: the same picture.' },
     ],
     mean: [
-      { model: 'labram', target: 'ALL-HEADS', say: 'LaBraM-Base: replace all heads by their training average.' },
+      { split: 'validation', model: 'labram', target: 'ALL-HEADS', say: 'LaBraM-Base: replace all heads by their training average.' },
       { model: 'labram', target: 'ALL-FFN', say: 'LaBraM-Base: all FFNs by their average.' },
-      { model: 'cbramod', target: 'L01-FFN', say: 'CBraMod: the FFN of block 1 by its average.' },
+      { model: 'cbramod', target: 'L01-FFN', say: 'CBraMod: the FFN of layer 1 by its average.' },
+      { model: 'cbramod', target: 'L01-FFN', dsite: 'input', dmask: 'patch0', scroll: 'diagnostics', say: 'Earlier diagnostic: averaging only the first second of the raw input.' },
     ],
     tracing: [
-      { model: 'cbramod', target: 'L01-FFN', alpha: 3, say: 'CBraMod with noise: restore only the FFN of block 1.' },
-      { model: 'labram', target: 'L01-FFN', alpha: 3, say: 'LaBraM-Base: the same part brings back little.' },
-      { model: 'labram', target: 'ALL-HEADS', alpha: 3, say: 'LaBraM-Base: restoring all heads brings back about a third.' },
-      { model: 'cbramod', target: 'ALL-HEADS', alpha: 3, say: 'CBraMod: restoring all heads alone makes it worse.' },
-      { model: 'labram', target: 'ALL-FFN', alpha: 3, say: 'Restoring all FFNs brings back nearly everything.' },
+      { split: 'validation', model: 'cbramod', target: 'L01-FFN', alpha: 3, say: 'CBraMod with noise: restore only the FFN of layer 1.' },
+      { model: 'labram', target: 'L01-FFN', alpha: 3, say: 'LaBraM-Base: the same component brings back little.' },
+      { model: 'labram', target: 'ALL-HEADS', alpha: 3, say: 'LaBraM-Base: restoring all heads brings back part of the damage.' },
+      { model: 'labram', target: 'ALL-FFN', alpha: 3, say: 'Restoring all FFNs brings back more than all heads.' },
+      { model: 'labram', target: 'ALL-FFN', alpha: 3, depth: 6, scroll: 'depth', say: 'Check: restoring the whole residual stream at any depth brings everything back.' },
     ],
     patching: [
-      { model: 'labram', target: 'ALL-HEADS', direction: 'agg', pair: null, say: 'LaBraM-Base: copy all attention heads from a trial of another movement.' },
-      { model: 'cbramod', target: 'ALL-HEADS', direction: 'agg', pair: null, say: 'CBraMod: the same copy moves very little.' },
-      { model: 'cbramod', target: 'L01-FFN', direction: 'agg', pair: null, say: 'CBraMod: copying only the FFN of block 1 moves almost everything.' },
-      { model: 'labram', target: 'D06-T1', direction: 'agg', pair: null, say: 'Copy only the first second of the signal after block 6.' },
-      { model: 'cbramod', target: 'D06-T1', direction: 'agg', pair: null, say: 'CBraMod: the first second carries the difference here too.' },
+      { split: 'validation', model: 'labram', target: 'ALL-HEADS', direction: 'agg', donor: 'source', say: 'LaBraM-Base: copy all attention heads from a trial of another movement.' },
+      { model: 'cbramod', target: 'ALL-HEADS', direction: 'agg', donor: 'source', say: 'CBraMod: the same copy moves very little.' },
+      { model: 'cbramod', target: 'L01-FFN', direction: 'agg', donor: 'source', say: 'CBraMod: copying only the FFN of layer 1 moves almost everything.' },
+      { model: 'cbramod', target: 'L01-FFN', direction: 'agg', donor: 'control', say: 'Control: copy from a trial of the base’s own class instead. Almost nothing moves.' },
+      { model: 'labram', target: 'ALL-HEADS', direction: 'agg', donor: 'source', res: 'D06-T1', scroll: 'residual', say: 'Copy only the first second of the residual stream, after layer 6.' },
+      { model: 'labram', target: 'ALL-HEADS', direction: 'agg', donor: 'source', sh: 'L05-H03/value', scroll: 'selected', say: 'A selected head: what it reads carries the difference, not where it looks.' },
     ],
-    findings: [0, 1, 2, 3, 4, 5, 6].map((k) => ({ step: k })),
+    findings: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => ({ step: k })),
   };
-  let st = null, bar = null;
+  let st = null, bar = null, busy = false;
 
   function ensureBar() {
     if (bar) return bar;
@@ -71,27 +74,33 @@
   P.goto = async function (i) {
     if (!st || !st.list.length) return;
     EX.busy();
+    busy = true;
     try {
       st.i = Math.max(0, Math.min(st.list.length - 1, i));
       const step = st.list[st.i];
       EX.$('.p-count', bar).textContent = `${st.i + 1} / ${st.list.length}`;
-      window.scrollTo(0, 0);
       if (st.name === 'findings') {
         EX.$$('.findings > *').forEach((e) => e.classList.toggle('current', e.dataset.step !== undefined && +e.dataset.step === step.step));
         const sec = EX.$(`.findings [data-step="${step.step}"]`);
-        EX.$('.p-say', bar).textContent = step.step === 0 ? 'Two models, four interventions, 14,492 measurements' : sec ? (EX.$('h2', sec) || EX.$('.label', sec)).textContent : '';
+        EX.$('.p-say', bar).textContent = step.step === 0 ? 'Eight predeclared findings, checked on validation and once on the held-out test split' : sec ? (EX.$('h2', sec) || EX.$('.label', sec)).textContent : '';
+        window.scrollTo(0, 0);
         window.dispatchEvent(new Event('resize'));
       } else {
         EX.$('.p-say', bar).textContent = step.say;
         const p = Object.assign({}, step);
-        delete p.say;
+        delete p.say; delete p.scroll;
+        if (p.split) { EX.shared.split = p.split; delete p.split; EX.renderSplit && EX.renderSplit(); }
         await st.page.apply(p);
+        const el = step.scroll ? document.getElementById(step.scroll) : null;
+        if (el) el.scrollIntoView({ block: 'start', behavior: EX.reducedMotion() ? 'auto' : 'smooth' });
+        else window.scrollTo(0, 0);
       }
-    } finally { EX.done(); }
+    } finally { busy = false; EX.done(); }
   };
   P.next = () => (st && st.i < st.list.length - 1 ? P.goto(st.i + 1) : null);
   P.back = () => (st && st.i > 0 ? P.goto(st.i - 1) : null);
   P.active = () => !!st;
+  P.busy = () => busy;
   P.count = () => (st ? st.list.length : 0);
   /** For the browser verification: the current step's caption and whether the page is in presentation mode. */
   P.state = () => ({ presenting: document.body.classList.contains('presenting'), step: st ? st.i : -1, caption: bar ? EX.$('.p-say', bar).textContent : '' });

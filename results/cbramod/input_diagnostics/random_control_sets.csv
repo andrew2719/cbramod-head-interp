@@ -1,0 +1,9 @@
+set_id,channel_indices,channels,size,seed,generator,pool_size,excluded,n_draws_until_8_distinct_sets
+random1,3;10;23;47,FCz;Cz;Fp2;P5,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random2,25;32;33;43,AF3;F1;Fz;T10,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random3,7;34;44;60,C5;F2;TP7;O1,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random4,9;28;47;48,C1;AF8;P5;P3,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random5,13;17;52;59,C6;CPz;P4;PO8,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random6,4;20;22;26,FC2;CP6;Fpz;AFz,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random7,2;3;59;61,FC1;FCz;PO8;Oz,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
+random8,7;43;44;47,C5;T10;TP7;P5,4,7150,"numpy.random.default_rng(seed).choice(pool, 4, replace=False)",56,F7;FT7;F8;FT8;C3;CP3;C4;CP4,8
