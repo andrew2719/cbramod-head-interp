@@ -334,13 +334,13 @@
       wire(g, `M299,${cy} L318,${cy}`);
       bx(318, cy - 24, 140, 48, 'positional encoding', 'conv over electrodes × s');
       wire(g, `M458,${cy} L520,${cy}`);
-      if (o.noise) { g.appendChild(s('circle', { cx: 489, cy, r: 9, class: 'noise-dot' })); t(489, cy - 16, 'noise added here', 't-note'); }
+      if (o.noise) { g.appendChild(s('circle', { cx: 489, cy, r: 9, class: 'noise-dot' })); t(489, cy - 31, 'noise added here', 't-note'); }
       bx(520, cy - 24, 112, 48, '256 tokens', '64 electrodes × 4 s');
     } else {
       wire(g, `M98,${cy} L132,${cy}`);
       bx(132, cy - 24, 128, 48, 'temporal conv', 'per 1-s patch');
       wire(g, `M260,${cy} L352,${cy}`);
-      if (o.noise) { g.appendChild(s('circle', { cx: 292, cy, r: 9, class: 'noise-dot' })); t(292, cy - 16, 'noise added here', 't-note'); }
+      if (o.noise) { g.appendChild(s('circle', { cx: 292, cy, r: 9, class: 'noise-dot' })); t(292, cy - 31, 'noise added here', 't-note'); }
       g.appendChild(s('circle', { cx: 361, cy, r: 9, class: 'encsum' })); t(361, cy + 4.5, '+', 't-row');
       bx(300, cy + 30, 122, 40, 'CLS token', '+ electrode, time emb.');
       wire(g, `M361,${cy + 30} L361,${cy + 9}`);

@@ -1,5 +1,7 @@
 /* CBraMod x LaBraM research explorer: scientific-illustration style.
-   Off-white paper, charcoal ink, slate-blue / sage heads, sand FFNs, terracotta for intervened or corrupted activations. */
+   Off-white paper, charcoal ink, slate-blue / sage heads, sand FFNs, terracotta for intervened or corrupted activations.
+   Type (fonts.css, served from explorer/assets/fonts/): Source Serif 4 for headings, prose and headline numbers; Source Sans 3
+   for the interface, labels, tables, charts and the architecture diagram; Source Code Pro for code. */
 :root {
   color-scheme: light;
   --bg: #FAF9F6;
@@ -22,8 +24,9 @@
   --test: #5E86A3;
   --ok: #5F7A58;
   --warn: #A8634F;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Source Sans Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --maxw: 1400px;
 }
 @media (min-width: 1700px) { :root { --maxw: 1720px; } }
@@ -33,7 +36,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(-
 a { color: var(--slate-d); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 button, select, input { font: inherit; color: inherit; }
 code { font: 12.5px var(--mono); }
-h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: 0; margin: 0; }
 .muted { color: var(--ink3); }
 .small { font-size: 13px; }
 .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; }
@@ -43,7 +46,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; margin: 0; }
 /* ---- masthead -------------------------------------------------------------------------------------------------------- */
 .masthead { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule); }
 .mast-in { max-width: var(--maxw); margin: 0 auto; padding: 0 32px; height: 56px; display: flex; align-items: center; gap: 22px; }
-.brand { font-weight: 650; font-size: 16px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { font-family: var(--serif); font-weight: 600; font-size: 17px; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .brand .x { color: var(--ink3); font-weight: 400; margin: 0 2px; }
 .chapters { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .chapters a { color: var(--ink2); text-decoration: none; padding: 17px 10px 15px; font-size: 14px; white-space: nowrap; border-bottom: 2px solid transparent; }
@@ -82,8 +85,8 @@ input[type=search] { border: 1px solid var(--rule); border-radius: 7px; padding:
 main { max-width: var(--maxw); margin: 0 auto; padding: 0 32px 64px; outline: none; }
 .page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding: 30px 0 18px; }
 .page-num { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-.page-head h1 { font-size: 30px; line-height: 1.15; margin: 2px 0 8px; }
-.lede { margin: 0; max-width: 68ch; color: var(--ink2); font-size: 16px; }
+.page-head h1 { font-size: 32px; line-height: 1.15; margin: 2px 0 8px; }
+.lede { margin: 0; max-width: 68ch; color: var(--ink2); font-family: var(--serif); font-size: 17px; }
 .split-note { font-size: 13px; color: var(--ink2); text-align: right; max-width: 320px; }
 .split-note b { color: var(--ink); }
 
@@ -106,7 +109,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 32px 64px; outline: no
 
 /* what changes + illustration */
 .explain { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; padding: 18px 0 20px; border-bottom: 1px solid var(--rule); align-items: start; }
-.explain .what { font-size: 16px; line-height: 1.55; margin: 6px 0 0; max-width: 64ch; }
+.explain .what { font-family: var(--serif); font-size: 17px; line-height: 1.55; margin: 6px 0 0; max-width: 64ch; }
 .explain .what b { font-weight: 600; }
 .explain .facts { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); }
 .explain .facts b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -121,13 +124,13 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 32px 64px; outline: no
 /* ---- results -------------------------------------------------------------------------------------------------------- */
 .results { padding: 22px 0 8px; }
 .res-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 14px; }
-.res-head h2 { font-size: 19px; }
+.res-head h2 { font-size: 20px; }
 .res-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 34px; align-items: start; }
-.headline .big { font-size: 46px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.headline .big { font-family: var(--serif); font-size: 46px; line-height: 1.05; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .headline .big small { font-size: 18px; font-weight: 500; color: var(--ink2); letter-spacing: 0; margin-left: 4px; }
 .headline .unit { font-size: 14px; color: var(--ink2); margin-top: 2px; }
 .headline .ci { font-size: 13px; color: var(--ink2); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.headline .say { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; }
+.headline .say { margin: 12px 0 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.5; }
 .headline .say b { font-variant-numeric: tabular-nums; }
 .pair-big { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pair-big .big { font-size: 34px; }
@@ -144,7 +147,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 32px 64px; outline: no
 .defs b { color: var(--ink); font-weight: 600; }
 .plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px 30px; }
 .plot { min-width: 0; }
-.plot-title { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+.plot-title { font-family: var(--serif); font-size: 14.5px; font-weight: 600; margin-bottom: 2px; }
 .plot-sub { font-size: 12.5px; color: var(--ink2); margin-bottom: 6px; }
 .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .plot.wide { grid-column: 1 / -1; }
@@ -179,8 +182,8 @@ table.kv td { white-space: normal; word-break: break-word; }
 /* ---- sections ------------------------------------------------------------------------------------------------------- */
 .section { padding: 34px 0 10px; border-top: 1px solid var(--ink); margin-top: 26px; scroll-margin-top: 64px; }
 .section > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; margin-bottom: 14px; }
-.section h2 { font-size: 21px; margin: 2px 0 6px; }
-.section .intro { margin: 0; color: var(--ink2); max-width: 74ch; }
+.section h2 { font-size: 22px; margin: 2px 0 6px; }
+.section .intro { margin: 0; color: var(--ink2); max-width: 74ch; font-family: var(--serif); font-size: 16px; }
 .sec-ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: start; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
@@ -200,11 +203,11 @@ table.kv td { white-space: normal; word-break: break-word; }
 .verdict.no { color: var(--terra-d); }
 .finding { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 34px; padding: 30px 0; border-top: 1px solid var(--rule); }
 .finding .f-num { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
-.finding h2 { font-size: 21px; margin: 2px 0 10px; }
-.finding p { margin: 0 0 10px; color: var(--ink2); }
+.finding h2 { font-size: 22px; margin: 2px 0 10px; }
+.finding p { margin: 0 0 10px; color: var(--ink2); font-family: var(--serif); font-size: 16px; }
 .finding p b { color: var(--ink); }
 .studymap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding: 18px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
-.studymap b { font-size: 26px; font-weight: 600; display: block; font-variant-numeric: tabular-nums; }
+.studymap b { font-family: var(--serif); font-size: 28px; font-weight: 600; display: block; font-variant-numeric: lining-nums tabular-nums; }
 .studymap span { font-size: 13px; color: var(--ink2); }
 
 /* ---- footer, drawer, tooltip ------------------------------------------------------------------------------------------ */
@@ -214,7 +217,7 @@ table.kv td { white-space: normal; word-break: break-word; }
 .drawer-head { position: sticky; top: 0; background: var(--bg); display: flex; align-items: center; justify-content: space-between; padding: 16px 0 12px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; z-index: 2; }
 .drawer-head h2 { font-size: 18px; }
 #drawer h3 { font-size: 14px; margin: 18px 0 6px; }
-#drawer p { margin: 0 0 10px; }
+#drawer p { margin: 0 0 10px; font-family: var(--serif); font-size: 15.5px; }
 #tooltip { position: fixed; z-index: 60; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 340px; box-shadow: 0 4px 14px rgba(0,0,0,.14); }
 #tooltip .tt-k { color: #C9D3D8; }
 #tooltip b { font-weight: 600; }
@@ -270,7 +273,7 @@ svg.mini .op { font-size: 16px; fill: var(--ink2); }
 
 /* ---- presentation mode --------------------------------------------------------------------------------------------- */
 #presenter { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--ink); color: #fff; display: flex; align-items: center; gap: 14px; padding: 10px 26px; }
-#presenter .p-say { flex: 1; font-size: 17px; }
+#presenter .p-say { flex: 1; font-family: var(--serif); font-size: 18px; }
 #presenter .p-count { font-size: 13px; color: #C9D3D8; font-variant-numeric: tabular-nums; }
 #presenter .btn { background: transparent; color: #fff; border-color: #6B7A81; }
 #presenter .btn.primary { background: #fff; color: var(--ink); border-color: #fff; }

@@ -8,11 +8,11 @@ registered condition, selector and rendered number on the page itself.
 
 ## GitHub Pages version (the files Git tracks; tables read from `results/`): all checks passed
 
-Run 2026-12-08T04:38:06+00:00 to 2026-12-08T04:39:12+00:00 (UTC). Console errors: 0; warnings: 0.
+Run 2026-12-09T19:56:38+00:00 to 2026-12-09T19:57:46+00:00 (UTC). Console errors: 0; warnings: 0.
 
 **Data integrity** (7 of 7 passed)
 
-- PASS every file referenced by index.html exists at its relative path (stylesheet + scripts) (13 references)
+- PASS every file referenced by index.html exists at its relative path (stylesheet + scripts) (14 references)
 - PASS GitHub Pages: .nojekyll at the root (files served as they are) and no generated copies or trial-level data published (core.js only)
 - PASS every file of results/ and results_test/ is in the study index with its SHA-256 and published at its path (618 files (313 validation, 293 test, 12 comparison))
 - PASS GPT-2 reference files stay in the repository (results/gpt2/) but are not indexed by the website (11 files kept)
@@ -20,7 +20,7 @@ Run 2026-12-08T04:38:06+00:00 to 2026-12-08T04:39:12+00:00 (UTC). Console errors
 - PASS test: target conditions recounted from the results_test/ CSVs (independent of the builder) = 14,492 = registry total (14492)
 - PASS trial-level data: not part of this build (GitHub Pages / offline bundle) (aggregate only)
 
-**In the browser** (20 of 20 passed, 1.1 s)
+**In the browser** (20 of 20 passed, 1.3 s)
 
 - PASS validation: registry 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets (14492 / 7054 / 7022 / 416)
 - PASS validation: builder reconciliation with condition_counts.csv and every coverage table (11 checks)

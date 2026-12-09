@@ -1,6 +1,6 @@
 {
   "build": "pages",
-  "started_utc": "2026-12-08T04:38:06+00:00",
+  "started_utc": "2026-12-09T19:56:38+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -219,14 +219,14 @@
         "detail": "aggregate only"
       }
     ],
-    "seconds": "1.1",
+    "seconds": "1.3",
     "build": "aggregate"
   },
   "data_integrity": [
     {
       "name": "every file referenced by index.html exists at its relative path (stylesheet + scripts)",
       "passed": true,
-      "detail": "13 references"
+      "detail": "14 references"
     },
     {
       "name": "GitHub Pages: .nojekyll at the root (files served as they are) and no generated copies or trial-level data published",
@@ -499,5 +499,5 @@
     "detail": "Open this page through a web server. A page opened from disk cannot read the result tables"
   },
   "console": [],
-  "finished_utc": "2026-12-08T04:39:12+00:00"
+  "finished_utc": "2026-12-09T19:57:46+00:00"
 }

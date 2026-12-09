@@ -16,6 +16,8 @@ results/                      recorded result tables, validation split (incl. cb
 results_test/                 recorded result tables, held-out test split, and validation_vs_test/
 explorer/
   assets/css/explorer.css     styles (palette: off-white, charcoal, slate blue and sage heads, sand FFNs, terracotta interventions)
+  assets/css/fonts.css        type: Source Serif 4 (headings, prose, headline numbers), Source Sans 3 (interface, labels, charts),
+                              Source Code Pro; woff2 files in assets/fonts/ (SIL OFL 1.1, licenses alongside), no internet needed
   assets/js/                  core (data access for both splits, routing), charts, page_common (controls), arch (architecture diagrams,
                               encoders, component selector), store (recorded rows of every condition), pages (pages 01-04 and their
                               result panels), sections (method-specific sections), findings (05), drawers (footer views),
