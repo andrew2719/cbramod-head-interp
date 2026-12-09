@@ -1,0 +1,14 @@
+{
+  "quantity": "population std of all elements of the clean patch embedding E = model.backbone.patch_embed(x) (256 patch tokens x 200)",
+  "split": "train",
+  "n_trials": 6300,
+  "trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+  "count": 322560000,
+  "mean": 0.5541183842205145,
+  "m2": 3018946.6924931314,
+  "std": 0.09674364963184058,
+  "estimator": "float64 streaming count / mean / M2 (Chan et al.), std = sqrt(M2 / count)",
+  "batch_size": 64,
+  "runtime_s": 1.1502154920017347,
+  "cbramod_study_std": 0.027807683316506807
+}

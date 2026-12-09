@@ -1,0 +1,217 @@
+{
+ "purpose": "before the test run: the current environment reproduces the completed validation study bit for bit (read only)",
+ "checked_utc": "2026-12-07T03:26:29+00:00",
+ "all_reproduced": true,
+ "models": {
+  "cbramod": {
+   "model": "cbramod",
+   "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+   "versions": {
+    "python": "3.12.16",
+    "torch": "2.14.1+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "numpy": "2.5.4",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "lmdb": "3.0.0"
+   },
+   "validation_folder": "CBraMod-MI/results/final_three_methods/seed_3407/validation",
+   "engine_checks": [
+    {
+     "name": "official_code_at_pinned_commit_unmodified",
+     "passed": true
+    },
+    {
+     "name": "architecture_statements_in_pinned_source",
+     "passed": true
+    },
+    {
+     "name": "checkpoint_is_the_planned_epoch32_file",
+     "passed": true
+    },
+    {
+     "name": "archived_runs_04_to_07_complete_same_checkpoint",
+     "passed": true
+    },
+    {
+     "name": "validation_ids_labels_and_data_match_notebook04",
+     "passed": true
+    },
+    {
+     "name": "split_sizes_6300_1734_19_no_overlap",
+     "passed": true
+    },
+    {
+     "name": "architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits",
+     "passed": true
+    },
+    {
+     "name": "strict_load_same_weights_as_notebook04",
+     "passed": true
+    },
+    {
+     "name": "clean_baseline_matches_archived_runs",
+     "passed": true
+    },
+    {
+     "name": "clean_validation_ba_f1_kappa_reproduce",
+     "passed": true
+    },
+    {
+     "name": "clean_logits_bit_identical_to_saved_baseline",
+     "passed": true
+    },
+    {
+     "name": "target_manifest_161_unique_ids_exact_membership",
+     "passed": true
+    },
+    {
+     "name": "targets_csv_identical_to_rebuilt_manifest",
+     "passed": true
+    },
+    {
+     "name": "shared_configuration_matches_run_config",
+     "passed": true
+    }
+   ],
+   "engine_checks_passed": true,
+   "zero_ablation_replay": [
+    {
+     "target_id": "L01-FFN",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "L05-ST-ALL",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "L01-T-H03",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "ALL-HEADS",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "ALL-FFN",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    }
+   ],
+   "all_bitwise": true,
+   "seconds": 12.571707058988977
+  },
+  "labram": {
+   "model": "labram",
+   "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+   "versions": {
+    "python": "3.12.16",
+    "torch": "2.14.1+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "numpy": "2.5.4",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "lmdb": "3.0.0"
+   },
+   "validation_folder": "LaBraM-MI/results/final_three_methods/seed_3407/validation",
+   "engine_checks": [
+    {
+     "name": "official_code_cbramod_and_labram_at_pinned_commits_unmodified",
+     "passed": true
+    },
+    {
+     "name": "architecture_statements_in_pinned_source",
+     "passed": true
+    },
+    {
+     "name": "checkpoint_is_notebook01_selected_epoch49_file",
+     "passed": true
+    },
+    {
+     "name": "finetuning_run_complete_full_mode_all_checks_passed",
+     "passed": true
+    },
+    {
+     "name": "validation_ids_labels_data_and_manifest_identical_to_the_cbramod_study",
+     "passed": true
+    },
+    {
+     "name": "split_sizes_6300_1734_19_no_overlap",
+     "passed": true
+    },
+    {
+     "name": "architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits",
+     "passed": true
+    },
+    {
+     "name": "strict_load_weights_equal_the_checkpoint",
+     "passed": true
+    },
+    {
+     "name": "clean_baseline_matches_notebook01_validation_logits",
+     "passed": true
+    },
+    {
+     "name": "clean_validation_ba_f1_kappa_reproduce",
+     "passed": true
+    },
+    {
+     "name": "clean_logits_bit_identical_to_saved_baseline",
+     "passed": true
+    },
+    {
+     "name": "target_manifest_159_unique_ids_exact_membership",
+     "passed": true
+    },
+    {
+     "name": "targets_csv_identical_to_rebuilt_manifest",
+     "passed": true
+    },
+    {
+     "name": "shared_configuration_matches_run_config",
+     "passed": true
+    }
+   ],
+   "engine_checks_passed": true,
+   "zero_ablation_replay": [
+    {
+     "target_id": "L01-FFN",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "L05-HEADS",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "L05-H10",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "ALL-HEADS",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "target_id": "ALL-FFN",
+     "bitwise": true,
+     "max_abs_diff": 0.0
+    }
+   ],
+   "all_bitwise": true,
+   "seconds": 20.637374010984786
+  }
+ }
+}

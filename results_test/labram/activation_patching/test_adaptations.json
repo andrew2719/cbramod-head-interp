@@ -1,0 +1,342 @@
+{
+  "labram/05_activation_patching_test.ipynb": {
+    "split": "test",
+    "validation_reference": "main",
+    "validation_reference_commit": "2cf7300d2a4f8a5b14d8b0fe093f280edb32ac46",
+    "reused_code": [
+      {
+        "file": "notebooks/labram/labram_engine.py",
+        "sha256": "cd04666f83ab5b8f17f8dbd54dbf362f13a1867dc4b4203da5557284bba4a38a",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      },
+      {
+        "file": "notebooks/labram/labram_model.py",
+        "sha256": "4c94b266ab7c8895db9be85bb0c5cb74c926cf549ec6a3296d78902146f1afa6",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      },
+      {
+        "file": "notebooks/final_reproduction/patching_common.py",
+        "sha256": "08eb8362e11f472eb4043bc7c2bfbe895d0b15b2d6c01202e8e04f23d265321a",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      },
+      {
+        "file": "notebooks/labram/05_activation_patching.ipynb",
+        "sha256": "521130d0551b84626d5182e3edae5d36d06f7dcde9c535ac4137225da29afd00",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      }
+    ],
+    "adaptations": [
+      {
+        "kind": "note",
+        "step": "paths",
+        "why": "outputs in LaBraM-MI/results/final_three_methods/seed_3407/test; the validation study LaBraM-MI/results/final_three_methods/seed_3407/validation is only read; trial manifest from the CBraMod test study"
+      },
+      {
+        "kind": "replaced",
+        "function": "load_data",
+        "why": "reads the test keys; the manifest and data hashes must equal the CBraMod test study's (validation: the CBraMod validation study and its recorded hashes)",
+        "source_sha256": "3af5fa4f81cc4fb71637d5c575b08edae39172f6e830031be4d92102e5abeba4"
+      },
+      {
+        "kind": "edited",
+        "function": "clean_baseline",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "the fine-tuning notebook evaluated validation only, so the clean test logits have no external reference; saving and the bit-identity check of the saved baseline are unchanged",
+        "edits": [
+          {
+            "old": "    ft = pd.read_csv(SEED_DIR / 'val_logits.csv')\n    ft_logits = ft[LOGIT_COLS].to_numpy(np.float64).astype(np.float32)       # exact float32 round trip of the CSV\n",
+            "new": ""
+          },
+          {
+            "old": "    record_check('clean_baseline_matches_notebook01_validation_logits',\n                 ft.trial_id.tolist() == EVAL.trial_id.tolist() and np.array_equal(pred, ft.pred_id.to_numpy())\n                 and close(torch.from_numpy(CLEAN), torch.from_numpy(ft_logits)),\n                 max_abs_err=float(np.abs(CLEAN - ft_logits).max()), bitwise=bool(np.array_equal(CLEAN, ft_logits)),\n                 note='notebook 01 ran on the Explorer V100 (batch 64); here the local GPU (batch 32)')\n    record_check('clean_validation_ba_f1_kappa_reproduce', all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_VALIDATION.items()),\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_VALIDATION)\n",
+            "new": "    record_check('clean_test_logits_finite_first_evaluation_of_labram_on_test', bool(np.isfinite(CLEAN).all()) and CLEAN.shape == (N, N_CLASSES),\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, note='LaBraM-Base was never evaluated on the test split before (no reference)')\n"
+          },
+          {
+            "old": "            split='val', n_trials=N,",
+            "new": "            split='test', n_trials=N,"
+          }
+        ],
+        "source_sha256": "c897f63bd74472da9dcd72d501c00abc514b5f7fed57aa135e6bb5c6ad4bd4e7",
+        "edited_sha256": "b2ee6f52c7f437ecf975cbf4acba0ea9d4a47aba5f04885f8e9578e34c080b99"
+      },
+      {
+        "kind": "edited",
+        "function": "check_batches",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "same rule on the test split: the first 16 trials and the last 7 trials of the second-to-last subject (validation: S088)",
+        "edits": [
+          {
+            "old": "    return {'val_first_16': np.arange(16), 'val_S088_last_7': np.flatnonzero(SUBJ == 'S088')[-7:]}",
+            "new": "    return {'test_first_16': np.arange(16), 'test_S108_last_7': np.flatnonzero(SUBJ == 'S108')[-7:]}"
+          }
+        ],
+        "source_sha256": "771567a7e4bf43309769869957595cd379967f27ac0b09d9671b8af29099720f",
+        "edited_sha256": "e5a0cb420b4d9ad6771f6f06569c9a29037cc2ef9e80d4519a5e1341f635a8dc"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_checks",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "name of the test check batch",
+        "edits": [
+          {
+            "old": "        pos = check_batches()['val_first_16']",
+            "new": "        pos = check_batches()['test_first_16']"
+          }
+        ],
+        "source_sha256": "41691859ae2264b30462184ebf2d8addbe460cb44b65453517a3b583f0c18dbc",
+        "edited_sha256": "0702c9521bc7b6693179ebb5f3a12e26de7ef8cfacf619e03ca8da859bff109c"
+      },
+      {
+        "kind": "edited",
+        "function": "shared_config",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "split label and counts of the test run",
+        "edits": [
+          {
+            "old": "split='val',",
+            "new": "split='test',"
+          },
+          {
+            "old": "n_val_trials=N,\n        n_val_subjects=len(SUBJECTS),",
+            "new": "n_test_trials=N,\n        n_test_subjects=len(SUBJECTS),"
+          },
+          {
+            "old": "test_split='never read'",
+            "new": "validation_split='not read (the completed validation study is compared afterwards)'"
+          }
+        ],
+        "source_sha256": "7dbe436a630b323bb252f8363e7da861e5734be613723b714b7f45555e60c562",
+        "edited_sha256": "7a9f43d5d3955731c820cb9ed51a597e9703dcbe39dc77a38cbfc15d52e0c7a2"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_run_key",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "split label of the run fingerprint",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "497c73e7305162d3ee16cc8ba4f9e3d714352ba3f408baccbf70b0df19829854",
+        "edited_sha256": "68987068b29f92beb01bed9d2c6abd7691588d618f517a01026155b613e0a13a"
+      },
+      {
+        "kind": "edited",
+        "function": "save_checks",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "split label of checks.json",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "e5dd571c874fea5c67dc9c7c031665fdb1716aab93640ba6b563ab5ba6440312",
+        "edited_sha256": "ef8098e073f87462619716571be1f68d6518cb8d019deebe4ed97290a3420bbb"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_readme",
+        "origin": "notebooks/labram/labram_engine.py",
+        "why": "README text of the test run",
+        "edits": [
+          {
+            "old": "seed 3407, validation: {N} trials",
+            "new": "seed 3407, held-out test: {N} trials"
+          },
+          {
+            "old": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Exploratory validation results.'",
+            "new": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Held-out test run of the validation study (same targets, '\n             'settings and tests; validation results in the validation folder).'"
+          }
+        ],
+        "source_sha256": "683ca6bab700edc009514a1bc557c9eedad08c6dd71519a95b11241616731fb6",
+        "edited_sha256": "8cb5f81a8c18e6ad99492b5a49ba08dc1530f07790283080748e1b89447cbc99"
+      },
+      {
+        "kind": "replaced",
+        "function": "check_reuse",
+        "why": "functions shared with the CBraMod engine that both test adapters edit identically are compared after applying the same recorded edits to the CBraMod source; every other function must still be identical",
+        "source_sha256": "b784b7149a5a58de7b0c7d5ca851b3e2a81b87bb93b33257dbb3f79ff11163f9"
+      },
+      {
+        "kind": "note",
+        "step": "paths",
+        "why": "pairs and outputs in LaBraM-MI/results/activation_patching/seed_3407/test; validation patching study LaBraM-MI/results/activation_patching/seed_3407/validation only read"
+      },
+      {
+        "kind": "replaced",
+        "function": "check_plan_hashes",
+        "why": "the plan prints the validation hashes; on test, both completed test studies must record the same test IDs and data",
+        "source_sha256": "2c924e7ae1681fc56b6612b677ed2adeae0c4ac50cc19296ec5bf0d300bfd8ef"
+      },
+      {
+        "kind": "note",
+        "step": "validation_selected_heads",
+        "why": "the detailed head experiments use the validation-selected heads; the ranking on test is saved for information only"
+      },
+      {
+        "kind": "edited",
+        "function": "load_both_clean",
+        "origin": "notebooks/final_reproduction/patching_common.py",
+        "why": "names of the test data hashes",
+        "edits": [
+          {
+            "old": "for k in ('val_trial_ids_sha256', 'val_data_sha256')",
+            "new": "for k in ('test_trial_ids_sha256', 'test_data_sha256')"
+          }
+        ],
+        "source_sha256": "285993970305950de04f9840e9af514501463cfcc786af9796d6e6290af4450f",
+        "edited_sha256": "7c2d15783c16e0c2484202b7a5962e0a9cfa8f0cafdd830c11968485528a3f1c"
+      },
+      {
+        "kind": "edited",
+        "function": "save_patch_checks",
+        "origin": "notebooks/final_reproduction/patching_common.py",
+        "why": "split label of checks.json",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "0901941c8b2083bee97cebf889504d2acd6f8859abc9551b399b6ab2debaffe4",
+        "edited_sha256": "be5337fd1192d9a7100031c536eff072364ecb8fee43068966caf12a41c39972"
+      },
+      {
+        "kind": "edited",
+        "function": "write_family",
+        "origin": "notebooks/final_reproduction/patching_common.py",
+        "why": "the test_note text of the saved summaries (the statistics are unchanged; summarize_family is not edited)",
+        "edits": [
+          {
+            "old": "    folder = PATCH_OUT / family\n",
+            "new": "    folder = PATCH_OUT / family\n    summary = summary.assign(test_note=summary.test_note.replace(TEST_NOTES))\n"
+          }
+        ],
+        "source_sha256": "77b7d1f55a01da4870ba5e5f8e0371a660c4b4c613c5a60e165c3768fc2e23be",
+        "edited_sha256": "2962d6dfd7a9b5d7009cde6783749d830ac6e0b400b442778d37a39bb3636e33"
+      },
+      {
+        "kind": "edited",
+        "function": "write_readme",
+        "origin": "notebooks/final_reproduction/patching_common.py",
+        "why": "README text of the test run",
+        "edits": [
+          {
+            "old": "{MODEL_NAMES[MODEL_KEY]} (validation, seed 3407)",
+            "new": "{MODEL_NAMES[MODEL_KEY]} (held-out test, seed 3407)"
+          },
+          {
+            "old": "Notebook: `{'notebooks/final_reproduction/04_activation_patching.ipynb' if MODEL_KEY == 'cbramod' else 'notebooks/labram/05_activation_patching.ipynb'}`;",
+            "new": "Notebook: `notebooks/test_split/{'cbramod/04_activation_patching_test.ipynb' if MODEL_KEY == 'cbramod' else 'labram/05_activation_patching_test.ipynb'}`;"
+          },
+          {
+            "old": "controls (not tested); selected-head p / q are exploratory (heads chosen on the same data).",
+            "new": "controls (not tested); the selected heads were chosen on validation (`selected_heads/ranking.csv`: `selected` = the heads used,\n`test_top3` = the top 3 of the test ranking, information only)."
+          }
+        ],
+        "source_sha256": "7a08135ae97ef44139604031b3825652409e8896b5f557cbf12d718892474c2c",
+        "edited_sha256": "dedf101889eac9d300276ac960a697416a6694cc24ad61a91621c3cb8dc3153e"
+      },
+      {
+        "kind": "edited",
+        "function": "finish",
+        "origin": "notebooks/final_reproduction/patching_common.py",
+        "why": "split label of the run record; the helper hash names patching_common.py directly (the edited function has no source file)",
+        "edits": [
+          {
+            "old": "test_split='never read')",
+            "new": "validation_split='not read (compared afterwards)')"
+          },
+          {
+            "old": "helper_sha256=sha256_file(Path(inspect.getsourcefile(finish)))",
+            "new": "helper_sha256=sha256_file(REPO_ROOT / 'notebooks' / 'final_reproduction' / 'patching_common.py')"
+          }
+        ],
+        "source_sha256": "9764561de9bf417f0b7f1f133ed16cf439c7d3b7c87aab07b1ec666f7d02c40b",
+        "edited_sha256": "a192b4c825eb42f338c1c28e84c8bdbca5d473eec89fac2f694ef597a8ef9d02"
+      }
+    ],
+    "protected_functions": [
+      "ablation",
+      "ablation_metrics",
+      "ablation_ok",
+      "attention_heads",
+      "bh_qvalues",
+      "boot_weights",
+      "bootstrap_ci",
+      "branch_change",
+      "canonical",
+      "capture_activations",
+      "capture_all",
+      "capture_heads",
+      "change_metrics",
+      "ci_columns",
+      "compare_family",
+      "comparison_rows",
+      "contrast_row",
+      "corrupt_embedding",
+      "corruption_pass",
+      "direction_block",
+      "embedding_moments",
+      "encoder_input",
+      "evaluate",
+      "family_tests",
+      "ffn_replacement",
+      "fixed_competitor",
+      "flip_columns",
+      "group_heads",
+      "group_intervention",
+      "head_patch_ok",
+      "head_value",
+      "heads_view",
+      "intervene",
+      "layer_io",
+      "log_true_prob",
+      "make_noise",
+      "margins",
+      "merge_heads",
+      "model_point_boot",
+      "noise_seed",
+      "nonadditivity",
+      "pair_metrics",
+      "paired_contrasts",
+      "patch_batch",
+      "patch_context",
+      "patch_ok",
+      "perturbation",
+      "plain_group_hooks",
+      "plain_value",
+      "predict",
+      "ratio",
+      "replace_output",
+      "restoration",
+      "restoration_ok",
+      "run_target",
+      "set_metrics",
+      "sign_flip_test",
+      "site_magnitudes",
+      "site_module",
+      "stat_parts",
+      "state_index",
+      "state_patch",
+      "state_patch_ok",
+      "subject_mean",
+      "subject_means",
+      "subject_parts",
+      "subject_vectors",
+      "summarize_family",
+      "trace_batch",
+      "true_class_margin",
+      "weights_by_subject"
+    ],
+    "recorded_utc": "2026-12-07T04:20:16+00:00"
+  }
+}

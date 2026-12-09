@@ -1,0 +1,6 @@
+model,study,target_conditions,status,checks,all_checks_passed,independent_verification,gpu_minutes,validation_gpu_minutes
+CBraMod,"zero, mean ablation and causal tracing",670,complete,108,True,verify_results.py: passed,64.6,30.1
+CBraMod,activation patching,6384,complete,48,True,verify_patching.py --split test: passed (32 checks),38.04,35.0
+LaBraM-Base,"zero, mean ablation and causal tracing",662,complete,111,True,verify_results.py: passed,63.8,61.3
+LaBraM-Base,activation patching,6360,complete,52,True,verify_patching.py --split test: passed (33 checks),112.14,71.61
+LaBraM-Base,head-group supplement (A / B),416,complete,90,True,verify_head_groups.py --split test: passed (47 checks),22.58,21.32

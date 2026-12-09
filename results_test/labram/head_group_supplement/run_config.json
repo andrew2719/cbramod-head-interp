@@ -1,0 +1,408 @@
+{
+  "supplement": {
+    "pipeline": "labram-head-group-supplement/v1",
+    "split": "test",
+    "validation_split": "not read (compared afterwards)",
+    "model": "LaBraM-Base encoder + CBraMod all_patch_reps classifier (notebook 01)",
+    "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+    "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+    "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+    "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+    "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+    "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+    "targets": "targets.csv",
+    "targets_sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669",
+    "n_targets": 26,
+    "expected_target_conditions": {
+      "zero": 26,
+      "mean": 26,
+      "tracing": 52,
+      "activation_patching": 312
+    },
+    "groups": {
+      "A": "heads 1-5 of a block = features 0-99 of its attn.proj input (the concatenated Z_h)",
+      "B": "heads 6-10 = features 100-199",
+      "definition": "fixed, arbitrary partitions of the 10 heads (not spatial / temporal groups); 100 features per token, as each of CBraMod's spatial / temporal groups (4 heads x 25)",
+      "tokens": "all 257 tokens, class token included, as the completed studies",
+      "joint": "every group intervened on in one forward pass, never a sum of single-head effects"
+    },
+    "test_family": "supplement_head_groups",
+    "statistics": "the completed studies' metrics, subject bootstrap, exact sign-flip test and BH; BH within the 26 supplement targets per method, per alpha (tracing) and per direction (patching); original q values unchanged",
+    "completed_studies": {
+      "three_methods": "LaBraM-MI/results/final_three_methods/seed_3407/test",
+      "three_methods_run_config_sha256": "cced3953179fc7f53a05750473bfd29105c896209ade21deed60a09c03c5da07",
+      "activation_patching": "LaBraM-MI/results/activation_patching/seed_3407/test",
+      "activation_patching_run_config_sha256": "20a00238bef1e38327b7c2cbe59ebc09002eb7c753be0ecd15cfa1b42fbf3d6d"
+    },
+    "clean_logits": "LaBraM-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz",
+    "clean_logits_sha256": "48f5bacfc82847a90790f66f0c138eba0d0ed46d7ecccfbcd3b576c312e10d8b",
+    "read_only_files": {
+      "folders": [
+        "LaBraM-MI/results/final_three_methods/seed_3407/test",
+        "LaBraM-MI/results/activation_patching/seed_3407/test",
+        "LaBraM-MI/results/physionet_mi_4class/seed_3407",
+        "CBraMod-MI/results/final_three_methods/seed_3407/test",
+        "CBraMod-MI/results/activation_patching/seed_3407/test"
+      ],
+      "n_files": 2697,
+      "combined_sha256": "37ee21543d3e0a2dfaef89890f60fbb6e4e705dab4b8ee1cb7bc5222191a7dcd"
+    },
+    "batch_size": 32,
+    "seeds": {
+      "bootstrap": 3407,
+      "noise": 7150,
+      "pairs_and_patching_bootstrap": 7150
+    }
+  },
+  "zero": {
+    "fingerprint_id": "4eacba5c8177dd48",
+    "run_key": {
+      "pipeline": "labram-head-group-supplement/v1",
+      "method": "zero",
+      "split": "test",
+      "seed": 3407,
+      "model": "LaBraM-Base encoder + CBraMod all_patch_reps classifier (notebook 01)",
+      "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+      "official_source_sha256": {
+        "LaBraM/modeling_finetune.py": "7b3514c9a661ebd417a2dd9834a9f2fab0a2e518c8212c73ebebaaa165c29d88",
+        "LaBraM/utils.py": "c5ad729bd57ab31e04572f426d94f7fb164ef0fbfd1f7076da6bf8dfbd833e32",
+        "notebooks/labram/labram_model.py": "4c94b266ab7c8895db9be85bb0c5cb74c926cf549ec6a3296d78902146f1afa6",
+        "CBraMod/models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+        "CBraMod/datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+        "CBraMod/preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+      },
+      "n_train_trials": 6300,
+      "n_test_trials": 1803,
+      "n_test_subjects": 20,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "targets": "targets.csv",
+      "targets_sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669",
+      "n_targets": 26,
+      "clean_logits": "baseline/clean_logits.npz",
+      "clean_logits_sha256": "48f5bacfc82847a90790f66f0c138eba0d0ed46d7ecccfbcd3b576c312e10d8b",
+      "batch_size": 32,
+      "validation_split": "not read (the completed validation study is compared afterwards)",
+      "engine_code_sha256": "532f6d808dd59727dd58212481e6a5a736a1816966735419172b91a1e4115110",
+      "precision": "float32 (TF32 off), cudnn.deterministic, eval, inference_mode"
+    },
+    "status": "complete",
+    "started_utc": "2026-12-07T07:15:13+00:00",
+    "environment": {
+      "conda_env": "ml",
+      "versions": {
+        "python": "3.12.16",
+        "torch": "2.14.1+cu130",
+        "torch_cuda_build": "13.0",
+        "cudnn": 92400,
+        "numpy": "2.5.4",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "lmdb": "3.0.0"
+      },
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "batch_size": 32
+    },
+    "n_checks": 37,
+    "all_checks_passed": true,
+    "finished_utc": "2026-12-07T07:40:35+00:00",
+    "notebook_runtime_s": 19.136615652998444,
+    "n_conditions": 26,
+    "runtime_s": 73.92954736115644,
+    "outputs": [
+      "README.md",
+      "checks.json",
+      "conditions.csv",
+      "confusion_matrices.csv",
+      "logits.npz",
+      "pilot.csv",
+      "subject_effects.csv",
+      "summary.csv"
+    ]
+  },
+  "mean": {
+    "fingerprint_id": "726459fffa57ee87",
+    "run_key": {
+      "pipeline": "labram-head-group-supplement/v1",
+      "method": "mean",
+      "split": "test",
+      "seed": 3407,
+      "model": "LaBraM-Base encoder + CBraMod all_patch_reps classifier (notebook 01)",
+      "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+      "official_source_sha256": {
+        "LaBraM/modeling_finetune.py": "7b3514c9a661ebd417a2dd9834a9f2fab0a2e518c8212c73ebebaaa165c29d88",
+        "LaBraM/utils.py": "c5ad729bd57ab31e04572f426d94f7fb164ef0fbfd1f7076da6bf8dfbd833e32",
+        "notebooks/labram/labram_model.py": "4c94b266ab7c8895db9be85bb0c5cb74c926cf549ec6a3296d78902146f1afa6",
+        "CBraMod/models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+        "CBraMod/datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+        "CBraMod/preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+      },
+      "n_train_trials": 6300,
+      "n_test_trials": 1803,
+      "n_test_subjects": 20,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "targets": "targets.csv",
+      "targets_sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669",
+      "n_targets": 26,
+      "clean_logits": "baseline/clean_logits.npz",
+      "clean_logits_sha256": "48f5bacfc82847a90790f66f0c138eba0d0ed46d7ecccfbcd3b576c312e10d8b",
+      "batch_size": 32,
+      "validation_split": "not read (the completed validation study is compared afterwards)",
+      "engine_code_sha256": "532f6d808dd59727dd58212481e6a5a736a1816966735419172b91a1e4115110",
+      "precision": "float32 (TF32 off), cudnn.deterministic, eval, inference_mode",
+      "means_sha256": {
+        "head_means.npz": "0b6df2ff2f9f516034cdc3d71bc9ac1cd72f947baa3657307a84481b91160cfd",
+        "ffn_means.npz": "c3e2b013ca5f10a22d5f8d8d751b85438abd41653ca4e6ecb94712fdbddae950"
+      }
+    },
+    "status": "complete",
+    "started_utc": "2026-12-07T07:15:13+00:00",
+    "environment": {
+      "conda_env": "ml",
+      "versions": {
+        "python": "3.12.16",
+        "torch": "2.14.1+cu130",
+        "torch_cuda_build": "13.0",
+        "cudnn": 92400,
+        "numpy": "2.5.4",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "lmdb": "3.0.0"
+      },
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "batch_size": 32
+    },
+    "n_checks": 55,
+    "all_checks_passed": true,
+    "finished_utc": "2026-12-07T07:40:46+00:00",
+    "notebook_runtime_s": 29.780201805988327,
+    "n_conditions": 26,
+    "runtime_s": 74.20151385990903,
+    "outputs": [
+      "README.md",
+      "checks.json",
+      "conditions.csv",
+      "confusion_matrices.csv",
+      "logits.npz",
+      "pilot.csv",
+      "subject_effects.csv",
+      "summary.csv"
+    ],
+    "means": {
+      "files_sha256": {
+        "head_means.npz": "0b6df2ff2f9f516034cdc3d71bc9ac1cd72f947baa3657307a84481b91160cfd",
+        "ffn_means.npz": "c3e2b013ca5f10a22d5f8d8d751b85438abd41653ca4e6ecb94712fdbddae950"
+      },
+      "folder": "LaBraM-MI/results/final_three_methods/seed_3407/test/means"
+    }
+  },
+  "tracing": {
+    "fingerprint_id": "6679c9862dd9d86b",
+    "run_key": {
+      "pipeline": "labram-head-group-supplement/v1",
+      "method": "tracing",
+      "split": "test",
+      "seed": 3407,
+      "model": "LaBraM-Base encoder + CBraMod all_patch_reps classifier (notebook 01)",
+      "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "upstream_commit": "b9e961003214326972c567eff390e75b0287e32a",
+      "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+      "official_source_sha256": {
+        "LaBraM/modeling_finetune.py": "7b3514c9a661ebd417a2dd9834a9f2fab0a2e518c8212c73ebebaaa165c29d88",
+        "LaBraM/utils.py": "c5ad729bd57ab31e04572f426d94f7fb164ef0fbfd1f7076da6bf8dfbd833e32",
+        "notebooks/labram/labram_model.py": "4c94b266ab7c8895db9be85bb0c5cb74c926cf549ec6a3296d78902146f1afa6",
+        "CBraMod/models/model_for_physio.py": "ad4e87d12c968e24795117776a22da1ba42afa0cfd9a28e060ccaf174432f094",
+        "CBraMod/datasets/physio_dataset.py": "7af1ab084073de1f535d410e4c8cf37a8847d7604bfb67e6642531a9a749b69a",
+        "CBraMod/preprocessing/preprocessing_physio.py": "4bcfa76e5076d53f14bcf5e7ad728bf38a67f472c4a51157e799487882ea4bcb"
+      },
+      "n_train_trials": 6300,
+      "n_test_trials": 1803,
+      "n_test_subjects": 20,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4",
+      "targets": "targets.csv",
+      "targets_sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669",
+      "n_targets": 26,
+      "clean_logits": "baseline/clean_logits.npz",
+      "clean_logits_sha256": "48f5bacfc82847a90790f66f0c138eba0d0ed46d7ecccfbcd3b576c312e10d8b",
+      "batch_size": 32,
+      "validation_split": "not read (the completed validation study is compared afterwards)",
+      "sigma": 0.09674364963184058,
+      "severities": {
+        "alpha3": 3.0,
+        "alpha5": 5.0
+      },
+      "noise": {
+        "seed": 7150,
+        "stream": "main",
+        "n_draws": 3,
+        "generator": "numpy.random.Generator(numpy.random.PCG64(seed)).standard_normal((64, 4, 200), dtype=numpy.float32)",
+        "numpy": "2.5.4"
+      },
+      "conditions_sha256": "2da9fb17b922679df4adf0f84e10238e72abef5bf4d641c9d5001cd55128daa1",
+      "engine_code_sha256": "9197cc48aef60b166246a4b372f0b2ecb5dc7a75dfe9ac82145d109f4934daab",
+      "precision": "float32 (TF32 off), cudnn.deterministic, eval, inference_mode"
+    },
+    "status": "complete",
+    "started_utc": "2026-12-07T07:15:13+00:00",
+    "environment": {
+      "conda_env": "ml",
+      "versions": {
+        "python": "3.12.16",
+        "torch": "2.14.1+cu130",
+        "torch_cuda_build": "13.0",
+        "cudnn": 92400,
+        "numpy": "2.5.4",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "matplotlib": "3.11.2",
+        "lmdb": "3.0.0"
+      },
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "batch_size": 32
+    },
+    "n_checks": 68,
+    "all_checks_passed": true,
+    "finished_utc": "2026-12-07T07:41:00+00:00",
+    "notebook_runtime_s": 43.834597043984104,
+    "n_conditions": 78,
+    "n_target_conditions": 52,
+    "n_control_restorations": 26,
+    "sigma": 0.09674364963184058,
+    "alphas": {
+      "alpha3": 3.0,
+      "alpha5": 5.0
+    },
+    "runtime_s": 678.9640845112735,
+    "notebook_04_cells": {
+      "04_settings": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "from pathlib import Path\nMETHOD = 'tracing'",
+        "source_sha256": "74e91029d341c6195f277319244760d2a43a4a5d1ec8f47158ba540f24165294"
+      },
+      "04_restorations": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "# The 172 restorations per alpha",
+        "source_sha256": "c67c923b383367b982ddbb968e0123c5119357360a3c5a82c1102342023c08b6"
+      },
+      "04_fingerprint": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "RESTORE_LIST = [(sev, t)",
+        "source_sha256": "06cec8dc57ce833314dc26fedce64eed02034f8d57aa55a43e71c1cf8b4857d0"
+      },
+      "04_sweep": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "CHUNK_DIR = TRACE_DIR / 'chunks'",
+        "source_sha256": "d42f0e88dd455321f507027656540f8ddd7bc94c5a1983d2ca2a3256f33f2027"
+      },
+      "04_metrics": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "Z_CLEAN, Z_CORR, Z_REST = ",
+        "source_sha256": "bd1154f2451e77424bcd53eba733010df051940f84de31ee04d87d8bf411941d"
+      }
+    },
+    "outputs": [
+      "README.md",
+      "checks.json",
+      "class_recovery.csv",
+      "conditions.csv",
+      "confusion_matrices.csv",
+      "controls.csv",
+      "corrupted_logits.npz",
+      "restored_logits.npz",
+      "sensitivity_correct_only.csv",
+      "subject_effects.csv",
+      "summary.csv"
+    ]
+  },
+  "verification": {
+    "passed": true,
+    "n_checks": 47,
+    "n_quantities": 203,
+    "worst_abs_deviation": 1.0658141036401503e-14,
+    "script": "notebooks/labram/verify_head_groups.py",
+    "utc": "2026-12-07T07:41:18+00:00"
+  },
+  "final": {
+    "status": "complete",
+    "target_conditions": {
+      "zero": 26,
+      "mean": 26,
+      "tracing 3.0": 26,
+      "tracing 5.0": 26,
+      "activation_patching": 312,
+      "all": 416
+    },
+    "n_target_conditions": 416,
+    "control_restorations": 26,
+    "all_checks_passed": true,
+    "n_checks": 90,
+    "verification": "verification.txt",
+    "verification_passed": true,
+    "cells": {
+      "04_settings": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "from pathlib import Path\nMETHOD = 'tracing'",
+        "source_sha256": "74e91029d341c6195f277319244760d2a43a4a5d1ec8f47158ba540f24165294"
+      },
+      "04_restorations": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "# The 172 restorations per alpha",
+        "source_sha256": "c67c923b383367b982ddbb968e0123c5119357360a3c5a82c1102342023c08b6"
+      },
+      "04_fingerprint": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "RESTORE_LIST = [(sev, t)",
+        "source_sha256": "06cec8dc57ce833314dc26fedce64eed02034f8d57aa55a43e71c1cf8b4857d0"
+      },
+      "04_sweep": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "CHUNK_DIR = TRACE_DIR / 'chunks'",
+        "source_sha256": "d42f0e88dd455321f507027656540f8ddd7bc94c5a1983d2ca2a3256f33f2027"
+      },
+      "04_metrics": {
+        "notebook": "notebooks/test_split/labram/04_causal_tracing_test.ipynb",
+        "first_line": "Z_CLEAN, Z_CORR, Z_REST = ",
+        "source_sha256": "bd1154f2451e77424bcd53eba733010df051940f84de31ee04d87d8bf411941d"
+      },
+      "05_model_adapter": {
+        "notebook": "notebooks/test_split/labram/05_activation_patching_test.ipynb",
+        "first_line": "# LaBraM-Base: residual state",
+        "source_sha256": "900c0998472037d76f5f3c05e753d785f0a4cdd5a1453870f89a2971142f4b4a"
+      }
+    },
+    "helper_sha256": "9c66226bc3944f1f43aa60357f35bc126ffd990f880f32e96034281e8b2d2067",
+    "gpu_minutes": {
+      "zero": 1.23,
+      "mean": 1.24,
+      "tracing": 11.32,
+      "activation_patching_main_primary": 2.96,
+      "activation_patching_main_exploratory": 5.83
+    },
+    "gpu_minutes_total": 22.58,
+    "peak_vram_mib_this_run": 1365.7,
+    "peak_ram_mib_this_run": 3472.3,
+    "notebook_seconds_this_run": 61.8,
+    "finished_utc": "2026-12-07T07:41:18+00:00",
+    "validation_split": "not read (compared afterwards)"
+  }
+}

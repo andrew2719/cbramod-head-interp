@@ -5,8 +5,9 @@
   Every path below is relative to this file:
     explorer/assets/css/   styles
     explorer/assets/js/    website code (loaded in the order listed at the end of this file)
-    explorer/data/core.js  study index (conditions, targets, trials, list of result files), built by explorer/build.py
-    results/               the recorded result tables the pages read
+    explorer/data/core.js  study index of both splits (conditions, targets, trials, list of result files), built by explorer/build.py
+    results/               recorded result tables, validation split
+    results_test/          recorded result tables, held-out test split, and the validation-versus-test comparison
 
   Run locally: `python -m http.server 8000` in the repository folder, then open http://127.0.0.1:8000/
 -->
@@ -14,36 +15,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>CBraMod × LaBraM · inside two EEG models</title>
-  <meta name="description" content="Interactive demo of zero ablation, mean ablation, causal tracing and activation patching in two fine-tuned EEG foundation models, with the recorded results.">
+  <meta name="description" content="Interactive illustration of zero ablation, mean ablation, causal tracing and activation patching in two fine-tuned EEG foundation models, with the recorded results of the validation and held-out test splits.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="explorer/assets/css/explorer.css">
 </head>
 <body>
 
-  <!-- Top bar: title, the five chapters, presentation mode -->
+  <!-- Top bar: title, the five chapters, results split, presentation mode -->
   <header class="masthead">
-    <a class="brand" href="#/zero" title="start">CBraMod <span class="x">×</span> LaBraM</a>
-    <nav class="chapters" aria-label="chapters">
-      <a data-page="zero" href="#/zero"><b>01</b> <span class="full">Zero ablation</span></a>
-      <a data-page="mean" href="#/mean"><b>02</b> <span class="full">Mean ablation</span></a>
-      <a data-page="tracing" href="#/tracing"><b>03</b> <span class="full">Causal tracing</span></a>
-      <a data-page="patching" href="#/patching"><b>04</b> <span class="full">Activation patching</span></a>
-      <a data-page="findings" href="#/findings"><b>05</b> <span class="full">Findings</span></a>
-    </nav>
-    <button class="btn present" id="present-btn" title="step through this page in fullscreen (arrow keys)">Present</button>
+    <div class="mast-in">
+      <a class="brand" href="#/zero" title="start">CBraMod <span class="x">×</span> LaBraM</a>
+      <nav class="chapters" aria-label="chapters">
+        <a data-page="zero" href="#/zero"><b>01</b><span class="full">Zero ablation</span></a>
+        <a data-page="mean" href="#/mean"><b>02</b><span class="full">Mean ablation</span></a>
+        <a data-page="tracing" href="#/tracing"><b>03</b><span class="full">Causal tracing</span></a>
+        <a data-page="patching" href="#/patching"><b>04</b><span class="full">Activation patching</span></a>
+        <a data-page="findings" href="#/findings"><b>05</b><span class="full">Findings</span></a>
+      </nav>
+      <div class="mast-right">
+        <div class="ctl split-ctl" id="split-ctl"></div>
+        <button class="btn primary" id="present-btn" title="step through this page in fullscreen (arrow keys)">Present</button>
+      </div>
+    </div>
   </header>
 
-  <!-- The current chapter is drawn here (routes: #/zero, #/mean, #/tracing, #/patching, #/findings) -->
+  <!-- The current chapter is drawn here (routes: #/zero, #/mean, #/tracing, #/patching, #/findings; ?split=test|comparison) -->
   <main id="page" tabindex="-1"><p class="muted" style="padding:40px 0">Loading the recorded results…</p></main>
 
   <!-- Footer: secondary views (open in the side panel) -->
   <footer class="site-foot">
-    <button class="linkbtn" data-drawer="intro">How the two models are built</button>
+    <button class="linkbtn" data-drawer="intro">The two models and their encoders</button>
     <button class="linkbtn" data-drawer="library">All result files</button>
-    <button class="linkbtn" data-drawer="verify">Verification</button>
-    <span class="muted" id="build-flag"></span>
-    <span class="muted">Recorded results of completed experiments (validation data); nothing is computed live.</span>
+    <button class="linkbtn" data-drawer="verify">Verification and definitions</button>
+    <span id="build-flag"></span>
+    <span>Recorded results of completed experiments (validation and held-out test splits); nothing is computed live.</span>
   </footer>
 
   <!-- Overlays: side panel and tooltip -->
@@ -52,12 +59,14 @@
   <noscript><p style="padding:40px">This website needs JavaScript.</p></noscript>
 
   <!-- Website code -->
-  <script src="explorer/assets/js/core.js"></script>          <!-- data access, tables, formatting, routing -->
-  <script src="explorer/assets/js/charts.js"></script>        <!-- small chart helpers -->
-  <script src="explorer/assets/js/arch.js"></script>          <!-- the clickable model diagrams -->
+  <script src="explorer/assets/js/core.js"></script>          <!-- data access (both splits), tables, formatting, routing -->
+  <script src="explorer/assets/js/charts.js"></script>        <!-- small chart forms -->
   <script src="explorer/assets/js/page_common.js"></script>   <!-- shared controls -->
-  <script src="explorer/assets/js/demo.js"></script>          <!-- chapters 01-04: one demo per intervention -->
-  <script src="explorer/assets/js/findings.js"></script>      <!-- chapter 05: findings -->
+  <script src="explorer/assets/js/arch.js"></script>          <!-- architecture diagrams, encoders, component selector -->
+  <script src="explorer/assets/js/store.js"></script>         <!-- recorded rows of every condition, both splits -->
+  <script src="explorer/assets/js/pages.js"></script>         <!-- pages 01-04 and their result panels -->
+  <script src="explorer/assets/js/sections.js"></script>      <!-- method-specific sections and illustrations -->
+  <script src="explorer/assets/js/findings.js"></script>      <!-- page 05: findings F1-F8 -->
   <script src="explorer/assets/js/drawers.js"></script>       <!-- footer views -->
   <script src="explorer/assets/js/present.js"></script>       <!-- presentation mode -->
   <script src="explorer/assets/js/verify.js"></script>        <!-- in-browser checks (Verification view) -->

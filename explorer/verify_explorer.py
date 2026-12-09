@@ -6,9 +6,11 @@
     python explorer/verify_explorer.py --shots-only    # screenshots without the full condition sweep
 
 Serves the site with `python -m http.server` on 127.0.0.1, opens index.html in headless Firefox, runs the in-page checks
-(EX.verify: every registered condition resolved to its recorded row, selectors, numerical mappings, trial-level replay,
-coverage), steps through presentation mode, opens the page from disk (file://), takes screenshots at laptop (1440 x 900) and
-projector (1920 x 1080) sizes and collects console errors. Also checks that every file index.html references exists.
+(EX.verify, both splits: every registered condition resolved to its recorded row, selector reachability, rendered numbers,
+comparison rows, findings, diagnostics, trial-level replay), steps through presentation mode, opens the page from disk (file://),
+takes screenshots at laptop (1440 x 900) and projector (1920 x 1080) sizes and collects console errors. Also checks that every file
+index.html references exists, and that the result folders the site reads (results/ = validation, results_test/ = held-out test)
+are indexed with their SHA-256 (the GPT-2 reference, results/gpt2/, stays in the repository but is not part of the website).
 Writes explorer/verification/report_<build>.json, VERIFICATION.md and screenshots/<build>/*.jpg. Exit code 0 only if every
 check passed.
 """
@@ -144,14 +146,31 @@ def html_references(root):
     return [ref for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html) if not ref.startswith(('http', 'data:', '//'))]
 
 
+SPLIT_DIRS = {'validation': 'results', 'test': 'results_test'}
+EXCLUDED = ('results/gpt2/',)
+
+
+def site_files():
+    """Every file of the result folders the website indexes (repository-relative)."""
+    out = []
+    for base in SPLIT_DIRS.values():
+        for x in sorted((ROOT / base).rglob('*')):
+            rel = x.relative_to(ROOT).as_posix()
+            if x.is_file() and '__pycache__' not in x.parts and not rel.startswith(EXCLUDED):
+                out.append(rel)
+    return out
+
+
 def data_integrity(root, label):
     """Python-side checks of the site against the sources: every index.html reference exists; the study index lists every file of
-    results/ with its SHA-256; the files the site reads (results/ over HTTP, or the script copies) are identical to results/;
-    condition count recounted from the CSVs; sampled trial-level payloads bit-identical to the saved arrays and to the LMDB EEG."""
+    results/ and results_test/ (except the GPT-2 reference) with its SHA-256; the files the site reads (the folders over HTTP, or the
+    script copies) are identical to the sources; condition counts recounted from the CSVs of both splits; sampled trial-level
+    payloads of both splits bit-identical to the saved arrays and to the LMDB EEG."""
+    import gzip
     import hashlib
     import numpy as np
     import pandas as pd
-    repo, results = ROOT, ROOT / 'results'
+    repo = ROOT
     checks = []
     add = lambda name, ok, detail='': checks.append(dict(name=name, passed=bool(ok), detail=str(detail)))
     refs = html_references(root)
@@ -164,85 +183,89 @@ def data_integrity(root, label):
             (root / '.nojekyll').is_file() and not (site / 'files').exists() and not (root / 'explorer' / 'local').exists(), 'core.js only')
     bad = []
     for e in core['catalog']:
-        src = results / e['path']
+        src = ROOT / e['path']
         if hashlib.sha256(src.read_bytes()).hexdigest() != e['sha256']:
             bad.append(e['path'])
-        elif label == 'pages':                                   # the site fetches results/ directly
-            served = root / 'results' / e['path']
+        elif label == 'pages':                                   # the site fetches results/ and results_test/ directly
+            served = root / e['path']
             if not served.is_file() or hashlib.sha256(served.read_bytes()).hexdigest() != e['sha256']:
                 bad.append(e['path'] + ' (not published)')
+        elif e['kind'] == 'csv.gz':                              # script copy holds the decompressed text
+            if payload(site / 'files' / (e['path'] + '.js')) != gzip.decompress(src.read_bytes()).decode():
+                bad.append(e['path'] + ' (script copy)')
         elif e['kind'] in ('csv', 'json', 'txt', 'md', 'py'):    # pages opened from disk / offline bundle read the script copies
             if payload(site / 'files' / (e['path'] + '.js')) != src.read_text():
                 bad.append(e['path'] + ' (script copy)')
         elif hashlib.sha256((site / 'raw' / e['path']).read_bytes()).hexdigest() != e['sha256']:
             bad.append(e['path'] + ' (raw copy)')
-    how = 'published under results/' if label == 'pages' else 'script / raw copies identical'
-    add(f'every results/ file is in the study index with its SHA-256 and {how}', not bad and len(core['catalog']) == sum(1 for x in results.rglob('*') if x.is_file() and '__pycache__' not in x.parts),
-        f"{len(core['catalog'])} files{'; differ: ' + ', '.join(bad[:5]) if bad else ''}")
-    n = 0
-    for m in ('cbramod', 'labram'):
-        for f in ('zero_ablation', 'mean_ablation'):
-            n += len(pd.read_csv(results / m / f / 'summary.csv'))
-        n += len(pd.read_csv(results / m / 'causal_tracing' / 'summary.csv'))
-        n += len(pd.read_csv(results / m / 'activation_patching' / 'conditions.csv'))
-    sup = results / 'labram' / 'head_group_supplement'
-    n += sum(len(pd.read_csv(sup / f / 'summary.csv')) for f in ('zero_ablation', 'mean_ablation'))
-    t = pd.read_csv(sup / 'causal_tracing' / 'summary.csv')
-    n += int((t.is_control.astype(str) != 'True').sum()) + len(pd.read_csv(sup / 'activation_patching' / 'conditions.csv'))
-    add('target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total', n == 14492 == core['registry']['totals']['total'], n)
+    expected = site_files()
+    how = 'published at its path' if label == 'pages' else 'script / raw copies identical'
+    add(f'every file of results/ and results_test/ is in the study index with its SHA-256 and {how}', not bad and sorted(e['path'] for e in core['catalog']) == expected,
+        f"{len(core['catalog'])} files ({sum(e['split'] == 'validation' for e in core['catalog'])} validation, {sum(e['split'] == 'test' for e in core['catalog'])} test, "
+        f"{sum(e['split'] == 'comparison' for e in core['catalog'])} comparison){'; differ: ' + ', '.join(bad[:5]) if bad else ''}")
+    gpt = sorted(x.relative_to(ROOT).as_posix() for x in (ROOT / 'results' / 'gpt2').rglob('*') if x.is_file()) if (ROOT / 'results' / 'gpt2').is_dir() else []
+    add('GPT-2 reference files stay in the repository (results/gpt2/) but are not indexed by the website', gpt and not any('gpt2' in e['path'] for e in core['catalog']), f'{len(gpt)} files kept')
+    for split, base in SPLIT_DIRS.items():
+        results = ROOT / base
+        n = 0
+        for m in ('cbramod', 'labram'):
+            for f in ('zero_ablation', 'mean_ablation'):
+                n += len(pd.read_csv(results / m / f / 'summary.csv'))
+            n += len(pd.read_csv(results / m / 'causal_tracing' / 'summary.csv'))
+            n += len(pd.read_csv(results / m / 'activation_patching' / 'conditions.csv'))
+        sup = results / 'labram' / 'head_group_supplement'
+        n += sum(len(pd.read_csv(sup / f / 'summary.csv')) for f in ('zero_ablation', 'mean_ablation'))
+        t = pd.read_csv(sup / 'causal_tracing' / 'summary.csv')
+        n += int((t.is_control.astype(str) != 'True').sum()) + len(pd.read_csv(sup / 'activation_patching' / 'conditions.csv'))
+        add(f'{split}: target conditions recounted from the {base}/ CSVs (independent of the builder) = 14,492 = registry total', n == 14492 == core['splits'][split]['registry']['totals']['total'], n)
     local = root / 'explorer' / 'local'
     if not (local / 'meta.js').is_file():
         add('trial-level data: not part of this build (GitHub Pages / offline bundle)', not local.exists() or not any(local.iterdir()), 'aggregate only')
         return checks
     rng = np.random.default_rng(0)
     study = {'cbramod': repo / 'CBraMod-MI' / 'results', 'labram': repo / 'LaBraM-MI' / 'results'}
-    dev, count = 0.0, 0
+    b64 = __import__('base64').b64decode
+    arr = (lambda p2: np.frombuffer(b64(p2['b64']), '<f4').reshape(p2['shape']))
+    safe = (lambda t: t.replace('/', '__').replace('+', '_plus_'))
     def same(a, b):
         return a.shape == b.shape and np.array_equal(a, b, equal_nan=True)
-    for m in study:
-        three, patch = study[m] / 'final_three_methods/seed_3407/validation', study[m] / 'activation_patching/seed_3407/validation'
-        for method in ('zero', 'mean'):
-            with np.load(three / method / 'logits.npz') as z:
-                for k in rng.choice(len(z['target_ids']), 6, replace=False):
-                    tid = str(z['target_ids'][k])
-                    p2 = payload(local / 'logits' / m / method / (tid.replace('/', '__').replace('+', '_plus_') + '.js'))
-                    a = np.frombuffer(__import__('base64').b64decode(p2['b64']), '<f4').reshape(p2['shape'])
-                    count += 1; dev += 0 if same(a, z['logits'][k]) else 1
-        with np.load(three / 'tracing' / 'restored_logits.npz') as z:
-            for k in rng.choice(len(z['target_ids']), 6, replace=False):
-                tid, a0 = str(z['target_ids'][k]), z['alphas'][k]
-                p2 = payload(local / 'logits' / m / 'tracing' / f'alpha{a0:g}' / (tid.replace('+', '_plus_') + '.js'))
-                a = np.frombuffer(__import__('base64').b64decode(p2['b64']), '<f4').reshape(p2['shape'])
-                count += 1; dev += 0 if same(a, z['logits'][k]) else 1
-        for fam in ('main_primary', 'main_exploratory', 'residual', 'selected_heads'):
-            with np.load(patch / 'logits' / f'{fam}.npz') as z:
+    for split, sub in (('validation', 'validation'), ('test', 'test')):
+        L = local / split
+        dev, count = 0.0, 0
+        for m in study:
+            three, patch = study[m] / 'final_three_methods/seed_3407' / sub, study[m] / 'activation_patching/seed_3407' / sub
+            for method in ('zero', 'mean'):
+                with np.load(three / method / 'logits.npz') as z:
+                    for k in rng.choice(len(z['target_ids']), 4, replace=False):
+                        count += 1; dev += 0 if same(arr(payload(L / 'logits' / m / method / (safe(str(z['target_ids'][k])) + '.js'))), z['logits'][k]) else 1
+            with np.load(three / 'tracing' / 'restored_logits.npz') as z:
                 for k in rng.choice(len(z['target_ids']), 4, replace=False):
-                    tid = str(z['target_ids'][k])
-                    p2 = payload(local / 'logits' / m / 'patching' / fam / (tid.replace('/', '__').replace('+', '_plus_') + '.js'))
-                    for key in ('real', 'control'):
-                        a = np.frombuffer(__import__('base64').b64decode(p2[key]['b64']), '<f4').reshape(p2[key]['shape'])
-                        count += 1; dev += 0 if same(a, z[key][k]) else 1
-    supp = study['labram'] / 'head_group_supplement/seed_3407/validation'
-    with np.load(supp / 'zero' / 'logits.npz') as z:
-        for k in (0, 25):
-            p2 = payload(local / 'logits' / 'labram' / 'zero' / (str(z['target_ids'][k]) + '.js'))
-            count += 1; dev += 0 if same(np.frombuffer(__import__('base64').b64decode(p2['b64']), '<f4').reshape(p2['shape']), z['logits'][k]) else 1
-    with np.load(supp / 'activation_patching' / 'logits' / 'main_exploratory.npz') as z:
-        p2 = payload(local / 'logits' / 'labram' / 'patching' / 'main_exploratory' / (str(z['target_ids'][3]) + '.js'))
-        count += 1; dev += 0 if same(np.frombuffer(__import__('base64').b64decode(p2['real']['b64']), '<f4').reshape(p2['real']['shape']), z['real'][3]) else 1
-    add('sampled trial-level logits payloads bit-identical to the saved arrays (zero, mean, tracing, 4 patching families, supplement)', dev == 0, f'{count} arrays, {int(dev)} differ')
+                    count += 1; dev += 0 if same(arr(payload(L / 'logits' / m / 'tracing' / f"alpha{z['alphas'][k]:g}" / (safe(str(z['target_ids'][k])) + '.js'))), z['logits'][k]) else 1
+            for fam in ('main_primary', 'main_exploratory', 'residual', 'selected_heads'):
+                with np.load(patch / 'logits' / f'{fam}.npz') as z:
+                    for k in rng.choice(len(z['target_ids']), 3, replace=False):
+                        p2 = payload(L / 'logits' / m / 'patching' / fam / (safe(str(z['target_ids'][k])) + '.js'))
+                        for key in ('real', 'control'):
+                            count += 1; dev += 0 if same(arr(p2[key]), z[key][k]) else 1
+        supp = study['labram'] / 'head_group_supplement/seed_3407' / sub
+        with np.load(supp / 'zero' / 'logits.npz') as z:
+            for k in (0, 25):
+                count += 1; dev += 0 if same(arr(payload(L / 'logits' / 'labram' / 'zero' / (str(z['target_ids'][k]) + '.js'))), z['logits'][k]) else 1
+        with np.load(supp / 'activation_patching' / 'logits' / 'main_exploratory.npz') as z:
+            count += 1; dev += 0 if same(arr(payload(L / 'logits' / 'labram' / 'patching' / 'main_exploratory' / (str(z['target_ids'][3]) + '.js'))['real']), z['real'][3]) else 1
+        add(f'{split}: sampled trial-level logits payloads bit-identical to the saved arrays (zero, mean, tracing, 4 patching families, supplement)', dev == 0, f'{count} arrays, {int(dev)} differ')
     try:
         import lmdb, pickle
         env = lmdb.open(str(repo / 'CBraMod-MI/data/physionet_mi/processed_average'), readonly=True, lock=False, readahead=False, meminit=False)
-        ids = core['trials']['trial_id']
-        ok = 0
+        ok, tot = 0, 0
         with env.begin(write=False) as txn:
-            for tid in [ids[i] for i in rng.choice(len(ids), 5, replace=False)]:
-                x = (np.asarray(pickle.loads(txn.get(tid.encode()))['sample'], dtype=np.float64) / 100).astype(np.float32)
-                p2 = payload(local / 'eeg' / (tid + '.js'))
-                ok += np.array_equal(np.frombuffer(__import__('base64').b64decode(p2['b64']), '<f4').reshape(64, 4, 200), x)
+            for split in SPLIT_DIRS:
+                ids = core['splits'][split]['trials']['trial_id']
+                for tid in [ids[i] for i in rng.choice(len(ids), 4, replace=False)]:
+                    x = (np.asarray(pickle.loads(txn.get(tid.encode()))['sample'], dtype=np.float64) / 100).astype(np.float32)
+                    tot += 1; ok += np.array_equal(arr(payload(local / 'eeg' / (tid + '.js'))).reshape(64, 4, 200), x)
         env.close()
-        add('sampled EEG payloads bit-identical to the LMDB validation trials through the loader transform (sample / 100, float32)', ok == 5, f'{ok} of 5')
+        add('sampled EEG payloads (both splits) bit-identical to the LMDB trials through the loader transform (sample / 100, float32)', ok == tot, f'{ok} of {tot}')
     except Exception as exc:
         add('EEG payloads against the LMDB', False, repr(exc))
     return checks
@@ -295,11 +318,14 @@ def write_markdown():
 
 # scenes: (name, hash route, settle expression run before the screenshot)
 SCENES = [
-    ('01_zero', '#/zero?model=labram&target=ALL-HEADS-A', 'EX.ready()'),
+    ('01_zero', '#/zero?model=labram&target=ALL-HEADS', 'EX.ready()'),
     ('02_mean', '#/mean?model=cbramod&target=L01-FFN', 'EX.ready()'),
-    ('03_tracing', '#/tracing?model=labram&target=L01-FFN&alpha=3', 'EX.ready()'),
-    ('04_patching', '#/patching?model=labram&target=ALL-HEADS&direction=left_fist<-right_fist', 'EX.ready()'),
-    ('05_findings', '#/findings', 'EX.ready()'),
+    ('03_tracing', '#/tracing?model=cbramod&target=L01-FFN&alpha=3', 'EX.ready()'),
+    ('04_patching', '#/patching?model=labram&target=ALL-HEADS', 'EX.ready()'),
+    ('05_findings', '#/findings?split=comparison', 'EX.ready()'),
+    ('06_zero_test', '#/zero?model=cbramod&target=L01-FFN&split=test', 'EX.ready()'),
+    ('07_patching_compare', '#/patching?model=cbramod&target=L01-FFN&split=comparison&direction=left_fist<-right_fist', 'EX.ready()'),
+    ('08_tracing_compare', '#/tracing?model=labram&target=ALL-HEADS&alpha=5&split=comparison', 'EX.ready()'),
 ]
 
 
@@ -377,7 +403,7 @@ def main():
                 print(f'{"PASS" if c["passed"] else "FAIL"}  {c["name"]}' + (f'  ({c.get("detail", "")})' if c.get('detail') else ''), flush=True)
         # opened from disk (double-click): browsers block fetch() there, so the page needs the script copies of results/;
         # without them (a plain clone, i.e. the GitHub Pages files) it must say how to open it instead of failing silently
-        browser.go((root / 'index.html').as_uri() + '#/findings')
+        browser.go((root / 'index.html').as_uri() + '#/findings?split=comparison')
         settled = browser.settle(seconds=60)
         state = browser.json("({ h1: (document.querySelector('#page h1') || {}).textContent || '', svgs: document.querySelectorAll('#page svg').length, "
                              "notice: (document.querySelector('#page .notice') || {}).textContent || '' })")

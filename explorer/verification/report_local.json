@@ -1,11 +1,11 @@
 {
   "build": "local",
-  "started_utc": "2026-12-06T22:14:02+00:00",
+  "started_utc": "2026-12-08T04:39:22+00:00",
   "scenes": [
     {
       "name": "01_zero",
       "size": "laptop",
-      "route": "#/zero?model=labram&target=ALL-HEADS-A",
+      "route": "#/zero?model=labram&target=ALL-HEADS",
       "settled": true,
       "screenshot": "verification/screenshots/local/01_zero_laptop.jpg"
     },
@@ -19,28 +19,49 @@
     {
       "name": "03_tracing",
       "size": "laptop",
-      "route": "#/tracing?model=labram&target=L01-FFN&alpha=3",
+      "route": "#/tracing?model=cbramod&target=L01-FFN&alpha=3",
       "settled": true,
       "screenshot": "verification/screenshots/local/03_tracing_laptop.jpg"
     },
     {
       "name": "04_patching",
       "size": "laptop",
-      "route": "#/patching?model=labram&target=ALL-HEADS&direction=left_fist<-right_fist",
+      "route": "#/patching?model=labram&target=ALL-HEADS",
       "settled": true,
       "screenshot": "verification/screenshots/local/04_patching_laptop.jpg"
     },
     {
       "name": "05_findings",
       "size": "laptop",
-      "route": "#/findings",
+      "route": "#/findings?split=comparison",
       "settled": true,
       "screenshot": "verification/screenshots/local/05_findings_laptop.jpg"
     },
     {
+      "name": "06_zero_test",
+      "size": "laptop",
+      "route": "#/zero?model=cbramod&target=L01-FFN&split=test",
+      "settled": true,
+      "screenshot": "verification/screenshots/local/06_zero_test_laptop.jpg"
+    },
+    {
+      "name": "07_patching_compare",
+      "size": "laptop",
+      "route": "#/patching?model=cbramod&target=L01-FFN&split=comparison&direction=left_fist<-right_fist",
+      "settled": true,
+      "screenshot": "verification/screenshots/local/07_patching_compare_laptop.jpg"
+    },
+    {
+      "name": "08_tracing_compare",
+      "size": "laptop",
+      "route": "#/tracing?model=labram&target=ALL-HEADS&alpha=5&split=comparison",
+      "settled": true,
+      "screenshot": "verification/screenshots/local/08_tracing_compare_laptop.jpg"
+    },
+    {
       "name": "01_zero",
       "size": "projector",
-      "route": "#/zero?model=labram&target=ALL-HEADS-A",
+      "route": "#/zero?model=labram&target=ALL-HEADS",
       "settled": true,
       "screenshot": "verification/screenshots/local/01_zero_projector.jpg"
     },
@@ -54,52 +75,103 @@
     {
       "name": "03_tracing",
       "size": "projector",
-      "route": "#/tracing?model=labram&target=L01-FFN&alpha=3",
+      "route": "#/tracing?model=cbramod&target=L01-FFN&alpha=3",
       "settled": true,
       "screenshot": "verification/screenshots/local/03_tracing_projector.jpg"
     },
     {
       "name": "04_patching",
       "size": "projector",
-      "route": "#/patching?model=labram&target=ALL-HEADS&direction=left_fist<-right_fist",
+      "route": "#/patching?model=labram&target=ALL-HEADS",
       "settled": true,
       "screenshot": "verification/screenshots/local/04_patching_projector.jpg"
     },
     {
       "name": "05_findings",
       "size": "projector",
-      "route": "#/findings",
+      "route": "#/findings?split=comparison",
       "settled": true,
       "screenshot": "verification/screenshots/local/05_findings_projector.jpg"
+    },
+    {
+      "name": "06_zero_test",
+      "size": "projector",
+      "route": "#/zero?model=cbramod&target=L01-FFN&split=test",
+      "settled": true,
+      "screenshot": "verification/screenshots/local/06_zero_test_projector.jpg"
+    },
+    {
+      "name": "07_patching_compare",
+      "size": "projector",
+      "route": "#/patching?model=cbramod&target=L01-FFN&split=comparison&direction=left_fist<-right_fist",
+      "settled": true,
+      "screenshot": "verification/screenshots/local/07_patching_compare_projector.jpg"
+    },
+    {
+      "name": "08_tracing_compare",
+      "size": "projector",
+      "route": "#/tracing?model=labram&target=ALL-HEADS&alpha=5&split=comparison",
+      "settled": true,
+      "screenshot": "verification/screenshots/local/08_tracing_compare_projector.jpg"
     }
   ],
   "checks": {
     "all_passed": true,
     "checks": [
       {
-        "name": "registry: 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets",
+        "name": "validation: registry 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets",
         "passed": true,
         "detail": "14492 / 7054 / 7022 / 416"
       },
       {
-        "name": "registry: builder reconciliation with condition_counts.csv and every coverage table",
+        "name": "validation: builder reconciliation with condition_counts.csv and every coverage table",
         "passed": true,
         "detail": "11 checks"
       },
       {
-        "name": "every registered condition resolves to exactly its recorded row (target, alpha / direction, study, status)",
+        "name": "test: registry 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets",
+        "passed": true,
+        "detail": "14492 / 7054 / 7022 / 416"
+      },
+      {
+        "name": "test: builder reconciliation with condition_counts.csv and every coverage table",
+        "passed": true,
+        "detail": "11 checks"
+      },
+      {
+        "name": "both splits share one design: identical targets, selected heads, residual targets and condition sets (builder)",
+        "passed": true,
+        "detail": "8 checks"
+      },
+      {
+        "name": "validation: every registered condition resolves to exactly its recorded row (target, \u03b1 / direction, family, study, status)",
         "passed": true,
         "detail": "14492 of 14492"
       },
       {
-        "name": "every measured target has an architectural element, a network chip or a slice / variant control",
+        "name": "test: every registered condition resolves to exactly its recorded row (target, \u03b1 / direction, family, study, status)",
         "passed": true,
-        "detail": "all reachable"
+        "detail": "14492 of 14492"
       },
       {
-        "name": "headline numbers rendered for a stratified sample equal the recorded values (incl. negative and >100% recovery, controls, residual, selected heads, supplement)",
+        "name": "every patching target of the primary families has its 4-direction aggregate row on both splits",
         "passed": true,
-        "detail": "zero/ALL-HEADS-A: \u22125.0; zero/L05-S-H03: \u22120.5; mean/L12-HEADS-B: 0.0; mean/ALL-FFN: \u221232.1; tracing/ALL-HEADS: \u2212265%; tracing/L02-FFN: 101%; tracing/L05-HEADS-B: 12%; tracing/L07-STATE: 100%; patching/ALL-HEADS-B: 14%; patching/D00-T1: 87%; patching/L05-H10/value: 10%"
+        "detail": "5144 of 5144"
+      },
+      {
+        "name": "every measured target is reachable (component selector, depth slider, residual or selected-head controls) and the selector round-trips",
+        "passed": true,
+        "detail": "161 + 185 selector settings"
+      },
+      {
+        "name": "every selector setting (9 component kinds \u00d7 layers \u00d7 heads / groups) is measured by all four methods",
+        "passed": true,
+        "detail": "none unmeasured"
+      },
+      {
+        "name": "headline numbers rendered for a stratified sample equal the recorded values (both splits, comparison, negative and >100% recovery, supplement, exploratory direction, same-class control, residual, selected-head, position, depth and diagnostics sections)",
+        "passed": true,
+        "detail": "zero/validation/ALL-HEADS-A; zero/test/L05-S-H03; zero/comparison/ALL-FFN; mean/validation/L12-HEADS-B; mean/test/ALL-FFN; mean/comparison/L01-FFN; tracing/validation/ALL-HEADS; tracing/validation/L02-FFN; tracing/test/L05-HEADS-B; tracing/comparison/ALL-FFN; patching/validation/ALL-HEADS-B; patching/test/L01-FFN; patching/test/L07-H02; patching/comparison/ALL-HEADS; patching/validation/D00-T1 L05-H03/value L05-H10/E09; patching/test/D12-E36 L04-T-H04/pattern L10-T-H03/T2; tracing/test/5 7; mean/validation/input central"
       },
       {
         "name": "negative and >100% tracing recoveries are kept as recorded (never clipped)",
@@ -107,89 +179,114 @@
         "detail": "CBraMod ALL-HEADS \u03b1 3: \u2212265.4%; L02-FFN: 100.81%"
       },
       {
-        "name": "pairs without a matched control are flagged (control measures use matched pairs only)",
+        "name": "comparison rows (validation_vs_test/conditions.csv.gz) equal both splits\u2019 summary tables (relative 1e-6; sample over every method and family)",
+        "passed": true,
+        "detail": "9 of 9; 14,518 comparison rows"
+      },
+      {
+        "name": "findings F1-F8: 27 parts, every part meets its criterion on validation and reproduces on test (findings.csv)",
+        "passed": true,
+        "detail": "27 parts, 8 findings"
+      },
+      {
+        "name": "input diagnostics: 28 conditions (14 position sets \u00d7 raw input / embedding), each defined, channel order = the electrode order of the study",
+        "passed": true,
+        "detail": "28 rows; 64 channels"
+      },
+      {
+        "name": "GPT-2 reference is not part of this website (catalog and page text); its files stay in the repository",
+        "passed": true,
+        "detail": "618 catalog files"
+      },
+      {
+        "name": "12 directed class contrasts (4 primary, 8 exploratory), none with base = source",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "validation: pairs without a matched same-class control are flagged (control measures use matched pairs only)",
         "passed": true,
         "detail": "207 of 5564 pairs unmatched"
       },
       {
-        "name": "same-class directions are not offered as contrasts (12 directed contrasts, none with base = source)",
+        "name": "test: pairs without a matched same-class control are flagged (control measures use matched pairs only)",
+        "passed": true,
+        "detail": "290 of 6126 pairs unmatched"
+      },
+      {
+        "name": "test: trial-level logits exist, have the recorded shape and are finite (2 targets of every condition set)",
+        "passed": true,
+        "detail": "44 of 44"
+      },
+      {
+        "name": "test: preset example trials are correct / incorrect in both models, as their selection rules state",
+        "passed": true,
+        "detail": "S090R04-3, S090R04-21"
+      },
+      {
+        "name": "test: EEG of a preset trial is the 64 \u00d7 4 \u00d7 200 float32 model input",
         "passed": true,
         "detail": ""
       },
       {
-        "name": "trial-level logits exist, have the recorded shape and are finite (3 targets of every condition set)",
+        "name": "validation: trial-level logits exist, have the recorded shape and are finite (2 targets of every condition set)",
         "passed": true,
-        "detail": "66 of 66"
+        "detail": "44 of 44"
       },
       {
-        "name": "control logits are NaN exactly for the unmatched pairs (main primary, LaBraM, all heads)",
-        "passed": true,
-        "detail": "56 unmatched"
-      },
-      {
-        "name": "EEG of a preset trial: 64 x 4 x 200 float32 model input",
-        "passed": true,
-        "detail": ""
-      },
-      {
-        "name": "preset trials: one correct and one incorrect in both models, as their selection rules state",
+        "name": "validation: preset example trials are correct / incorrect in both models, as their selection rules state",
         "passed": true,
         "detail": "S071R04-1, S071R04-15"
       },
       {
-        "name": "Findings claim 1: both models lose more BA without FFNs than without heads (zero ablation)",
+        "name": "validation: EEG of a preset trial is the 64 \u00d7 4 \u00d7 200 float32 model input",
         "passed": true,
         "detail": ""
-      },
-      {
-        "name": "Findings claim 2: LaBraM depends more on attention (ablation larger; paired patching difference CI above 0)",
-        "passed": true,
-        "detail": ""
-      },
-      {
-        "name": "Findings claim 3: CBraMod\u2019s block-1 FFN transfers and restores more than LaBraM\u2019s",
-        "passed": true,
-        "detail": ""
-      },
-      {
-        "name": "Findings claim 4: LaBraM together \u2212 sum intervals exclude 0 (zero ablation, patching above; tracing below)",
-        "passed": true,
-        "detail": "zero [0.71, 6.78], patching [0.179, 0.264]"
-      },
-      {
-        "name": "Findings claim 5: first-second patches transfer most of the gap at every depth in both models",
-        "passed": true,
-        "detail": "min 0.850"
       }
     ],
-    "seconds": "0.6",
+    "seconds": "1.7",
     "build": "local"
   },
   "data_integrity": [
     {
       "name": "every file referenced by index.html exists at its relative path (stylesheet + scripts)",
       "passed": true,
-      "detail": "11 references"
+      "detail": "13 references"
     },
     {
-      "name": "every results/ file is in the study index with its SHA-256 and script / raw copies identical",
+      "name": "every file of results/ and results_test/ is in the study index with its SHA-256 and script / raw copies identical",
       "passed": true,
-      "detail": "301 files"
+      "detail": "618 files (313 validation, 293 test, 12 comparison)"
     },
     {
-      "name": "target conditions recounted from the CSVs (independent of the builder) = 14,492 = registry total",
+      "name": "GPT-2 reference files stay in the repository (results/gpt2/) but are not indexed by the website",
+      "passed": true,
+      "detail": "11 files kept"
+    },
+    {
+      "name": "validation: target conditions recounted from the results/ CSVs (independent of the builder) = 14,492 = registry total",
       "passed": true,
       "detail": "14492"
     },
     {
-      "name": "sampled trial-level logits payloads bit-identical to the saved arrays (zero, mean, tracing, 4 patching families, supplement)",
+      "name": "test: target conditions recounted from the results_test/ CSVs (independent of the builder) = 14,492 = registry total",
       "passed": true,
-      "detail": "103 arrays, 0 differ"
+      "detail": "14492"
     },
     {
-      "name": "sampled EEG payloads bit-identical to the LMDB validation trials through the loader transform (sample / 100, float32)",
+      "name": "validation: sampled trial-level logits payloads bit-identical to the saved arrays (zero, mean, tracing, 4 patching families, supplement)",
       "passed": true,
-      "detail": "5 of 5"
+      "detail": "75 arrays, 0 differ"
+    },
+    {
+      "name": "test: sampled trial-level logits payloads bit-identical to the saved arrays (zero, mean, tracing, 4 patching families, supplement)",
+      "passed": true,
+      "detail": "75 arrays, 0 differ"
+    },
+    {
+      "name": "sampled EEG payloads (both splits) bit-identical to the LMDB trials through the loader transform (sample / 100, float32)",
+      "passed": true,
+      "detail": "8 of 8"
     }
   ],
   "presenter": [
@@ -224,16 +321,22 @@
           "step": 4,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod: only the FFN of block 1."
+          "caption": "CBraMod: only the FFN of layer 1."
         },
         {
           "step": 5,
           "rendered": true,
           "presenting": true,
-          "caption": "LaBraM-Base: only half of the heads (group A). Far less than all of them together."
+          "caption": "LaBraM-Base: only head group A, in every layer. Far less than all heads together."
+        },
+        {
+          "step": 6,
+          "rendered": true,
+          "presenting": true,
+          "caption": "The held-out test split, run once with the same settings: the same picture."
         }
       ],
-      "n": 6,
+      "n": 7,
       "passed": true,
       "screenshot": "verification/screenshots/local/present_zero_last_projector.jpg"
     },
@@ -256,10 +359,16 @@
           "step": 2,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod: the FFN of block 1 by its average."
+          "caption": "CBraMod: the FFN of layer 1 by its average."
+        },
+        {
+          "step": 3,
+          "rendered": true,
+          "presenting": true,
+          "caption": "Earlier diagnostic: averaging only the first second of the raw input."
         }
       ],
-      "n": 3,
+      "n": 4,
       "passed": true,
       "screenshot": "verification/screenshots/local/present_mean_last_projector.jpg"
     },
@@ -270,31 +379,31 @@
           "step": 0,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod with noise: restore only the FFN of block 1."
+          "caption": "CBraMod with noise: restore only the FFN of layer 1."
         },
         {
           "step": 1,
           "rendered": true,
           "presenting": true,
-          "caption": "LaBraM-Base: the same part brings back little."
+          "caption": "LaBraM-Base: the same component brings back little."
         },
         {
           "step": 2,
           "rendered": true,
           "presenting": true,
-          "caption": "LaBraM-Base: restoring all heads brings back about a third."
+          "caption": "LaBraM-Base: restoring all heads brings back part of the damage."
         },
         {
           "step": 3,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod: restoring all heads alone makes it worse."
+          "caption": "Restoring all FFNs brings back more than all heads."
         },
         {
           "step": 4,
           "rendered": true,
           "presenting": true,
-          "caption": "Restoring all FFNs brings back nearly everything."
+          "caption": "Check: restoring the whole residual stream at any depth brings everything back."
         }
       ],
       "n": 5,
@@ -320,22 +429,28 @@
           "step": 2,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod: copying only the FFN of block 1 moves almost everything."
+          "caption": "CBraMod: copying only the FFN of layer 1 moves almost everything."
         },
         {
           "step": 3,
           "rendered": true,
           "presenting": true,
-          "caption": "Copy only the first second of the signal after block 6."
+          "caption": "Control: copy from a trial of the base\u2019s own class instead. Almost nothing moves."
         },
         {
           "step": 4,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod: the first second carries the difference here too."
+          "caption": "Copy only the first second of the residual stream, after layer 6."
+        },
+        {
+          "step": 5,
+          "rendered": true,
+          "presenting": true,
+          "caption": "A selected head: what it reads carries the difference, not where it looks."
         }
       ],
-      "n": 5,
+      "n": 6,
       "passed": true,
       "screenshot": "verification/screenshots/local/present_patching_last_projector.jpg"
     },
@@ -346,7 +461,7 @@
           "step": 0,
           "rendered": true,
           "presenting": true,
-          "caption": "Two models, four interventions, 14,492 measurements"
+          "caption": "Eight predeclared findings, checked on validation and once on the held-out test split"
         },
         {
           "step": 1,
@@ -358,34 +473,52 @@
           "step": 2,
           "rendered": true,
           "presenting": true,
-          "caption": "But LaBraM-Base relies far more on attention"
+          "caption": "LaBraM-Base depends more on attention than CBraMod"
         },
         {
           "step": 3,
           "rendered": true,
           "presenting": true,
-          "caption": "CBraMod funnels the class information through its first FFN"
+          "caption": "CBraMod funnels the class difference through its first FFN"
         },
         {
           "step": 4,
           "rendered": true,
           "presenting": true,
-          "caption": "LaBraM\u2019s attention works as a whole, not as two halves"
+          "caption": "LaBraM-Base\u2019s heads act collectively"
         },
         {
           "step": 5,
           "rendered": true,
           "presenting": true,
-          "caption": "In both models, the first second of the trial carries the difference"
+          "caption": "The first second of the trial carries the class difference"
         },
         {
           "step": 6,
           "rendered": true,
           "presenting": true,
-          "caption": "What this means"
+          "caption": "No single head matters much"
+        },
+        {
+          "step": 7,
+          "rendered": true,
+          "presenting": true,
+          "caption": "Selected heads pass on what they read, not where they look"
+        },
+        {
+          "step": 8,
+          "rendered": true,
+          "presenting": true,
+          "caption": "Restoring all FFNs recovers more than restoring all heads"
+        },
+        {
+          "step": 9,
+          "rendered": true,
+          "presenting": true,
+          "caption": "What differs between the splits"
         }
       ],
-      "n": 7,
+      "n": 10,
       "passed": true,
       "screenshot": "verification/screenshots/local/present_findings_last_projector.jpg"
     }
@@ -393,8 +526,8 @@
   "file_url": {
     "name": "the page opened from disk renders from the script copies",
     "passed": true,
-    "detail": "Findings, 7 charts"
+    "detail": "Findings, 10 charts"
   },
   "console": [],
-  "finished_utc": "2026-12-06T22:15:21+00:00"
+  "finished_utc": "2026-12-08T04:40:30+00:00"
 }

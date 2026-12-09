@@ -1,15 +1,21 @@
-/* Core of the explorer: data access, tables, formatting, routing, targets.
-   Every number shown comes from a recorded file: the aggregate tables in results/ and, in the local build only, trial-level arrays.
+/* Core of the explorer: data access (both splits), tables, formatting, routing, targets.
+   Every number shown comes from a recorded file: the aggregate tables in results/ (validation split), results_test/ (held-out
+   test split and the validation-versus-test comparison) and, in the local build only, trial-level arrays.
    Paths are relative to index.html at the repository root:
-     explorer/data/core.js      study index (always a script file)
-     results/<path>             result tables, read with fetch() over HTTP (GitHub Pages, python -m http.server)
-     explorer/data/files/...    the same tables as script files, for a page opened from disk and for the offline bundle
-     explorer/local/...         trial-level example data (local presentation build only) */
+     explorer/data/core.js            study index (always a script file)
+     results/<path>, results_test/<path>   result tables, read with fetch() over HTTP (GitHub Pages, python -m http.server)
+     explorer/data/files/<repo path>.js    the same tables as script files, for a page opened from disk and for the offline bundle
+     explorer/local/...               trial-level example data (local presentation build only) */
 (function () {
   'use strict';
   const EX = (window.EX = window.EX || {});
   EX.SITE = 'explorer/';                 // website code and data, relative to index.html
-  EX.RESULTS = 'results/';               // the Git-tracked result tables
+  EX.SPLITS = ['validation', 'test'];
+  EX.SPLIT_LABEL = { validation: 'Validation', test: 'Test', comparison: 'Validation vs test' };
+  /** Repository folder of a split's exported tables. */
+  EX.root = (split) => (split === 'test' ? 'results_test/' : 'results/');
+  /** Repository-relative path of a table of a split ('cbramod/zero_ablation/summary.csv' -> 'results/...' or 'results_test/...'). */
+  EX.P = (split, rel) => EX.root(split) + rel;
 
   // ---- payload registry ------------------------------------------------------------------------------------------------
   const payloads = {}, pending = {};
@@ -21,20 +27,21 @@
     const S = EX.SITE;
     if (key === 'core') return S + 'data/core.js';
     if (key === 'local:meta') return S + 'local/meta.js';
+    if (key.startsWith('local:')) return S + 'local/' + key.slice(6) + '/meta.js';
     if (key.startsWith('file:')) return S + 'data/files/' + key.slice(5) + '.js';
     if (key.startsWith('eeg:')) return S + 'local/eeg/' + key.slice(4) + '.js';
     if (key.startsWith('mean:')) { const [m, t] = key.slice(5).split(/\/(.+)/); return `${S}local/means/${m}/${EX.safe(t)}.js`; }
-    if (key.startsWith('logits:')) {
+    if (key.startsWith('logits:')) {                     // logits:<split>/<model>/<method>[/<alpha | family>]/<target>
       const parts = key.slice(7).split('/');
-      const n = parts[1] === 'zero' || parts[1] === 'mean' ? 2 : 3;
-      return S + 'local/logits/' + parts.slice(0, n).join('/') + '/' + EX.safe(parts.slice(n).join('/')) + '.js';
+      const n = parts[2] === 'zero' || parts[2] === 'mean' ? 3 : 4;
+      return S + 'local/' + parts[0] + '/logits/' + parts.slice(1, n).join('/') + '/' + EX.safe(parts.slice(n).join('/')) + '.js';
     }
     throw new Error('unknown payload key ' + key);
   };
   /** How result tables are read: 'fetch' from results/ over HTTP, or 'payload' script files (opened from disk, offline bundle). */
   EX.dataMode = () => ((EX.core && EX.core.meta.bundle === 'share') || location.protocol === 'file:' ? 'payload' : 'fetch');
-  /** URL of a non-text result file (figures, workbooks). */
-  EX.rawURL = (path) => (EX.dataMode() === 'fetch' ? EX.RESULTS + path : EX.SITE + 'data/raw/' + path);
+  /** URL of a non-text result file (figures, workbooks); path is repository-relative. */
+  EX.rawURL = (path) => (EX.dataMode() === 'fetch' ? path : EX.SITE + 'data/raw/' + path);
   EX.safe = (s) => s.replace(/\//g, '__').replace(/\+/g, '_plus_');
   EX.has = (key) => key in payloads;
   EX.load = function (key) {
@@ -146,13 +153,20 @@
     where(fn) { const out = []; for (let i = 0; i < this.rows.length; i++) if (fn(i)) out.push(i); return out; }
   }
   const tables = {}, texts = {};
-  /** Text of a file in results/ (fetched over HTTP, or from its script copy when opened from disk). */
+  async function gunzip(buf) {
+    const bytes = new Uint8Array(buf);
+    if (!(bytes[0] === 0x1f && bytes[1] === 0x8b)) return new TextDecoder().decode(bytes);      // already decoded by the server
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  /** Text of a result file, repository-relative (results/... or results_test/...): fetched over HTTP, or its script copy from disk.
+      .csv.gz files are decompressed in the browser (their script copies hold the decompressed text). */
   EX.text = function (path) {
     if (EX.dataMode() === 'payload') return EX.load('file:' + path);
     if (!texts[path]) {
-      texts[path] = fetch(EX.RESULTS + path).then((r) => {
-        if (!r.ok) throw new Error(`not available: ${EX.RESULTS + path} (HTTP ${r.status})`);
-        return r.text();
+      texts[path] = fetch(path).then((r) => {
+        if (!r.ok) throw new Error(`not available: ${path} (HTTP ${r.status})`);
+        return path.endsWith('.gz') ? r.arrayBuffer().then(gunzip) : r.text();
       });
       texts[path].catch(() => delete texts[path]);
     }
@@ -191,12 +205,12 @@
       .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v).replace(/%3C/g, '<').replace(/%2F/g, '/')}`).join('&');
     return `#/${page}${q ? '?' + q : ''}`;
   };
+  /** Navigate (new history entry), or with replace = true only rewrite the address (no reload, no route event). */
   EX.go = function (page, params, replace) {
     const hash = EX.hashFor(page, params);
-    if (replace) history.replaceState(null, '', hash); else location.hash = hash;
-    if (replace) window.dispatchEvent(new Event('ex:route'));
+    if (replace) { if (location.hash !== hash) history.replaceState(null, '', hash); } else location.hash = hash;
   };
-  EX.shared = { model: 'labram', trial: null };
+  EX.shared = { model: 'labram', split: 'validation', trial: null };
 
   // readiness (used by the browser verification): every EX.busy() is paired with an EX.done(); EX.ready() resolves once none is
   // pending (nested renders keep one shared promise, so a caller can never be left waiting on a superseded one)
@@ -220,6 +234,7 @@
       const t = document.getElementById('tooltip');
       t.innerHTML = html; t.hidden = false;
       const pad = 14, w = t.offsetWidth, hgt = t.offsetHeight;
+    if (!evt || evt.clientX === undefined) { const r = evt && evt.target && evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect() : { right: 40, bottom: 40 }; evt = { clientX: r.right, clientY: r.bottom }; }
       let x = evt.clientX + pad, y = evt.clientY + pad;
       if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
       if (y + hgt > innerHeight - 8) y = evt.clientY - hgt - pad;
@@ -279,11 +294,11 @@
     info(model, id) {
       const C = EX.core, out = { id, model, kind: 'other', layer: null, heads: [], ffn: [], scope: '', label: id, study: 'original' };
       let m;
-      const L = (l) => `Block ${+l}`;
+      const L = (l) => `Layer ${+l}`;
       if (id === 'EMB') return Object.assign(out, { kind: 'control_emb', scope: 'control', label: 'Clean patch embedding (positive control)' });
       if ((m = id.match(/^L(\d\d)-STATE$/))) return Object.assign(out, { kind: 'control_state', layer: +m[1], scope: 'control', label: `${L(m[1])} output (positive control)` });
       if ((m = id.match(/^D(\d\d)-(FULL|E(\d\d)|T(\d))$/))) {
-        const d = +m[1], where = d === 0 ? 'input of block 1' : `output of block ${d}`;
+        const d = +m[1], where = d === 0 ? 'input of layer 1' : `output of layer ${d}`;
         const part = m[2] === 'FULL' ? 'full state' : m[3] ? `electrode ${C.electrodes[+m[3] - 1]}` : `second ${m[4]} (${+m[4] - 1}–${m[4]} s)`;
         return Object.assign(out, { kind: 'residual', depth: d, part: m[2] === 'FULL' ? 'full' : m[3] ? 'electrode' : 'time', pos: m[3] ? +m[3] - 1 : m[4] ? +m[4] - 1 : -1,
           scope: 'residual', label: `Residual ${where} · ${part}` });
@@ -345,13 +360,15 @@
 
   // ---- conditions (registry built by the data builder from the manifests) ------------------------------------------------
   EX.R = {
-    sets(filter) {
-      return EX.core.registry.sets.filter((s) => Object.entries(filter || {}).every(([k, v]) => v === undefined || s[k] === v));
+    reg(split) { return EX.core.splits[split === 'test' ? 'test' : 'validation'].registry; },
+    sets(filter, split) {
+      return EX.R.reg(split).sets.filter((s) => Object.entries(filter || {}).every(([k, v]) => v === undefined || s[k] === v));
     },
-    /** Measured (model, method[, alpha | family, direction]) target set, original and supplement together. */
+    /** Measured (model, method[, alpha | family, direction]) target set, original and supplement together. The two splits share
+        one design (checked by the builder), so the validation registry answers 'is it measured' for both. */
     targets(model, method, opts = {}) {
       const out = new Map();
-      for (const s of EX.R.sets({ model, method })) {
+      for (const s of EX.R.sets({ model, method }, opts.split)) {
         if (opts.alpha !== undefined && s.alpha !== null && Number(s.alpha) !== Number(opts.alpha)) continue;
         if (opts.family && s.family !== opts.family) continue;
         if (opts.direction && s.directions && !s.directions.includes(opts.direction)) continue;
@@ -364,7 +381,7 @@
       const st = set.status && set.status[`${direction}|${target}`];
       return st || 'complete';
     },
-    count() { return EX.core.registry.totals; },
+    count(split) { return EX.R.reg(split).totals; },
   };
 
   // ---- small utilities --------------------------------------------------------------------------------------------------

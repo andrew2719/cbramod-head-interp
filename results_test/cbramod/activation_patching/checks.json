@@ -1,0 +1,529 @@
+{
+  "split": "test",
+  "model": "cbramod",
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "n_checks": 48,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "official_code_at_pinned_commit_unmodified",
+      "passed": true,
+      "commit": "b9e961003214326972c567eff390e75b0287e32a"
+    },
+    {
+      "name": "architecture_statements_in_pinned_source",
+      "passed": true,
+      "missing": {},
+      "loader_divides_by_100": true
+    },
+    {
+      "name": "checkpoint_is_the_planned_epoch32_file",
+      "passed": true,
+      "checkpoint": "CBraMod-MI/results/physionet_mi_4class/seed_3407/epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth",
+      "sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317"
+    },
+    {
+      "name": "archived_runs_04_to_07_complete_same_checkpoint",
+      "passed": true,
+      "fingerprints": {
+        "nb04": "319b8471bb8bae46",
+        "nb05": "822d471a87bfc77b",
+        "nb06": "a6ffdaebee8e4293",
+        "nb07": "0b69902c3b4d5955"
+      }
+    },
+    {
+      "name": "test_ids_and_labels_match_notebook04_manifest_all_splits_training_keys_as_the_means",
+      "passed": true,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4"
+    },
+    {
+      "name": "split_sizes_6300_1803_20_no_overlap_with_training_or_validation",
+      "passed": true,
+      "train_trials": 6300,
+      "test_trials": 1803,
+      "test_subjects": 20,
+      "eligible_subjects": 20
+    },
+    {
+      "name": "architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits",
+      "passed": true,
+      "input": [
+        64,
+        4,
+        200
+      ],
+      "patches": 256,
+      "embedding_features": 200,
+      "layers": 12,
+      "heads_per_branch": [
+        4
+      ],
+      "head_dim": [
+        25
+      ],
+      "branch_features": [
+        100
+      ],
+      "embedding_output": [
+        64,
+        4,
+        200
+      ],
+      "logits": [
+        4
+      ]
+    },
+    {
+      "name": "strict_load_same_weights_as_notebook04",
+      "passed": true,
+      "weights_sha256": "6d1e6385c4aecf0be87ebbe5f6cb48493e26278bef33688abc92da648ba35b77"
+    },
+    {
+      "name": "clean_test_ba_f1_kappa_and_confusion_reproduce_the_finetuning_runs_test_evaluation",
+      "passed": true,
+      "ours": {
+        "ba": "0.63069",
+        "f1": "0.63085",
+        "kappa": "0.50751"
+      },
+      "expected": {
+        "ba": "0.63069",
+        "f1": "0.63085",
+        "kappa": "0.50751"
+      },
+      "confusion": [
+        [
+          310,
+          25,
+          72,
+          44
+        ],
+        [
+          33,
+          305,
+          63,
+          48
+        ],
+        [
+          52,
+          75,
+          258,
+          65
+        ],
+        [
+          43,
+          67,
+          79,
+          264
+        ]
+      ],
+      "source": "train.log of the fine-tuning run (Test Evaluation, epoch-32 checkpoint)"
+    },
+    {
+      "name": "clean_logits_bit_identical_to_saved_baseline",
+      "passed": true,
+      "file": "CBraMod-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz"
+    },
+    {
+      "name": "target_manifest_161_unique_ids_exact_membership",
+      "passed": true,
+      "n_targets": 161,
+      "families": {
+        "single_spatial_head": 48,
+        "single_temporal_head": 48,
+        "layer_spatial_heads": 12,
+        "layer_temporal_heads": 12,
+        "layer_all_heads": 12,
+        "layer_ffn": 12,
+        "layer_heads_and_ffn": 12,
+        "network_spatial_heads": 1,
+        "network_temporal_heads": 1,
+        "network_all_heads": 1,
+        "network_ffn": 1,
+        "network_heads_and_ffn": 1
+      }
+    },
+    {
+      "name": "targets_csv_identical_to_rebuilt_manifest",
+      "passed": true,
+      "file": "CBraMod-MI/results/final_three_methods/seed_3407/test/targets.csv",
+      "sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a"
+    },
+    {
+      "name": "shared_configuration_matches_run_config",
+      "passed": true,
+      "checkpoint_sha256": "83303323896217ad2725d90698394ae743e9687fac41dbdf751dc845bc9ef317",
+      "targets_sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a"
+    },
+    {
+      "name": "test_ids_and_data_identical_in_both_completed_test_studies",
+      "passed": true,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4"
+    },
+    {
+      "name": "reused_validation_code_byte_identical_and_committed",
+      "passed": true,
+      "files": {
+        "notebooks/final_reproduction/final_engine.py": "afe3a561c41a7fa3",
+        "notebooks/final_reproduction/patching_common.py": "08eb8362e11f472e",
+        "notebooks/final_reproduction/04_activation_patching.ipynb": "5f20b19e9905d175"
+      },
+      "reference": "main"
+    },
+    {
+      "name": "main_targets_are_the_completed_studys_targets_csv",
+      "passed": true,
+      "n_targets": 161,
+      "sha256": "ced8cb762139e90db03637d39e4410946c36a93ab467e9e62948c2e19015af9a"
+    },
+    {
+      "name": "position_test_state_c_s_is_input_electrode_c_second_s",
+      "passed": true,
+      "max_abs_err": 0.0,
+      "test": "spectral branch of patch_embedding at [c, s] = |rfft(x[c, s])|"
+    },
+    {
+      "name": "position_test_head_axes_spatial_query_electrode_temporal_query_time",
+      "passed": true,
+      "layer": 5
+    },
+    {
+      "name": "position_test_slices_one_electrode_all_times_one_time_all_electrodes",
+      "passed": true,
+      "electrodes": [
+        "FC5",
+        "FC3",
+        "FC1",
+        "FCz",
+        "FC2",
+        "FC4",
+        "FC6",
+        "C5",
+        "C3",
+        "C1",
+        "Cz",
+        "C2",
+        "C4",
+        "C6",
+        "CP5",
+        "CP3",
+        "CP1",
+        "CPz",
+        "CP2",
+        "CP4",
+        "CP6",
+        "Fp1",
+        "Fpz",
+        "Fp2",
+        "AF7",
+        "AF3",
+        "AFz",
+        "AF4",
+        "AF8",
+        "F7",
+        "F5",
+        "F3",
+        "F1",
+        "Fz",
+        "F2",
+        "F4",
+        "F6",
+        "F8",
+        "FT7",
+        "FT8",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "TP7",
+        "TP8",
+        "P7",
+        "P5",
+        "P3",
+        "P1",
+        "Pz",
+        "P2",
+        "P4",
+        "P6",
+        "P8",
+        "PO7",
+        "PO3",
+        "POz",
+        "PO4",
+        "PO8",
+        "O1",
+        "Oz",
+        "O2",
+        "Iz"
+      ],
+      "source": "selected_channels of the official preprocessing_physio.py"
+    },
+    {
+      "name": "cbramod_saved_clean_logits_match_its_run_config",
+      "passed": true,
+      "file": "CBraMod-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz",
+      "sha256": "3dfe3891b9b49cb8017eef10fa6bb7ecc903b8810101eeed69bbdfcb3fc55a27"
+    },
+    {
+      "name": "labram_saved_clean_logits_match_its_run_config",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz",
+      "sha256": "48f5bacfc82847a90790f66f0c138eba0d0ed46d7ecccfbcd3b576c312e10d8b"
+    },
+    {
+      "name": "own_clean_logits_recomputed_bit_identical_to_the_saved_ones",
+      "passed": true
+    },
+    {
+      "name": "pairs_jointly_correct_same_subject_run_rule_gap_at_least_1_unique_capped",
+      "passed": true,
+      "n_pairs": 6126,
+      "per_family": {
+        "exploratory": 4062,
+        "primary": 2064
+      }
+    },
+    {
+      "name": "control_donors_distinct_same_class_subject_run_jointly_correct",
+      "passed": true,
+      "n_matched": 5836,
+      "n_unmatched": 290
+    },
+    {
+      "name": "nested_subsets_5_within_10_within_30",
+      "passed": true
+    },
+    {
+      "name": "pair_manifest_identical_across_models",
+      "passed": true,
+      "sha256": "bd5ee81701f61167201fd4e1d93cf635b5b4da75dff1407830a0b3891832cf4e",
+      "other_model_manifest": "not yet built (the other notebook checks it)"
+    },
+    {
+      "name": "pilot_hook_reconstruction_noop_all_heads",
+      "passed": true,
+      "max_abs_err": 7.748603820800781e-07,
+      "bitwise": false
+    },
+    {
+      "name": "pilot_every_patched_run_checked_and_hooks_removed",
+      "passed": true,
+      "n_targets": 34,
+      "n_pairs": 16
+    },
+    {
+      "name": "pilot_base_to_base_identity",
+      "passed": true,
+      "max_abs_err": 7.152557373046875e-07,
+      "bitwise_state_and_ffn_patches": true,
+      "bitwise_all": false
+    },
+    {
+      "name": "pilot_full_state_patch_recovers_source_logits_at_all_13_depths",
+      "passed": true,
+      "max_abs_err": 0.0,
+      "bitwise_depths": 13
+    },
+    {
+      "name": "pilot_clean_caches_unchanged_by_patched_runs",
+      "passed": true
+    },
+    {
+      "name": "pilot_conditions_independent_of_order",
+      "passed": true
+    },
+    {
+      "name": "pilot_weights_unchanged_and_no_hooks_left",
+      "passed": true
+    },
+    {
+      "name": "main_primary_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 2064,
+      "n_targets": 161,
+      "fingerprint_id": "c4fb5d58d5ba5fe6",
+      "batches": 65,
+      "resumed": 0
+    },
+    {
+      "name": "main_primary_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 2.5033950805664062e-06
+    },
+    {
+      "name": "residual_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 398,
+      "n_targets": 897,
+      "fingerprint_id": "5338fdff93826a80",
+      "batches": 13,
+      "resumed": 0
+    },
+    {
+      "name": "residual_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 3.0994415283203125e-06
+    },
+    {
+      "name": "selected_heads_are_the_validation_selection",
+      "passed": true,
+      "heads": [
+        "L01-T-H03",
+        "L04-T-H04",
+        "L10-T-H03"
+      ],
+      "source": "CBraMod-MI/results/activation_patching/seed_3407/validation/selected_heads/ranking.csv"
+    },
+    {
+      "name": "selected_heads_validation_selection_positive_denominators_on_test",
+      "passed": true,
+      "selected": [
+        "L01-T-H03",
+        "L04-T-H04",
+        "L10-T-H03"
+      ],
+      "test_rank": [
+        1,
+        2,
+        3
+      ],
+      "test_top3": [
+        "L01-T-H03",
+        "L04-T-H04",
+        "L10-T-H03"
+      ]
+    },
+    {
+      "name": "selected_heads_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 768,
+      "n_targets": 216,
+      "fingerprint_id": "64f6d45eac10d298",
+      "batches": 24,
+      "resumed": 0
+    },
+    {
+      "name": "selected_heads_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 1.9073486328125e-06
+    },
+    {
+      "name": "main_exploratory_complete_every_pair_and_target_finite_where_defined",
+      "passed": true,
+      "n_pairs": 4062,
+      "n_targets": 161,
+      "fingerprint_id": "226fb115b1931109",
+      "batches": 127,
+      "resumed": 0
+    },
+    {
+      "name": "main_exploratory_in_batch_clean_runs_reproduce_clean_logits",
+      "passed": true,
+      "max_abs_err": 1.9073486328125e-06
+    },
+    {
+      "name": "coverage_every_planned_target_direction_row_complete_or_flagged_empty",
+      "passed": true,
+      "coverage": [
+        {
+          "family": "main_primary",
+          "directions": 4,
+          "targets_per_direction": 161,
+          "planned_rows": 644,
+          "rows": 644,
+          "complete": 644,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 644,
+          "pairs": 2064,
+          "matched_pairs": 1974
+        },
+        {
+          "family": "residual",
+          "directions": 4,
+          "targets_per_direction": 897,
+          "planned_rows": 3588,
+          "rows": 3588,
+          "complete": 3588,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 3588,
+          "pairs": 398,
+          "matched_pairs": 368
+        },
+        {
+          "family": "selected_heads",
+          "directions": 4,
+          "targets_per_direction": 216,
+          "planned_rows": 864,
+          "rows": 864,
+          "complete": 864,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 864,
+          "pairs": 768,
+          "matched_pairs": 720
+        },
+        {
+          "family": "main_exploratory",
+          "directions": 8,
+          "targets_per_direction": 161,
+          "planned_rows": 1288,
+          "rows": 1288,
+          "complete": 1288,
+          "empty": 0,
+          "not_run": 0,
+          "failed": 0,
+          "control_rows": 1288,
+          "pairs": 4062,
+          "matched_pairs": 3862
+        }
+      ]
+    },
+    {
+      "name": "selected_heads_pattern_plus_value_equals_full_source_AV",
+      "passed": true,
+      "max_abs_err": {
+        "L01-T-H03": 0.0,
+        "L04-T-H04": 0.0,
+        "L10-T-H03": 0.0
+      },
+      "bitwise": {
+        "L01-T-H03": true,
+        "L04-T-H04": true,
+        "L10-T-H03": true
+      },
+      "checked_in_sweep_batches": 150,
+      "max_abs_err_in_sweep": 0.0
+    },
+    {
+      "name": "pilot_logits_reproduced_by_the_full_sweeps",
+      "passed": true,
+      "n_logit_rows": 832,
+      "max_abs_err": 3.1888484954833984e-06,
+      "bitwise": false
+    },
+    {
+      "name": "weights_unchanged_and_no_hooks_left_after_all_sweeps",
+      "passed": true
+    },
+    {
+      "name": "completed_study_files_all_older_than_the_first_patching_batch",
+      "passed": true,
+      "study": "CBraMod-MI/results/final_three_methods/seed_3407/test"
+    }
+  ],
+  "updated_utc": "2026-12-07T04:20:06+00:00"
+}

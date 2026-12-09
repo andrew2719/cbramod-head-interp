@@ -1,0 +1,1281 @@
+{
+  "section": "zero",
+  "split": "test",
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "n_checks": 37,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "official_code_cbramod_and_labram_at_pinned_commits_unmodified",
+      "passed": true,
+      "cbramod": "b9e961003214326972c567eff390e75b0287e32a",
+      "labram": "c431221e6cfd23dbfa9950e0180682fb322b0548",
+      "unmodified": {
+        "cbramod": true,
+        "labram": true
+      }
+    },
+    {
+      "name": "architecture_statements_in_pinned_source",
+      "passed": true,
+      "missing": {},
+      "loader_divides_by_100": true
+    },
+    {
+      "name": "checkpoint_is_notebook01_selected_epoch49_file",
+      "passed": true,
+      "checkpoint": "LaBraM-MI/results/physionet_mi_4class/seed_3407/epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth",
+      "sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf"
+    },
+    {
+      "name": "finetuning_run_complete_full_mode_all_checks_passed",
+      "passed": true,
+      "n_checks": 21,
+      "labram_commit": "c431221e6cfd23dbfa9950e0180682fb322b0548"
+    },
+    {
+      "name": "test_ids_labels_data_and_manifest_identical_to_the_cbramod_test_study",
+      "passed": true,
+      "manifest_identical": true,
+      "hashes_identical": true,
+      "test_trial_ids_sha256": "17abc8613bd6db485a354db5dadc6324ce0b3ccebe319899fbdcdc04a3ce9597",
+      "test_data_sha256": "eac4b30bae94e91f07e25060e1778a77cf514f8daf41a39a5eabf1d2ecbb3a76",
+      "train_trial_ids_sha256": "7e2d7c1bd10e8e574d0232f934f9be67d5bbf2fffff071ed5420a3350c35b4a4"
+    },
+    {
+      "name": "split_sizes_6300_1803_20_no_overlap_with_training_or_validation",
+      "passed": true,
+      "train_trials": 6300,
+      "test_trials": 1803,
+      "test_subjects": 20,
+      "eligible_subjects": 20
+    },
+    {
+      "name": "architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits",
+      "passed": true,
+      "input": [
+        64,
+        4,
+        200
+      ],
+      "patch_embedding": [
+        256,
+        200
+      ],
+      "tokens": 257,
+      "features": 200,
+      "layers": 12,
+      "heads": [
+        10
+      ],
+      "head_dim": 20,
+      "ffn_hidden": 800,
+      "classifier_input": [
+        64,
+        4,
+        200
+      ],
+      "logits": [
+        4
+      ]
+    },
+    {
+      "name": "strict_load_weights_equal_the_checkpoint",
+      "passed": true,
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176",
+      "tensors": 227
+    },
+    {
+      "name": "reused_functions_identical_to_the_cbramod_study",
+      "passed": true,
+      "n_functions": 72,
+      "by_source": {
+        "final_engine": 52,
+        "03_causal_tracing": 20
+      },
+      "differing": [],
+      "adapted_or_new": [
+        "git_in",
+        "check_environment",
+        "check_provenance",
+        "load_data",
+        "load_model",
+        "clean_baseline",
+        "build_targets",
+        "shared_config",
+        "head_id",
+        "heads_view",
+        "attention_heads",
+        "intervene",
+        "capture_heads",
+        "group_heads",
+        "group_intervention",
+        "ffn_replacement",
+        "ablation_ok",
+        "branch_change",
+        "without_docstring",
+        "code_functions",
+        "check_reuse",
+        "ablation_checks",
+        "run_pilot",
+        "merge_sweep",
+        "nonadditivity_definitions",
+        "paired_contrasts",
+        "site_module",
+        "site_name",
+        "restoration",
+        "restoration_ok",
+        "encoder_input",
+        "site_magnitudes",
+        "head_grid",
+        "family_grid",
+        "draw_head_grid",
+        "draw_family_grid",
+        "draw_layers",
+        "ablation_figures",
+        "ablation_readme"
+      ],
+      "identical_after_the_same_recorded_test_edits": [
+        "ablation_run_key",
+        "check_batches",
+        "save_checks"
+      ],
+      "source_sha256": {
+        "final_engine": "afe3a561c41a7fa353f7f757bdac4230f743d7b0ff6bd73b2f0b622c692a0550",
+        "03_causal_tracing": "ce0d31e2282aabaacf99433a9084435b76f67d72715d456c60fdf3258f1f60aa"
+      }
+    },
+    {
+      "name": "clean_test_logits_finite_first_evaluation_of_labram_on_test",
+      "passed": true,
+      "ours": {
+        "ba": "0.62233",
+        "f1": "0.62427",
+        "kappa": "0.49641"
+      },
+      "note": "LaBraM-Base was never evaluated on the test split before (no reference)"
+    },
+    {
+      "name": "clean_logits_bit_identical_to_saved_baseline",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/test/baseline/clean_logits.npz"
+    },
+    {
+      "name": "target_manifest_159_unique_ids_exact_membership",
+      "passed": true,
+      "n_targets": 159,
+      "families": {
+        "single_head": 120,
+        "layer_all_heads": 12,
+        "layer_ffn": 12,
+        "layer_heads_and_ffn": 12,
+        "network_all_heads": 1,
+        "network_ffn": 1,
+        "network_heads_and_ffn": 1
+      }
+    },
+    {
+      "name": "targets_csv_identical_to_rebuilt_manifest",
+      "passed": true,
+      "file": "LaBraM-MI/results/final_three_methods/seed_3407/test/targets.csv",
+      "sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "shared_configuration_matches_run_config",
+      "passed": true,
+      "checkpoint_sha256": "f876507ff8ef2e9e8a6d9ad0b3d0e15a6da203d737170102d13e9e821585f5cf",
+      "targets_sha256": "f77f19f151e69bb2ceb467a7187aad751bbc144452761ff9f655ccd6f40754e6"
+    },
+    {
+      "name": "supplement_26_new_target_ids_completed_study_columns_one_separate_test_family",
+      "passed": true,
+      "families": {
+        "layer_head_group_A": 12,
+        "layer_head_group_B": 12,
+        "network_head_group_A": 1,
+        "network_head_group_B": 1
+      },
+      "test_family": "supplement_head_groups"
+    },
+    {
+      "name": "group_A_heads_1_5_and_group_B_heads_6_10_disjoint_together_the_completed_studys_10_and_120_head_targets",
+      "passed": true,
+      "head_numbers": {
+        "-A": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "-B": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "partitioned": [
+        "L01-HEADS",
+        "L02-HEADS",
+        "L03-HEADS",
+        "L04-HEADS",
+        "L05-HEADS",
+        "L06-HEADS",
+        "L07-HEADS",
+        "L08-HEADS",
+        "L09-HEADS",
+        "L10-HEADS",
+        "L11-HEADS",
+        "L12-HEADS",
+        "ALL-HEADS"
+      ]
+    },
+    {
+      "name": "group_A_is_features_0_99_and_group_B_features_100_199_of_each_attn_proj_input_all_257_tokens",
+      "passed": true,
+      "features_per_token": 100,
+      "tokens": 257,
+      "values_per_trial": {
+        "layer": 25700,
+        "network": 308400
+      }
+    },
+    {
+      "name": "supplement_targets_csv_identical_to_rebuilt_manifest",
+      "passed": true,
+      "file": "LaBraM-MI/results/head_group_supplement/seed_3407/test/targets.csv",
+      "sha256": "30e78e06192945647d7d3177730e1e8fb0446b6ecab2800ab2eaa42256e77669"
+    },
+    {
+      "name": "supplement_configuration_matches_run_config_and_completed_studies_unchanged_since_its_first_run",
+      "passed": true,
+      "read_only_files": {
+        "folders": [
+          "LaBraM-MI/results/final_three_methods/seed_3407/test",
+          "LaBraM-MI/results/activation_patching/seed_3407/test",
+          "LaBraM-MI/results/physionet_mi_4class/seed_3407",
+          "CBraMod-MI/results/final_three_methods/seed_3407/test",
+          "CBraMod-MI/results/activation_patching/seed_3407/test"
+        ],
+        "n_files": 2697,
+        "combined_sha256": "37ee21543d3e0a2dfaef89890f60fbb6e4e705dab4b8ee1cb7bc5222191a7dcd"
+      }
+    },
+    {
+      "name": "reused_validation_code_byte_identical_and_committed",
+      "passed": true,
+      "files": {
+        "notebooks/labram/labram_engine.py": "cd04666f83ab5b8f",
+        "notebooks/labram/labram_model.py": "4c94b266ab7c8895",
+        "notebooks/labram/head_groups.py": "9c66226bc3944f1f",
+        "notebooks/labram/06_head_group_supplement.ipynb": "1e583203688c6201"
+      },
+      "reference": "main"
+    },
+    {
+      "name": "noop_attention_and_ffn_hooks_bit_identical_each_once",
+      "passed": true,
+      "n_cases": 4,
+      "n_failed": 0,
+      "batches": [
+        "test_first_16",
+        "test_S108_last_7"
+      ]
+    },
+    {
+      "name": "heads_at_proj_input_equal_independent_recomputation_all_12_blocks",
+      "passed": true,
+      "n_cases": 2,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "ffn_zero_replaces_only_the_ffn_output_no_layer_bypass",
+      "passed": true,
+      "n_cases": 24,
+      "n_failed": 0,
+      "layers": 12
+    },
+    {
+      "name": "every_target_zero_hooks_once_exact_values_others_untouched_bias_kept",
+      "passed": true,
+      "n_cases": 52,
+      "n_failed": 0,
+      "n_targets": 26
+    },
+    {
+      "name": "layer_head_groups_zero_equal_independent_attention_output_replacement",
+      "passed": true,
+      "n_cases": 24,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "batch_order_invariance_representative_targets",
+      "passed": true,
+      "n_cases": 7,
+      "n_failed": 0,
+      "tolerance": {
+        "atol": 1e-05,
+        "rtol": 0.0001
+      },
+      "targets": [
+        "L05-H03",
+        "L01-HEADS",
+        "L05-HEADS",
+        "L06-FFN",
+        "L01-HEADS+FFN",
+        "ALL-HEADS",
+        "ALL-HEADS+ALL-FFN"
+      ],
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "hooks_removed_intact_logits_bit_identical",
+      "passed": true,
+      "leftover_hooks": 0
+    },
+    {
+      "name": "weights_unchanged",
+      "passed": true,
+      "weights_sha256": "985946e34146bdfe8299c227552a3d4166bd548bd02ca61d8c776f37c1bc4176"
+    },
+    {
+      "name": "zero_groups_A_plus_B_equal_the_completed_studys_10_and_120_head_targets_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 13
+    },
+    {
+      "name": "zero_completed_study_targets_reproduced_on_the_first_64_trials",
+      "passed": true,
+      "n_cases": 2,
+      "n_failed": 0,
+      "targets": [
+        "L01-HEADS",
+        "ALL-HEADS"
+      ],
+      "bitwise": true,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "pilot_every_family_zero_ran_checked_per_batch",
+      "passed": true,
+      "targets": [
+        "L01-HEADS-A",
+        "L01-HEADS-B",
+        "ALL-HEADS-A",
+        "ALL-HEADS-B"
+      ]
+    },
+    {
+      "name": "zero_26_of_26_group_targets_complete_shapes_finite",
+      "passed": true,
+      "shape": [
+        26,
+        1803,
+        4
+      ]
+    },
+    {
+      "name": "zero_intact_after_sweep_bit_identical_to_clean_baseline",
+      "passed": true
+    },
+    {
+      "name": "zero_pilot_and_sweep_agree_on_pilot_trials",
+      "passed": true,
+      "n_targets": 4,
+      "max_abs_err": 4.887580871582031e-06,
+      "bitwise_fraction": 0.9795918367346939
+    },
+    {
+      "name": "zero_saved_logits_equal_independent_plain_hook_recomputation_first_batch_bitwise",
+      "passed": true,
+      "n_cases": 26,
+      "n_failed": 0,
+      "n_targets": 26,
+      "max_abs_err": 0.0
+    },
+    {
+      "name": "zero_weights_unchanged_no_hooks_after_sweep",
+      "passed": true
+    },
+    {
+      "name": "zero_summary_one_row_per_target_in_order",
+      "passed": true,
+      "n_rows": 26,
+      "sign_flip": "exact: all 1048576 sign patterns over 20 subjects"
+    }
+  ],
+  "per_case": {
+    "noop": [
+      {
+        "batch": "test_first_16",
+        "site": "FFN",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "site": "attention",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "site": "FFN",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "site": "attention",
+        "ok": true
+      }
+    ],
+    "attention_recomputation": [
+      {
+        "batch": "test_first_16",
+        "n_blocks": 12,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "n_blocks": 12,
+        "max_abs_err": 0.0,
+        "ok": true
+      }
+    ],
+    "ffn_site": [
+      {
+        "batch": "test_first_16",
+        "layer": 1,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 2,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 3,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 4,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 5,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 6,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 7,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 8,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 9,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 10,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 11,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 12,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 1,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 2,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 3,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 4,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 5,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 6,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 7,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 8,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 9,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 10,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 11,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 12,
+        "ok": true
+      }
+    ],
+    "targets": [
+      {
+        "batch": "test_first_16",
+        "target_id": "L01-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L02-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L03-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L04-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L05-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L06-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L07-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L08-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L09-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L10-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L11-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L12-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L01-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L02-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L03-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L04-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L05-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L06-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L07-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L08-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L09-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L10-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L11-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L12-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "ALL-HEADS-A",
+        "hooked_blocks": 12,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "ALL-HEADS-B",
+        "hooked_blocks": 12,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L01-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L02-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L03-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L04-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L05-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L06-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L07-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L08-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L09-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L10-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L11-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L12-HEADS-A",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L01-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L02-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L03-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L04-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L05-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L06-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L07-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L08-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L09-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L10-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L11-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L12-HEADS-B",
+        "hooked_blocks": 1,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "ALL-HEADS-A",
+        "hooked_blocks": 12,
+        "hooked_ffn": 0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "ALL-HEADS-B",
+        "hooked_blocks": 12,
+        "hooked_ffn": 0,
+        "ok": true
+      }
+    ],
+    "layer_groups": [
+      {
+        "batch": "test_first_16",
+        "layer": 1,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 2,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 3,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 4,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 5,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 6,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 7,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 8,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 9,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 10,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 11,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "layer": 12,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 1,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 2,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 3,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 4,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 5,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 6,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 7,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 8,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 9,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 10,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 11,
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "layer": 12,
+        "max_abs_err": 0.0,
+        "ok": true
+      }
+    ],
+    "batch_order": [
+      {
+        "target_id": "L05-H03",
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "target_id": "L01-HEADS",
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "target_id": "L05-HEADS",
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "target_id": "L06-FFN",
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "target_id": "L01-HEADS+FFN",
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "target_id": "ALL-HEADS",
+        "max_abs_err": 0.0,
+        "ok": true
+      },
+      {
+        "target_id": "ALL-HEADS+ALL-FFN",
+        "max_abs_err": 0.0,
+        "ok": true
+      }
+    ],
+    "zero_group_union": [
+      {
+        "batch": "test_first_16",
+        "target_id": "L01-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L02-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L03-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L04-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L05-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L06-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L07-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L08-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L09-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L10-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L11-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "L12-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_first_16",
+        "target_id": "ALL-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L01-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L02-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L03-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L04-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L05-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L06-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L07-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L08-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L09-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L10-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L11-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "L12-HEADS",
+        "ok": true
+      },
+      {
+        "batch": "test_S108_last_7",
+        "target_id": "ALL-HEADS",
+        "ok": true
+      }
+    ],
+    "zero_reproduced": [
+      {
+        "target_id": "L01-HEADS",
+        "max_abs_err": 0.0,
+        "bitwise": true,
+        "ok": true
+      },
+      {
+        "target_id": "ALL-HEADS",
+        "max_abs_err": 0.0,
+        "bitwise": true,
+        "ok": true
+      }
+    ]
+  },
+  "updated_utc": "2026-12-07T07:40:35+00:00"
+}

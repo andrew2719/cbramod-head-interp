@@ -1,0 +1,737 @@
+{
+  "cbramod/01_zero_ablation_test.ipynb": {
+    "split": "test",
+    "validation_reference": "main",
+    "validation_reference_commit": "2cf7300d2a4f8a5b14d8b0fe093f280edb32ac46",
+    "reused_code": [
+      {
+        "file": "notebooks/final_reproduction/final_engine.py",
+        "sha256": "afe3a561c41a7fa353f7f757bdac4230f743d7b0ff6bd73b2f0b622c692a0550",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      },
+      {
+        "file": "notebooks/final_reproduction/01_zero_ablation.ipynb",
+        "sha256": "49a26c2c747f775e7a6c6c3192935017d07687c0531ffb8723b9a772ee1bd46a",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      }
+    ],
+    "adaptations": [
+      {
+        "kind": "note",
+        "step": "paths",
+        "why": "outputs in CBraMod-MI/results/final_three_methods/seed_3407/test; the validation study CBraMod-MI/results/final_three_methods/seed_3407/validation is only read"
+      },
+      {
+        "kind": "replaced",
+        "function": "load_data",
+        "why": "reads the test keys and the test rows of notebook 04 manifest_all_splits.csv (validation: notebook 04 validation manifest)",
+        "source_sha256": "834f2677f30d4c03f8989f43dcac057cf6363c4157d79a5d8fe783f239ec0ddf"
+      },
+      {
+        "kind": "edited",
+        "function": "clean_baseline",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "no archived test run exists: the clean test logits must instead reproduce the fine-tuning run's own test evaluation (BA, F1, kappa and confusion matrix in train.log); saving and the bit-identity check of the saved baseline are unchanged",
+        "edits": [
+          {
+            "old": "    old04 = pd.read_csv(OLD['nb04'] / 'trial_logits' / 'intact.csv.gz')\n    old04_logits = old04[LOGIT_COLS].to_numpy(np.float64).astype(np.float32)       # exact float32 round trip of the CSV\n    with np.load(OLD['nb07'] / 'logits.npz') as f:\n        old07_logits = f['intact']\n",
+            "new": ""
+          },
+          {
+            "old": "    record_check('clean_baseline_matches_archived_runs',\n                 old04.trial_id.tolist() == EVAL.trial_id.tolist() and np.array_equal(pred, old04.pred_id.to_numpy())\n                 and close(torch.from_numpy(CLEAN), torch.from_numpy(old04_logits)) and close(torch.from_numpy(CLEAN), torch.from_numpy(old07_logits)),\n                 max_abs_err_vs_04=float(np.abs(CLEAN - old04_logits).max()), bitwise_vs_04_batch64=bool(np.array_equal(CLEAN, old04_logits)),\n                 bitwise_vs_07_batch32=bool(np.array_equal(CLEAN, old07_logits)))\n    record_check('clean_validation_ba_f1_kappa_reproduce', all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_VALIDATION.items()),\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_VALIDATION)\n",
+            "new": "    cm = confusion_matrix(Y, pred, labels=range(N_CLASSES)).tolist()\n    record_check('clean_test_ba_f1_kappa_and_confusion_reproduce_the_finetuning_runs_test_evaluation',\n                 all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_TEST.items()) and cm == EXPECTED_TEST_CONFUSION,\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_TEST, confusion=cm,\n                 source='train.log of the fine-tuning run (Test Evaluation, epoch-32 checkpoint)')\n"
+          },
+          {
+            "old": "            split='val', n_trials=N,",
+            "new": "            split='test', n_trials=N,"
+          }
+        ],
+        "source_sha256": "e344fa59a56d68a510ec70645fe840ecfe556b01023ec2142fbd7410c7d629e3",
+        "edited_sha256": "89014a358b92811cd34703f14de2a96fa98f7f175f00956203388d9ae9537fbe"
+      },
+      {
+        "kind": "edited",
+        "function": "check_batches",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "same rule on the test split: the first 16 trials and the last 7 trials of the second-to-last subject (validation: S088)",
+        "edits": [
+          {
+            "old": "    return {'val_first_16': np.arange(16), 'val_S088_last_7': np.flatnonzero(SUBJ == 'S088')[-7:]}",
+            "new": "    return {'test_first_16': np.arange(16), 'test_S108_last_7': np.flatnonzero(SUBJ == 'S108')[-7:]}"
+          }
+        ],
+        "source_sha256": "771567a7e4bf43309769869957595cd379967f27ac0b09d9671b8af29099720f",
+        "edited_sha256": "e5a0cb420b4d9ad6771f6f06569c9a29037cc2ef9e80d4519a5e1341f635a8dc"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_checks",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "archived reference logits exist for validation trials only (notebooks 04, 05, 07); every other pre-sweep check is unchanged",
+        "edits": [
+          {
+            "old": "        pos = check_batches()['val_first_16']",
+            "new": "        pos = check_batches()['test_first_16']"
+          },
+          {
+            "old": "    with np.load(OLD['nb07'] / 'logits.npz') as f:\n        old07 = dict(zip(f['condition_ids'].tolist(), f['logits']))\n    references = [('L01-T-H03', 'notebook 04 (batch 64)', read_logits(OLD['nb04'] / 'trial_logits' / method / 'L01-T-H03.csv.gz')),\n                  ('L05-ST-ALL', 'notebook 05 (batch 64)', read_logits(OLD['nb05'] / 'trial_logits' / method / 'L05-ST-ALL.csv.gz')),\n                  ('L06-FFN', 'notebook 07 (batch 32)', old07[f'A-{method}-L06-FFN'].astype(np.float64))]\n    for tid, source, reference in references:\n        reference = reference.astype(np.float32)\n        with ablation(tid, method):\n            ours = predict(X_VAL)\n        ref_rows.append(dict(target_id=tid, source=source, max_abs_err=float(np.abs(ours - reference).max()),\n                             bitwise=bool(np.array_equal(ours, reference)),\n                             ok=close(torch.from_numpy(ours), torch.from_numpy(reference)) and np.array_equal(ours.argmax(1), reference.argmax(1))))\n",
+            "new": ""
+          },
+          {
+            "old": "    summarize(ref_rows, f'archived_reference_conditions_reproduce_{method}', tolerance=tol)\n",
+            "new": ""
+          },
+          {
+            "old": "f'{max(r[\"logit_max_abs_err\"] for r in attn_rows):.1e}, references {max(r[\"max_abs_err\"] for r in ref_rows):.1e}, '",
+            "new": "f'{max(r[\"logit_max_abs_err\"] for r in attn_rows):.1e}, '"
+          }
+        ],
+        "source_sha256": "450e84e557516205cc31aaed8042af4f0b1f04ad570404982b287edddbd26b5f",
+        "edited_sha256": "400b9f86bf1d96414697abae7a800c9afe3adf1c7c20e41b07157bf4253db1da"
+      },
+      {
+        "kind": "edited",
+        "function": "shared_config",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label and counts of the test run",
+        "edits": [
+          {
+            "old": "split='val',",
+            "new": "split='test',"
+          },
+          {
+            "old": "n_val_trials=N,\n        n_val_subjects=len(SUBJECTS),",
+            "new": "n_test_trials=N,\n        n_test_subjects=len(SUBJECTS),"
+          },
+          {
+            "old": "test_split='never read'",
+            "new": "validation_split='not read (the completed validation study is compared afterwards)'"
+          }
+        ],
+        "source_sha256": "6d79f0fcbbdaad9e3e78219bc69b2fa679e07b8d57cd8492fd07f83028f13cce",
+        "edited_sha256": "886cc2fcc67e0e738f6289f8dd7554311759bd382df8aa3ea64f2863bcfb1dff"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_run_key",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label of the run fingerprint",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "497c73e7305162d3ee16cc8ba4f9e3d714352ba3f408baccbf70b0df19829854",
+        "edited_sha256": "68987068b29f92beb01bed9d2c6abd7691588d618f517a01026155b613e0a13a"
+      },
+      {
+        "kind": "edited",
+        "function": "save_checks",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label of checks.json",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "e5dd571c874fea5c67dc9c7c031665fdb1716aab93640ba6b563ab5ba6440312",
+        "edited_sha256": "ef8098e073f87462619716571be1f68d6518cb8d019deebe4ed97290a3420bbb"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_readme",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "README text of the test run",
+        "edits": [
+          {
+            "old": "seed 3407, validation: {N} trials",
+            "new": "seed 3407, held-out test: {N} trials"
+          },
+          {
+            "old": "'`archived_comparison.csv` (notebooks 04/05/07), `pilot.csv`",
+            "new": "'`pilot.csv`"
+          },
+          {
+            "old": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Exploratory validation results.'",
+            "new": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Held-out test run of the validation study (same targets, '\n             'settings and tests; validation results in the validation folder).'"
+          }
+        ],
+        "source_sha256": "6226f9c390425033e192e6eabd3e837931db43802fd5db066b41c7f907fcd867",
+        "edited_sha256": "36a87f60f5fa4ffe56cbbe5c2e30061ab09f9f2ba1b25c16c2e29e2f74693481"
+      },
+      {
+        "kind": "note",
+        "step": "compare_archived",
+        "why": "not run: notebooks 04, 05 and 07 were run on validation only (no archived test run)"
+      }
+    ],
+    "protected_functions": [
+      "ablation",
+      "ablation_metrics",
+      "ablation_ok",
+      "attention_heads",
+      "bh_qvalues",
+      "boot_weights",
+      "bootstrap_ci",
+      "branch_change",
+      "canonical",
+      "capture_activations",
+      "capture_all",
+      "capture_heads",
+      "change_metrics",
+      "ci_columns",
+      "compare_family",
+      "comparison_rows",
+      "contrast_row",
+      "corrupt_embedding",
+      "corruption_pass",
+      "direction_block",
+      "embedding_moments",
+      "encoder_input",
+      "evaluate",
+      "family_tests",
+      "ffn_replacement",
+      "fixed_competitor",
+      "flip_columns",
+      "group_heads",
+      "group_intervention",
+      "head_patch_ok",
+      "head_value",
+      "heads_view",
+      "intervene",
+      "layer_io",
+      "log_true_prob",
+      "make_noise",
+      "margins",
+      "merge_heads",
+      "model_point_boot",
+      "noise_seed",
+      "nonadditivity",
+      "pair_metrics",
+      "paired_contrasts",
+      "patch_batch",
+      "patch_context",
+      "patch_ok",
+      "perturbation",
+      "plain_group_hooks",
+      "plain_value",
+      "predict",
+      "ratio",
+      "replace_output",
+      "restoration",
+      "restoration_ok",
+      "run_target",
+      "set_metrics",
+      "sign_flip_test",
+      "site_magnitudes",
+      "site_module",
+      "stat_parts",
+      "state_index",
+      "state_patch",
+      "state_patch_ok",
+      "subject_mean",
+      "subject_means",
+      "subject_parts",
+      "subject_vectors",
+      "summarize_family",
+      "trace_batch",
+      "true_class_margin",
+      "weights_by_subject"
+    ],
+    "recorded_utc": "2026-12-07T03:27:05+00:00"
+  },
+  "cbramod/02_mean_ablation_test.ipynb": {
+    "split": "test",
+    "validation_reference": "main",
+    "validation_reference_commit": "2cf7300d2a4f8a5b14d8b0fe093f280edb32ac46",
+    "reused_code": [
+      {
+        "file": "notebooks/final_reproduction/final_engine.py",
+        "sha256": "afe3a561c41a7fa353f7f757bdac4230f743d7b0ff6bd73b2f0b622c692a0550",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      },
+      {
+        "file": "notebooks/final_reproduction/02_mean_ablation.ipynb",
+        "sha256": "29666ab678945cd32fa8ed459af28e35b0d8d1c2c691c17165528df56626680e",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      }
+    ],
+    "adaptations": [
+      {
+        "kind": "note",
+        "step": "paths",
+        "why": "outputs in CBraMod-MI/results/final_three_methods/seed_3407/test; the validation study CBraMod-MI/results/final_three_methods/seed_3407/validation is only read"
+      },
+      {
+        "kind": "replaced",
+        "function": "load_data",
+        "why": "reads the test keys and the test rows of notebook 04 manifest_all_splits.csv (validation: notebook 04 validation manifest)",
+        "source_sha256": "834f2677f30d4c03f8989f43dcac057cf6363c4157d79a5d8fe783f239ec0ddf"
+      },
+      {
+        "kind": "edited",
+        "function": "clean_baseline",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "no archived test run exists: the clean test logits must instead reproduce the fine-tuning run's own test evaluation (BA, F1, kappa and confusion matrix in train.log); saving and the bit-identity check of the saved baseline are unchanged",
+        "edits": [
+          {
+            "old": "    old04 = pd.read_csv(OLD['nb04'] / 'trial_logits' / 'intact.csv.gz')\n    old04_logits = old04[LOGIT_COLS].to_numpy(np.float64).astype(np.float32)       # exact float32 round trip of the CSV\n    with np.load(OLD['nb07'] / 'logits.npz') as f:\n        old07_logits = f['intact']\n",
+            "new": ""
+          },
+          {
+            "old": "    record_check('clean_baseline_matches_archived_runs',\n                 old04.trial_id.tolist() == EVAL.trial_id.tolist() and np.array_equal(pred, old04.pred_id.to_numpy())\n                 and close(torch.from_numpy(CLEAN), torch.from_numpy(old04_logits)) and close(torch.from_numpy(CLEAN), torch.from_numpy(old07_logits)),\n                 max_abs_err_vs_04=float(np.abs(CLEAN - old04_logits).max()), bitwise_vs_04_batch64=bool(np.array_equal(CLEAN, old04_logits)),\n                 bitwise_vs_07_batch32=bool(np.array_equal(CLEAN, old07_logits)))\n    record_check('clean_validation_ba_f1_kappa_reproduce', all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_VALIDATION.items()),\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_VALIDATION)\n",
+            "new": "    cm = confusion_matrix(Y, pred, labels=range(N_CLASSES)).tolist()\n    record_check('clean_test_ba_f1_kappa_and_confusion_reproduce_the_finetuning_runs_test_evaluation',\n                 all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_TEST.items()) and cm == EXPECTED_TEST_CONFUSION,\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_TEST, confusion=cm,\n                 source='train.log of the fine-tuning run (Test Evaluation, epoch-32 checkpoint)')\n"
+          },
+          {
+            "old": "            split='val', n_trials=N,",
+            "new": "            split='test', n_trials=N,"
+          }
+        ],
+        "source_sha256": "e344fa59a56d68a510ec70645fe840ecfe556b01023ec2142fbd7410c7d629e3",
+        "edited_sha256": "89014a358b92811cd34703f14de2a96fa98f7f175f00956203388d9ae9537fbe"
+      },
+      {
+        "kind": "edited",
+        "function": "check_batches",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "same rule on the test split: the first 16 trials and the last 7 trials of the second-to-last subject (validation: S088)",
+        "edits": [
+          {
+            "old": "    return {'val_first_16': np.arange(16), 'val_S088_last_7': np.flatnonzero(SUBJ == 'S088')[-7:]}",
+            "new": "    return {'test_first_16': np.arange(16), 'test_S108_last_7': np.flatnonzero(SUBJ == 'S108')[-7:]}"
+          }
+        ],
+        "source_sha256": "771567a7e4bf43309769869957595cd379967f27ac0b09d9671b8af29099720f",
+        "edited_sha256": "e5a0cb420b4d9ad6771f6f06569c9a29037cc2ef9e80d4519a5e1341f635a8dc"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_checks",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "archived reference logits exist for validation trials only (notebooks 04, 05, 07); every other pre-sweep check is unchanged",
+        "edits": [
+          {
+            "old": "        pos = check_batches()['val_first_16']",
+            "new": "        pos = check_batches()['test_first_16']"
+          },
+          {
+            "old": "    with np.load(OLD['nb07'] / 'logits.npz') as f:\n        old07 = dict(zip(f['condition_ids'].tolist(), f['logits']))\n    references = [('L01-T-H03', 'notebook 04 (batch 64)', read_logits(OLD['nb04'] / 'trial_logits' / method / 'L01-T-H03.csv.gz')),\n                  ('L05-ST-ALL', 'notebook 05 (batch 64)', read_logits(OLD['nb05'] / 'trial_logits' / method / 'L05-ST-ALL.csv.gz')),\n                  ('L06-FFN', 'notebook 07 (batch 32)', old07[f'A-{method}-L06-FFN'].astype(np.float64))]\n    for tid, source, reference in references:\n        reference = reference.astype(np.float32)\n        with ablation(tid, method):\n            ours = predict(X_VAL)\n        ref_rows.append(dict(target_id=tid, source=source, max_abs_err=float(np.abs(ours - reference).max()),\n                             bitwise=bool(np.array_equal(ours, reference)),\n                             ok=close(torch.from_numpy(ours), torch.from_numpy(reference)) and np.array_equal(ours.argmax(1), reference.argmax(1))))\n",
+            "new": ""
+          },
+          {
+            "old": "    summarize(ref_rows, f'archived_reference_conditions_reproduce_{method}', tolerance=tol)\n",
+            "new": ""
+          },
+          {
+            "old": "f'{max(r[\"logit_max_abs_err\"] for r in attn_rows):.1e}, references {max(r[\"max_abs_err\"] for r in ref_rows):.1e}, '",
+            "new": "f'{max(r[\"logit_max_abs_err\"] for r in attn_rows):.1e}, '"
+          }
+        ],
+        "source_sha256": "450e84e557516205cc31aaed8042af4f0b1f04ad570404982b287edddbd26b5f",
+        "edited_sha256": "400b9f86bf1d96414697abae7a800c9afe3adf1c7c20e41b07157bf4253db1da"
+      },
+      {
+        "kind": "edited",
+        "function": "shared_config",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label and counts of the test run",
+        "edits": [
+          {
+            "old": "split='val',",
+            "new": "split='test',"
+          },
+          {
+            "old": "n_val_trials=N,\n        n_val_subjects=len(SUBJECTS),",
+            "new": "n_test_trials=N,\n        n_test_subjects=len(SUBJECTS),"
+          },
+          {
+            "old": "test_split='never read'",
+            "new": "validation_split='not read (the completed validation study is compared afterwards)'"
+          }
+        ],
+        "source_sha256": "6d79f0fcbbdaad9e3e78219bc69b2fa679e07b8d57cd8492fd07f83028f13cce",
+        "edited_sha256": "886cc2fcc67e0e738f6289f8dd7554311759bd382df8aa3ea64f2863bcfb1dff"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_run_key",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label of the run fingerprint",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "497c73e7305162d3ee16cc8ba4f9e3d714352ba3f408baccbf70b0df19829854",
+        "edited_sha256": "68987068b29f92beb01bed9d2c6abd7691588d618f517a01026155b613e0a13a"
+      },
+      {
+        "kind": "edited",
+        "function": "save_checks",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label of checks.json",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "e5dd571c874fea5c67dc9c7c031665fdb1716aab93640ba6b563ab5ba6440312",
+        "edited_sha256": "ef8098e073f87462619716571be1f68d6518cb8d019deebe4ed97290a3420bbb"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_readme",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "README text of the test run",
+        "edits": [
+          {
+            "old": "seed 3407, validation: {N} trials",
+            "new": "seed 3407, held-out test: {N} trials"
+          },
+          {
+            "old": "'`archived_comparison.csv` (notebooks 04/05/07), `pilot.csv`",
+            "new": "'`pilot.csv`"
+          },
+          {
+            "old": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Exploratory validation results.'",
+            "new": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Held-out test run of the validation study (same targets, '\n             'settings and tests; validation results in the validation folder).'"
+          }
+        ],
+        "source_sha256": "6226f9c390425033e192e6eabd3e837931db43802fd5db066b41c7f907fcd867",
+        "edited_sha256": "36a87f60f5fa4ffe56cbbe5c2e30061ab09f9f2ba1b25c16c2e29e2f74693481"
+      },
+      {
+        "kind": "note",
+        "step": "compare_archived",
+        "why": "not run: notebooks 04, 05 and 07 were run on validation only (no archived test run)"
+      }
+    ],
+    "protected_functions": [
+      "ablation",
+      "ablation_metrics",
+      "ablation_ok",
+      "attention_heads",
+      "bh_qvalues",
+      "boot_weights",
+      "bootstrap_ci",
+      "branch_change",
+      "canonical",
+      "capture_activations",
+      "capture_all",
+      "capture_heads",
+      "change_metrics",
+      "ci_columns",
+      "compare_family",
+      "comparison_rows",
+      "contrast_row",
+      "corrupt_embedding",
+      "corruption_pass",
+      "direction_block",
+      "embedding_moments",
+      "encoder_input",
+      "evaluate",
+      "family_tests",
+      "ffn_replacement",
+      "fixed_competitor",
+      "flip_columns",
+      "group_heads",
+      "group_intervention",
+      "head_patch_ok",
+      "head_value",
+      "heads_view",
+      "intervene",
+      "layer_io",
+      "log_true_prob",
+      "make_noise",
+      "margins",
+      "merge_heads",
+      "model_point_boot",
+      "noise_seed",
+      "nonadditivity",
+      "pair_metrics",
+      "paired_contrasts",
+      "patch_batch",
+      "patch_context",
+      "patch_ok",
+      "perturbation",
+      "plain_group_hooks",
+      "plain_value",
+      "predict",
+      "ratio",
+      "replace_output",
+      "restoration",
+      "restoration_ok",
+      "run_target",
+      "set_metrics",
+      "sign_flip_test",
+      "site_magnitudes",
+      "site_module",
+      "stat_parts",
+      "state_index",
+      "state_patch",
+      "state_patch_ok",
+      "subject_mean",
+      "subject_means",
+      "subject_parts",
+      "subject_vectors",
+      "summarize_family",
+      "trace_batch",
+      "true_class_margin",
+      "weights_by_subject"
+    ],
+    "recorded_utc": "2026-12-07T04:20:53+00:00"
+  },
+  "cbramod/03_causal_tracing_test.ipynb": {
+    "split": "test",
+    "validation_reference": "main",
+    "validation_reference_commit": "2cf7300d2a4f8a5b14d8b0fe093f280edb32ac46",
+    "reused_code": [
+      {
+        "file": "notebooks/final_reproduction/final_engine.py",
+        "sha256": "afe3a561c41a7fa353f7f757bdac4230f743d7b0ff6bd73b2f0b622c692a0550",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      },
+      {
+        "file": "notebooks/final_reproduction/03_causal_tracing.ipynb",
+        "sha256": "ce0d31e2282aabaacf99433a9084435b76f67d72715d456c60fdf3258f1f60aa",
+        "identical_to_validation_reference": true,
+        "uncommitted_changes": false
+      }
+    ],
+    "adaptations": [
+      {
+        "kind": "note",
+        "step": "paths",
+        "why": "outputs in CBraMod-MI/results/final_three_methods/seed_3407/test; the validation study CBraMod-MI/results/final_three_methods/seed_3407/validation is only read"
+      },
+      {
+        "kind": "replaced",
+        "function": "load_data",
+        "why": "reads the test keys and the test rows of notebook 04 manifest_all_splits.csv (validation: notebook 04 validation manifest)",
+        "source_sha256": "834f2677f30d4c03f8989f43dcac057cf6363c4157d79a5d8fe783f239ec0ddf"
+      },
+      {
+        "kind": "edited",
+        "function": "clean_baseline",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "no archived test run exists: the clean test logits must instead reproduce the fine-tuning run's own test evaluation (BA, F1, kappa and confusion matrix in train.log); saving and the bit-identity check of the saved baseline are unchanged",
+        "edits": [
+          {
+            "old": "    old04 = pd.read_csv(OLD['nb04'] / 'trial_logits' / 'intact.csv.gz')\n    old04_logits = old04[LOGIT_COLS].to_numpy(np.float64).astype(np.float32)       # exact float32 round trip of the CSV\n    with np.load(OLD['nb07'] / 'logits.npz') as f:\n        old07_logits = f['intact']\n",
+            "new": ""
+          },
+          {
+            "old": "    record_check('clean_baseline_matches_archived_runs',\n                 old04.trial_id.tolist() == EVAL.trial_id.tolist() and np.array_equal(pred, old04.pred_id.to_numpy())\n                 and close(torch.from_numpy(CLEAN), torch.from_numpy(old04_logits)) and close(torch.from_numpy(CLEAN), torch.from_numpy(old07_logits)),\n                 max_abs_err_vs_04=float(np.abs(CLEAN - old04_logits).max()), bitwise_vs_04_batch64=bool(np.array_equal(CLEAN, old04_logits)),\n                 bitwise_vs_07_batch32=bool(np.array_equal(CLEAN, old07_logits)))\n    record_check('clean_validation_ba_f1_kappa_reproduce', all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_VALIDATION.items()),\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_VALIDATION)\n",
+            "new": "    cm = confusion_matrix(Y, pred, labels=range(N_CLASSES)).tolist()\n    record_check('clean_test_ba_f1_kappa_and_confusion_reproduce_the_finetuning_runs_test_evaluation',\n                 all(f'{scores[k]:.5f}' == v for k, v in EXPECTED_CLEAN_TEST.items()) and cm == EXPECTED_TEST_CONFUSION,\n                 ours={k: f'{v:.5f}' for k, v in scores.items()}, expected=EXPECTED_CLEAN_TEST, confusion=cm,\n                 source='train.log of the fine-tuning run (Test Evaluation, epoch-32 checkpoint)')\n"
+          },
+          {
+            "old": "            split='val', n_trials=N,",
+            "new": "            split='test', n_trials=N,"
+          }
+        ],
+        "source_sha256": "e344fa59a56d68a510ec70645fe840ecfe556b01023ec2142fbd7410c7d629e3",
+        "edited_sha256": "89014a358b92811cd34703f14de2a96fa98f7f175f00956203388d9ae9537fbe"
+      },
+      {
+        "kind": "edited",
+        "function": "check_batches",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "same rule on the test split: the first 16 trials and the last 7 trials of the second-to-last subject (validation: S088)",
+        "edits": [
+          {
+            "old": "    return {'val_first_16': np.arange(16), 'val_S088_last_7': np.flatnonzero(SUBJ == 'S088')[-7:]}",
+            "new": "    return {'test_first_16': np.arange(16), 'test_S108_last_7': np.flatnonzero(SUBJ == 'S108')[-7:]}"
+          }
+        ],
+        "source_sha256": "771567a7e4bf43309769869957595cd379967f27ac0b09d9671b8af29099720f",
+        "edited_sha256": "e5a0cb420b4d9ad6771f6f06569c9a29037cc2ef9e80d4519a5e1341f635a8dc"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_checks",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "archived reference logits exist for validation trials only (notebooks 04, 05, 07); every other pre-sweep check is unchanged",
+        "edits": [
+          {
+            "old": "        pos = check_batches()['val_first_16']",
+            "new": "        pos = check_batches()['test_first_16']"
+          },
+          {
+            "old": "    with np.load(OLD['nb07'] / 'logits.npz') as f:\n        old07 = dict(zip(f['condition_ids'].tolist(), f['logits']))\n    references = [('L01-T-H03', 'notebook 04 (batch 64)', read_logits(OLD['nb04'] / 'trial_logits' / method / 'L01-T-H03.csv.gz')),\n                  ('L05-ST-ALL', 'notebook 05 (batch 64)', read_logits(OLD['nb05'] / 'trial_logits' / method / 'L05-ST-ALL.csv.gz')),\n                  ('L06-FFN', 'notebook 07 (batch 32)', old07[f'A-{method}-L06-FFN'].astype(np.float64))]\n    for tid, source, reference in references:\n        reference = reference.astype(np.float32)\n        with ablation(tid, method):\n            ours = predict(X_VAL)\n        ref_rows.append(dict(target_id=tid, source=source, max_abs_err=float(np.abs(ours - reference).max()),\n                             bitwise=bool(np.array_equal(ours, reference)),\n                             ok=close(torch.from_numpy(ours), torch.from_numpy(reference)) and np.array_equal(ours.argmax(1), reference.argmax(1))))\n",
+            "new": ""
+          },
+          {
+            "old": "    summarize(ref_rows, f'archived_reference_conditions_reproduce_{method}', tolerance=tol)\n",
+            "new": ""
+          },
+          {
+            "old": "f'{max(r[\"logit_max_abs_err\"] for r in attn_rows):.1e}, references {max(r[\"max_abs_err\"] for r in ref_rows):.1e}, '",
+            "new": "f'{max(r[\"logit_max_abs_err\"] for r in attn_rows):.1e}, '"
+          }
+        ],
+        "source_sha256": "450e84e557516205cc31aaed8042af4f0b1f04ad570404982b287edddbd26b5f",
+        "edited_sha256": "400b9f86bf1d96414697abae7a800c9afe3adf1c7c20e41b07157bf4253db1da"
+      },
+      {
+        "kind": "edited",
+        "function": "shared_config",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label and counts of the test run",
+        "edits": [
+          {
+            "old": "split='val',",
+            "new": "split='test',"
+          },
+          {
+            "old": "n_val_trials=N,\n        n_val_subjects=len(SUBJECTS),",
+            "new": "n_test_trials=N,\n        n_test_subjects=len(SUBJECTS),"
+          },
+          {
+            "old": "test_split='never read'",
+            "new": "validation_split='not read (the completed validation study is compared afterwards)'"
+          }
+        ],
+        "source_sha256": "6d79f0fcbbdaad9e3e78219bc69b2fa679e07b8d57cd8492fd07f83028f13cce",
+        "edited_sha256": "886cc2fcc67e0e738f6289f8dd7554311759bd382df8aa3ea64f2863bcfb1dff"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_run_key",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label of the run fingerprint",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "497c73e7305162d3ee16cc8ba4f9e3d714352ba3f408baccbf70b0df19829854",
+        "edited_sha256": "68987068b29f92beb01bed9d2c6abd7691588d618f517a01026155b613e0a13a"
+      },
+      {
+        "kind": "edited",
+        "function": "save_checks",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "split label of checks.json",
+        "edits": [
+          {
+            "old": "split='val'",
+            "new": "split='test'"
+          }
+        ],
+        "source_sha256": "e5dd571c874fea5c67dc9c7c031665fdb1716aab93640ba6b563ab5ba6440312",
+        "edited_sha256": "ef8098e073f87462619716571be1f68d6518cb8d019deebe4ed97290a3420bbb"
+      },
+      {
+        "kind": "edited",
+        "function": "ablation_readme",
+        "origin": "notebooks/final_reproduction/final_engine.py",
+        "why": "README text of the test run",
+        "edits": [
+          {
+            "old": "seed 3407, validation: {N} trials",
+            "new": "seed 3407, held-out test: {N} trials"
+          },
+          {
+            "old": "'`archived_comparison.csv` (notebooks 04/05/07), `pilot.csv`",
+            "new": "'`pilot.csv`"
+          },
+          {
+            "old": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Exploratory validation results.'",
+            "new": "'BA loss; `q_bh`: Benjamini-Hochberg within `test_family`. Held-out test run of the validation study (same targets, '\n             'settings and tests; validation results in the validation folder).'"
+          }
+        ],
+        "source_sha256": "6226f9c390425033e192e6eabd3e837931db43802fd5db066b41c7f907fcd867",
+        "edited_sha256": "36a87f60f5fa4ffe56cbbe5c2e30061ab09f9f2ba1b25c16c2e29e2f74693481"
+      },
+      {
+        "kind": "note",
+        "step": "compare_archived",
+        "why": "not run: notebooks 04, 05 and 07 were run on validation only (no archived test run)"
+      }
+    ],
+    "protected_functions": [
+      "ablation",
+      "ablation_metrics",
+      "ablation_ok",
+      "attention_heads",
+      "bh_qvalues",
+      "boot_weights",
+      "bootstrap_ci",
+      "branch_change",
+      "canonical",
+      "capture_activations",
+      "capture_all",
+      "capture_heads",
+      "change_metrics",
+      "ci_columns",
+      "compare_family",
+      "comparison_rows",
+      "contrast_row",
+      "corrupt_embedding",
+      "corruption_pass",
+      "direction_block",
+      "embedding_moments",
+      "encoder_input",
+      "evaluate",
+      "family_tests",
+      "ffn_replacement",
+      "fixed_competitor",
+      "flip_columns",
+      "group_heads",
+      "group_intervention",
+      "head_patch_ok",
+      "head_value",
+      "heads_view",
+      "intervene",
+      "layer_io",
+      "log_true_prob",
+      "make_noise",
+      "margins",
+      "merge_heads",
+      "model_point_boot",
+      "noise_seed",
+      "nonadditivity",
+      "pair_metrics",
+      "paired_contrasts",
+      "patch_batch",
+      "patch_context",
+      "patch_ok",
+      "perturbation",
+      "plain_group_hooks",
+      "plain_value",
+      "predict",
+      "ratio",
+      "replace_output",
+      "restoration",
+      "restoration_ok",
+      "run_target",
+      "set_metrics",
+      "sign_flip_test",
+      "site_magnitudes",
+      "site_module",
+      "stat_parts",
+      "state_index",
+      "state_patch",
+      "state_patch_ok",
+      "subject_mean",
+      "subject_means",
+      "subject_parts",
+      "subject_vectors",
+      "summarize_family",
+      "trace_batch",
+      "true_class_margin",
+      "weights_by_subject"
+    ],
+    "recorded_utc": "2026-12-07T05:29:31+00:00"
+  }
+}

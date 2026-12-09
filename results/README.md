@@ -57,6 +57,14 @@ pairs. Each method folder has the columns of its counterpart above; plus `target
 `run_config.json`, `checks.json` and `verification.txt`. The 26 targets form a separate test family (`test_family =
 supplement_head_groups`); the original q values are unchanged.
 
+**Earlier CBraMod input diagnostics.** `cbramod/input_diagnostics/` holds byte-identical copies of the aggregate tables of notebook 07
+(`notebooks/07_CBraMod_MI_ffn_and_cue_ablation.ipynb`), with the same epoch-32 checkpoint and validation trials. Its experiment B replaced
+fixed [electrode, second] positions of the raw model input or of the patch-embedding output by their training means: seconds 0–1 … 3–4
+of all electrodes, frontal F7/FT7/F8/FT8, central C3/CP3/C4/CP4 and 8 random 4-electrode sets, giving 28 conditions in
+`cue_ablation_summary.csv`. Experiment A is superseded by the final studies. These tables were exported by
+[`export_diagnostics.py`](export_diagnostics.py), which writes its own `export_manifest.csv` and `export_verification.txt` and changes no
+other file. They are validation only and not part of the test run.
+
 **Folder names.** The study folders' `zero/`, `mean/` and `tracing/` are exported as `zero_ablation/`, `mean_ablation/` and
 `causal_tracing/`; `means/means_provenance.json` is in `mean_ablation/`. The copied `README.md`, `RESULTS.md` and `START_HERE.md`
 keep the original names.
