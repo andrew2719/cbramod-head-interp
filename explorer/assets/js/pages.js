@@ -257,13 +257,13 @@
       if (this.method === 'tracing') {
         const a = this.st.alpha, rr = (sp) => S.trcFast(sp, m, id, a);
         const col = (c) => sps.map((sp) => { const r = rr(sp); return item(sp, r ? S.fmt.ba(r.t.num(r.i, c)) : '—'); });
-        return [{ role: 'clean', label: 'Clean run', sub: 'original input', pickable: false, out: { title: 'balanced accuracy', items: col('clean_ba_pooled_frac') } },
-          { role: 'corrupt', label: 'Corrupted run', sub: `noise ${a}σ at the input`, pickable: false, out: { items: col('corrupted_ba_pooled_frac') } },
+        return [{ role: 'clean', label: 'Clean run', sub: 'original input', out: { title: 'balanced accuracy', items: col('clean_ba_pooled_frac') } },
+          { role: 'corrupt', label: 'Corrupted run', sub: `noise ${a}σ at the input`, out: { items: col('corrupted_ba_pooled_frac') } },
           { role: 'restore', label: 'Restored run', sub: 'noisy + one clean copy', out: { items: col('restored_ba_pooled_frac') } }];
       }
       const d = this.st.direction, p = d === 'agg' ? null : dirParse(d), ctl = this.st.donor === 'control';
       const flip = sps.map((sp) => { const r = S.pat(sp, m, id, d); return item(sp, r ? `${S.fmt.pct(r.t.num(r.i, ctl ? 'control_source_flip_rate' : 'source_flip_rate'))}%` : '—'); });
-      return [{ role: 'source', pickable: false, label: ctl ? 'Same-class donor' : 'Source trial', sub: ctl ? (p ? `${CN[p.base]}, another trial` : 'base’s own class, another trial') : (p ? CN[p.source] : 'other movement'),
+      return [{ role: 'source', label: ctl ? 'Same-class donor' : 'Source trial', sub: ctl ? (p ? `${CN[p.base]}, another trial` : 'base’s own class, another trial') : (p ? CN[p.source] : 'other movement'),
         out: { title: ctl ? 'donor class' : 'classified as', items: [{ text: ctl ? 'base’s own class' : 'source class' }] } },
       { role: 'base', label: 'Base trial', sub: p ? `${CN[p.base]}, receives the copy` : 'receives the copy', out: { title: 'now classified as source', items: flip } }];
     }
