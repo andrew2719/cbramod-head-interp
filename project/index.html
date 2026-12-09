@@ -4,7 +4,9 @@
   Every number on this page comes from the result files in this repository:
     results/ (validation), results_test/ on the test-set-reproduction branch (test), results/gpt2/ (GPT-2).
   The figures in images/ are copies of results/comparison/activation_patching/figures/ and results/gpt2/figures/.
-  Open locally: open project/index.html in a browser (no server or internet needed).
+  Open locally: open project/index.html in a browser (no server needed).
+  Type: Source Serif 4 (text and headings), Source Sans 3 (labels, charts, tables) and Source Code Pro, from Google Fonts;
+  offline, the page falls back to Georgia and the system sans-serif.
 -->
 <html lang="en">
 <head>
@@ -13,6 +15,9 @@
   <title>Do EEG Transformers Have Circuits?</title>
   <meta name="description" content="Causal interventions inside two EEG foundation models, CBraMod and LaBraM, with GPT-2 as a reference.">
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Source+Sans+3:wght@400..700&family=Source+Code+Pro:wght@400;500&display=swap">
   <style>
     :root {
       color-scheme: light;
@@ -30,6 +35,9 @@
       --grid: #e6e8ec;
       --radius: 14px;
       --shadow: 0 1px 2px rgba(16, 21, 31, 0.04), 0 6px 20px rgba(16, 21, 31, 0.06);
+      --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+      --sans: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+      --mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: 64px; }
@@ -37,7 +45,7 @@
       margin: 0;
       background: var(--surface-1);
       color: var(--text-primary);
-      font: 17px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font: 17px/1.62 var(--serif);
       -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent); text-decoration: none; }
@@ -53,8 +61,8 @@
       border-bottom: 1px solid var(--border);
     }
     header.hero { text-align: center; padding: 64px 0 34px; }
-    .eyebrow { display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 14px; }
-    header.hero h1 { font-size: 3.1rem; line-height: 1.08; margin: 0 0 12px; letter-spacing: -0.02em; }
+    .eyebrow { display: inline-block; font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 14px; }
+    header.hero h1 { font-size: 3.1rem; line-height: 1.08; margin: 0 0 12px; letter-spacing: -0.01em; font-weight: 600; }
     header.hero .subtitle { font-size: 1.25rem; color: var(--text-secondary); margin: 0 auto 24px; max-width: 760px; }
     .authors { font-size: 1.15rem; margin: 0 0 2px; font-weight: 500; }
     .authors span { margin: 0 12px; white-space: nowrap; }
@@ -64,7 +72,7 @@
     .links a, .links span {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 9px 18px; border-radius: 999px;
-      background: var(--surface-ink); color: #fff; font-weight: 600; font-size: 0.93rem;
+      background: var(--surface-ink); color: #fff; font-family: var(--sans); font-weight: 600; font-size: 0.93rem;
     }
     .links a:hover { text-decoration: none; background: #2b3342; }
     .links span.soon { background: #fff; color: var(--text-secondary); border: 1px solid var(--border); }
@@ -77,16 +85,16 @@
       border-bottom: 1px solid var(--border);
     }
     nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
-    nav.toc a { color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+    nav.toc a { color: var(--text-secondary); font-family: var(--sans); font-size: 0.93rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
     nav.toc a:hover { background: var(--surface-2); color: var(--text-primary); text-decoration: none; }
 
     /* ---------- Stat strip ---------- */
     .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 30px 0 0; }
     .stat { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 14px; box-shadow: var(--shadow); }
-    .stat .big { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat .big { font-size: 2.1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
     .stat .big small { font-size: 1rem; font-weight: 600; color: var(--text-secondary); letter-spacing: 0; }
-    .stat .lbl { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.4; margin-top: 6px; }
-    .stat .who { display: block; margin-bottom: 6px; }
+    .stat .lbl { font-family: var(--sans); font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4; margin-top: 6px; }
+    .stat .who { display: block; margin-bottom: 6px; font-family: var(--sans); }
 
     /* Model chips: the colored dot carries identity, the name stays in text color */
     .m { white-space: nowrap; font-weight: 600; }
@@ -97,9 +105,9 @@
 
     /* ---------- Sections ---------- */
     section { margin-top: 64px; }
-    .kicker { display: block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
-    h2 { font-size: 1.85rem; line-height: 1.2; margin: 0 0 16px; letter-spacing: -0.01em; }
-    h3 { font-size: 1.12rem; margin: 0 0 6px; }
+    .kicker { display: block; font-family: var(--sans); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+    h2 { font-size: 1.85rem; line-height: 1.2; margin: 0 0 16px; letter-spacing: 0; font-weight: 600; }
+    h3 { font-size: 1.12rem; margin: 0 0 6px; font-weight: 600; }
     p { margin: 0 0 14px; }
     .lead { font-size: 1.13rem; }
     .muted { color: var(--text-secondary); }
@@ -109,25 +117,25 @@
     .teaser { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 30px 30px 22px; margin-top: 30px; }
     .teaser h2 { text-align: center; }
     .teaser .lead { text-align: center; max-width: 780px; margin: 0 auto 20px; }
-    .answer { display: inline-block; background: var(--surface-ink); color: var(--text-on-ink); padding: 1px 10px; border-radius: 6px; font-weight: 700; }
+    .answer { display: inline-block; background: var(--surface-ink); color: var(--text-on-ink); padding: 1px 10px; border-radius: 6px; font-weight: 600; }
 
     /* ---------- Chart ---------- */
     .chart-wrap { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 8px; box-shadow: var(--shadow); }
-    .chart-title { font-weight: 700; margin: 0 0 2px; }
+    .chart-title { font-weight: 600; margin: 0 0 2px; }
     .chart-sub { color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 8px; }
     svg.chart { width: 100%; height: auto; display: block; }
-    svg.chart text { font-family: inherit; fill: var(--text-primary); }
+    svg.chart text { font-family: var(--sans); fill: var(--text-primary); }
     svg.chart .axis { fill: var(--text-secondary); font-size: 12px; }
-    svg.chart .panel-title { font-size: 14.5px; font-weight: 700; }
+    svg.chart .panel-title { font-size: 14.5px; font-weight: 600; }
     svg.chart .row-label { font-size: 13.5px; }
-    svg.chart .value { font-size: 13.5px; font-weight: 700; }
+    svg.chart .value { font-size: 13.5px; font-weight: 600; }
     svg.chart .bar { transition: opacity 0.15s; }
     svg.chart g.row:hover .bar { opacity: 0.8; }
     details.table-view { margin: 6px 4px 6px; font-size: 0.9rem; color: var(--text-secondary); }
-    details.table-view summary { cursor: pointer; }
-    table { border-collapse: collapse; margin: 8px 0; font-size: 0.93rem; width: 100%; }
+    details.table-view summary { cursor: pointer; font-family: var(--sans); }
+    table { border-collapse: collapse; margin: 8px 0; font-family: var(--sans); font-size: 0.96rem; width: 100%; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: left; color: var(--text-primary); }
-    th { font-weight: 700; background: var(--surface-2); }
+    th { font-weight: 600; background: var(--surface-2); }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     .table-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 16px; }
     .table-card table { margin: 0; }
@@ -139,26 +147,27 @@
     .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px; background: var(--surface-1); box-shadow: var(--shadow); }
     .card p:last-child { margin-bottom: 0; }
-    .tag { display: inline-block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
+    .tag { display: inline-block; font-family: var(--sans); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
     .method svg { display: block; width: 100%; height: 64px; margin: 2px 0 12px; }
     .method p { font-size: 0.96rem; }
-    .method .q { display: block; font-weight: 700; margin-top: 6px; }
+    .method svg text { font-family: var(--sans); }
+    .method .q { display: block; font-weight: 600; margin-top: 6px; }
 
     /* ---------- Findings ---------- */
     .findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .finding { position: relative; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px 18px; background: #fff; box-shadow: var(--shadow); }
     .finding .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-    .finding .idx { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-ink); color: #fff; font-weight: 800; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; transform: translateY(6px); }
+    .finding .idx { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-ink); color: #fff; font-family: var(--sans); font-weight: 700; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; transform: translateY(6px); }
     .finding h3 { font-size: 1.1rem; margin: 0; }
     .finding p { font-size: 0.97rem; margin: 0; }
-    .finding .key { display: inline-block; margin-top: 10px; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+    .finding .key { display: inline-block; margin-top: 10px; font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
 
     /* ---------- Figures ---------- */
     figure { margin: 26px 0 8px; }
     figure .frame { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 10px; box-shadow: var(--shadow); }
     figure img { width: 100%; height: auto; display: block; }
     figcaption { font-size: 0.94rem; color: var(--text-secondary); margin-top: 10px; }
-    figcaption b { color: var(--text-primary); }
+    figcaption b { color: var(--text-primary); font-weight: 600; }
 
     /* ---------- Take-home ---------- */
     .takehome { background: var(--surface-ink); color: var(--text-on-ink); border-radius: 18px; padding: 30px 32px; }
@@ -171,11 +180,11 @@
     /* ---------- Citation and footer ---------- */
     pre.bib {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px 18px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0 0 18px;
+      padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; line-height: 1.5; margin: 0 0 18px;
     }
     ul.refs { padding-left: 20px; font-size: 0.93rem; }
     ul.refs li { margin-bottom: 6px; }
-    footer { margin-top: 64px; padding: 22px 0 40px; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--text-secondary); text-align: center; }
+    footer { margin-top: 64px; padding: 22px 0 40px; border-top: 1px solid var(--border); font-family: var(--sans); font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
 
     @media (max-width: 900px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
