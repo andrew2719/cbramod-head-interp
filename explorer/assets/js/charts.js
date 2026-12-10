@@ -53,11 +53,12 @@
   };
 
   /** Horizontal bars (one series) or dot-and-interval rows (several series, e.g. validation and test).
-      o.rows: [{label, sel, series:[{key, v, lo, hi, tip}]}] · o.fmt(v) · o.unit · o.bars (true: bars for a single series) */
+      o.rows: [{label, sel, series:[{key, v, lo, hi, tip}]}] · o.fmt(v) · o.unit · o.bars (true: bars for a single series)
+      · o.marks: [{v, label}] dashed reference lines (e.g. chance) */
   C.rows = function (el, o) {
     const W = frame(el, () => C.rows(el, o));
     const rows = o.rows, nS = Math.max(...rows.map((r) => r.series.length), 1);
-    const all = rows.flatMap((r) => r.series.flatMap((x) => [x.v, x.lo, x.hi]));
+    const all = rows.flatMap((r) => r.series.flatMap((x) => [x.v, x.lo, x.hi])).concat((o.marks || []).map((m) => m.v));
     const lw = Math.min(o.labelW || 210, W * 0.42), rpad = o.valueW !== undefined ? o.valueW : 64, rowH = o.rowH || (nS > 1 ? (o.bars ? 12 * nS + 8 : 26) : 24), top = 6, H = top + rows.length * rowH + 24;
     const [d0, d1, ticks] = domain(all, { min: o.min, max: o.max, zero: o.zero, ticks: Math.max(2, Math.min(6, Math.floor((W - lw - rpad) / 85))) });
     const X = lin(d0, d1, lw + 8, W - rpad);
@@ -67,6 +68,10 @@
     for (const t of ticks) {
       g.appendChild(s('line', { x1: X(t), x2: X(t), y1: top - 2, y2: H - 20, class: t === 0 ? 'zero' : 'grid' }));
       g.appendChild(s('text', { x: X(t), y: H - 6, 'text-anchor': 'middle', class: 'tick' }, (o.tickFmt || o.fmt)(t)));
+    }
+    for (const m of o.marks || []) {
+      g.appendChild(s('line', { x1: X(m.v), x2: X(m.v), y1: top - 2, y2: H - 20, stroke: COL.axis, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
+      if (m.label) g.appendChild(s('text', { x: X(m.v) + 4, y: H - 22, class: 'tick' }, m.label));
     }
     rows.forEach((r, i) => {
       const y = top + i * rowH, cy = y + rowH / 2;
@@ -142,14 +147,17 @@
     el.appendChild(svg);
   };
 
-  /** Heatmap grid. o.rows / o.cols: labels; o.value(i, j) -> number; o.color(v) -> fill; o.sel {i, j} or {row} / {col}. */
+  /** Heatmap grid. o.rows / o.cols: labels (o.cols may be a function of the cell width, for shorter labels on narrow screens);
+      o.value(i, j) -> number; o.color(v) -> fill; o.sel {i, j} or {row} / {col}. */
   C.grid = function (el, o) {
     const W = frame(el, () => C.grid(el, o));
-    const nr = o.rows.length, nc = o.cols.length, lw = o.labelW || 46, top = o.top || 18, gap = o.gap === undefined ? 1 : o.gap;
+    const n0 = typeof o.cols === 'function' ? o.cols(Infinity).length : o.cols.length;
+    const cols = typeof o.cols === 'function' ? o.cols(Math.min(o.maxCell || 46, (W - (o.labelW || 46) - 8) / n0)) : o.cols;
+    const nr = o.rows.length, nc = cols.length, lw = o.labelW || 46, top = o.top || 18, gap = o.gap === undefined ? 1 : o.gap;
     const cw = Math.max(4, Math.min(o.maxCell || 46, (W - lw - 8) / nc)), ch = o.cellH || Math.min(o.maxCell || 46, Math.max(10, cw * (o.aspect || 0.62)));
     const H = top + nr * ch + (o.bottom || 6);
     const svg = root(Math.max(W, lw + nc * cw + 8), H, o.aria);
-    o.cols.forEach((c, j) => { if (!o.colEvery || j % o.colEvery === 0 || (o.sel && o.sel.col === j)) svg.appendChild(s('text', { x: lw + j * cw + cw / 2, y: top - 5, 'text-anchor': 'middle', class: 'tick' }, c)); });
+    cols.forEach((c, j) => { if (!o.colEvery || j % o.colEvery === 0 || (o.sel && o.sel.col === j)) svg.appendChild(s('text', { x: lw + j * cw + cw / 2, y: top - 5, 'text-anchor': 'middle', class: 'tick' }, c)); });
     o.rows.forEach((r, i) => { if (!o.rowEvery || i % o.rowEvery === 0 || (o.sel && o.sel.row === i)) svg.appendChild(s('text', { x: lw - 5, y: top + i * ch + ch / 2 + 3.5, 'text-anchor': 'end', class: 'tick' }, r)); });
     for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) {
       const v = o.value(i, j), g = s('g', {});

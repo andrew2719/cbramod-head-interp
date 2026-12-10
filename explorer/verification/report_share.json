@@ -1,6 +1,6 @@
 {
   "build": "share",
-  "started_utc": "2026-12-08T04:40:37+00:00",
+  "started_utc": "2026-12-10T00:31:29+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -59,6 +59,20 @@
       "screenshot": "verification/screenshots/share/08_tracing_compare_laptop.jpg"
     },
     {
+      "name": "09_gpt2",
+      "size": "laptop",
+      "route": "#/gpt2",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/09_gpt2_laptop.jpg"
+    },
+    {
+      "name": "10_gpt2_heads",
+      "size": "laptop",
+      "route": "#/gpt2?sec=heads",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/10_gpt2_heads_laptop.jpg"
+    },
+    {
       "name": "01_zero",
       "size": "projector",
       "route": "#/zero?model=labram&target=ALL-HEADS",
@@ -113,6 +127,20 @@
       "route": "#/tracing?model=labram&target=ALL-HEADS&alpha=5&split=comparison",
       "settled": true,
       "screenshot": "verification/screenshots/share/08_tracing_compare_projector.jpg"
+    },
+    {
+      "name": "09_gpt2",
+      "size": "projector",
+      "route": "#/gpt2",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/09_gpt2_projector.jpg"
+    },
+    {
+      "name": "10_gpt2_heads",
+      "size": "projector",
+      "route": "#/gpt2?sec=heads",
+      "settled": true,
+      "screenshot": "verification/screenshots/share/10_gpt2_heads_projector.jpg"
     }
   ],
   "checks": {
@@ -194,9 +222,34 @@
         "detail": "28 rows; 64 channels"
       },
       {
-        "name": "GPT-2 reference is not part of this website (catalog and page text); its files stay in the repository",
+        "name": "GPT-2 reference: the tables its page reads are indexed with their SHA-256 (split \u201creference\u201d = results/gpt2/)",
         "passed": true,
-        "detail": "618 catalog files"
+        "detail": "11 files"
+      },
+      {
+        "name": "GPT-2: 144 single heads, 24 blocks, 13 \u00d7 14 residual positions and 3 \u00d7 3 pattern / value rows, each once with a value; 5 zero-ablation rows; 10 summary rows",
+        "passed": true,
+        "detail": "heads 144, blocks 24, resid 182, deep 9"
+      },
+      {
+        "name": "GPT-2 recorded values behave as they must: clean accuracy 100%; all heads zeroed = chance with a zero gap; tokens before the changed name move exactly 0 at every depth; the whole gap sits at the changed name at the embedding and at the last token after the last layer",
+        "passed": true,
+        "detail": "all heads: 0.5000000149011612 / gap 0.0"
+      },
+      {
+        "name": "GPT-2 tables agree: the pattern / value heads are the three strongest single heads, with the same whole-head effect; the three-way table quotes the strongest head and the zero-ablation loss",
+        "passed": true,
+        "detail": "L5H5, L8H10, L8H6; L5H5 0.334 (of 144)"
+      },
+      {
+        "name": "GPT-2 prompt pairs: 120 distinct pairs regenerated with the notebook generator, first pair = the notebook\u2019s printed example (builder)",
+        "passed": true,
+        "detail": "When Emma and Luke went to the store, Emma gave a drink to"
+      },
+      {
+        "name": "GPT-2 page: every number in its text is the recorded value of its file, row and column, as formatted",
+        "passed": true,
+        "detail": "93 numbers"
       },
       {
         "name": "12 directed class contrasts (4 primary, 8 exploratory), none with base = source",
@@ -219,24 +272,29 @@
         "detail": "aggregate only"
       }
     ],
-    "seconds": "1.3",
+    "seconds": "1.2",
     "build": "aggregate"
   },
   "data_integrity": [
     {
-      "name": "every file referenced by index.html exists at its relative path (stylesheet + scripts)",
+      "name": "every file the explorer page (explorer/index.html) references exists at its relative path (stylesheets, scripts, the project website)",
       "passed": true,
-      "detail": "13 references"
+      "detail": "16 references"
+    },
+    {
+      "name": "every file the project website (index.html at the root) references exists (its figures in project/images/, the explorer)",
+      "passed": true,
+      "detail": "6 references"
     },
     {
       "name": "every file of results/ and results_test/ is in the study index with its SHA-256 and script / raw copies identical",
       "passed": true,
-      "detail": "618 files (313 validation, 293 test, 12 comparison)"
+      "detail": "629 files (313 validation, 293 test, 12 comparison, 11 GPT-2 reference)"
     },
     {
-      "name": "GPT-2 reference files stay in the repository (results/gpt2/) but are not indexed by the website",
+      "name": "GPT-2 reference: every file of results/gpt2/ is indexed as split \"reference\" (and nothing else is), with the prompt pairs checked by the builder",
       "passed": true,
-      "detail": "11 files kept"
+      "detail": "11 files"
     },
     {
       "name": "validation: target conditions recounted from the results/ CSVs (independent of the builder) = 14,492 = registry total",
@@ -486,6 +544,83 @@
       "n": 10,
       "passed": true,
       "screenshot": "verification/screenshots/share/present_findings_last_projector.jpg"
+    },
+    {
+      "page": "gpt2",
+      "steps": [
+        {
+          "step": 0,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2 small on a language task: the same tools on a model with a known attention circuit"
+        },
+        {
+          "step": 1,
+          "rendered": true,
+          "presenting": true,
+          "caption": "Without its attention heads, GPT-2 is at chance"
+        },
+        {
+          "step": 2,
+          "rendered": true,
+          "presenting": true,
+          "caption": "The first MLP and the middle attention layers carry the difference"
+        },
+        {
+          "step": 3,
+          "rendered": true,
+          "presenting": true,
+          "caption": "A few heads carry a large share each"
+        },
+        {
+          "step": 4,
+          "rendered": true,
+          "presenting": true,
+          "caption": "The changed name moves to the last token"
+        },
+        {
+          "step": 5,
+          "rendered": true,
+          "presenting": true,
+          "caption": "Where a head looks versus what it passes on"
+        },
+        {
+          "step": 6,
+          "rendered": true,
+          "presenting": true,
+          "caption": "GPT-2 next to the two EEG models"
+        }
+      ],
+      "n": 7,
+      "passed": true,
+      "screenshot": "verification/screenshots/share/present_gpt2_last_projector.jpg"
+    }
+  ],
+  "site": [
+    {
+      "name": "the project website opens at the root (no redirect) and every figure on it loads",
+      "passed": true,
+      "detail": "Do EEG Transformers Have Circuits?; 5 figures"
+    },
+    {
+      "name": "its \"Interactive explorer\" link opens the explorer (explorer/index.html), which draws its first page",
+      "passed": true,
+      "detail": "/explorer/index.html#/zero?model=labram&target=ALL-HEADS \u00b7 Zero ablation"
+    },
+    {
+      "name": "the explorer links back to the project website",
+      "passed": true,
+      "detail": "/index.html"
+    },
+    {
+      "name": "an old explorer address at the root (/#/patching?model=cbramod&target=L01-FFN) redirects to the same route of the explorer",
+      "passed": true,
+      "detail": "\u2192 /explorer/index.html#/patching?model=cbramod&target=L01-FFN"
+    },
+    {
+      "name": "an old explorer address at the root (/index.html#/gpt2) redirects to the same route of the explorer",
+      "passed": true,
+      "detail": "\u2192 /explorer/index.html#/gpt2"
     }
   ],
   "file_url": {
@@ -494,5 +629,5 @@
     "detail": "Findings, 10 charts"
   },
   "console": [],
-  "finished_utc": "2026-12-08T04:41:44+00:00"
+  "finished_utc": "2026-12-10T00:32:52+00:00"
 }

@@ -1,5 +1,5 @@
-/* Boot: load the study index, route between the five pages, keep the global split (validation / test / comparison), open the
-   secondary views. */
+/* Boot: load the study index, route between the five pages and the GPT-2 reference, keep the global split (validation / test /
+   comparison), open the secondary views. */
 (function () {
   'use strict';
   const EX = window.EX, h = EX.h, UI = EX.UI;
@@ -29,6 +29,7 @@
     const sp = ['test', 'comparison'].includes(params.split) ? params.split : 'validation';
     if (sp !== EX.shared.split) { EX.shared.split = sp; renderSplit(); }
     if (params.model === 'cbramod' || params.model === 'labram') EX.shared.model = params.model;
+    document.body.dataset.page = name;                                   // e.g. dims the split switch on the GPT-2 page (no splits there)
     EX.$$('.chapters a').forEach((a) => { a.classList.toggle('on', a.dataset.page === name); a.href = EX.hashFor(a.dataset.page, { split: sp !== 'validation' ? sp : undefined }); });
     if (EX.present && EX.present.active && EX.present.active() && !EX.present.busy()) EX.present.close();
     if (current && current.name === name && current.page.update && current.page.update(params)) return;
@@ -62,7 +63,7 @@
       // opened from disk: browsers block reading files with fetch(), so the result tables must exist as script copies
       try { await EX.load('file:results/manifest.csv'); } catch (e) {
         stop('<b>Open this page through a web server.</b> A page opened from disk cannot read the result tables. In the repository folder run ' +
-          '<code>python -m http.server 8000</code> and open <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>, use the GitHub Pages site, ' +
+          '<code>python -m http.server 8000</code> and open <a href="http://127.0.0.1:8000/explorer/">http://127.0.0.1:8000/explorer/</a>, use the GitHub Pages site, ' +
           'or build the offline copies with <code>python explorer/build.py</code> (or the offline bundle with <code>--share</code>).');
         return;
       }

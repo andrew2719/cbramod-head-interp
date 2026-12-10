@@ -32,7 +32,7 @@ rclone.conf
 plan.md
 plan[0-9]*.md
 master_experiment_plan.md
-# research explorer (website = index.html at the root). explorer/data/core.js is tracked: GitHub Pages needs it.
+# research explorer (explorer/index.html; the website's front page is the project page, index.html at the root). explorer/data/core.js is tracked: GitHub Pages needs it.
 # Generated, not tracked (rebuild with python explorer/build.py [--share]): script copies of results/ for pages opened
 # from disk, the build log, trial-level example data, the offline bundle
 explorer/data/files/

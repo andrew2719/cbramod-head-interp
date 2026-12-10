@@ -46,7 +46,7 @@
     }
     build(root) {
       const T = S.cache.findings, mode = this.mode, sps = S.splitsFor(mode), cmp = mode === 'comparison';
-      const art = h('article', { class: 'findings' });
+      const art = h('article', { class: 'findings stepped' });
       root.appendChild(art);
       const base = (sp, m) => EX.core.splits[sp].baseline[m].ba_pooled_frac;
       art.appendChild(h('header', { class: 'page-head keep', 'data-step': 0 }, h('div', {}, h('div', { class: 'page-num' }, '05'), h('h1', {}, 'Findings'),
@@ -89,6 +89,8 @@
         this.chart(x.id, chart, sps, n8[k]);
       });
       art.appendChild(this.differences(sps));
+      art.appendChild(h('p', { class: 'ref-note' }, 'Reference: the same tools on GPT-2 small, a language model with a known attention circuit, where a few heads do carry the answer → ',
+        h('a', { href: '#/gpt2' }, 'GPT-2 reference')));
       const lim = h('details', { class: 'more keep' }, h('summary', {}, 'What these results do not show'));
       lim.appendChild(h('ul', { class: 'small' }, ...['One trained checkpoint per model. The findings were found on validation and checked once on the held-out test split with every setting, head selection, training mean and noise level fixed in advance.',
         'LaBraM’s pretraining corpus includes the EEG Motor Movement/Imagery Dataset, so its test subjects are held out from fine-tuning and analysis but not from pretraining.',

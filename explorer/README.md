@@ -4,23 +4,27 @@ An interactive, illustrated website of the completed experiments on the fine-tun
 classifiers: zero ablation, mean ablation, causal tracing and activation patching (with the LaBraM head-group A / B experiments inside
 each method), followed by the predeclared findings. It shows the **validation** split, the **held-out test** split and their
 **comparison**. Every number is a recorded result of the completed experiments; nothing is recomputed or inferred live.
-The GPT-2 language-model reference is not part of this website; its files stay in `results/gpt2/` and its website version on the
-branch `gpt2-website`.
+A quieter last page, **GPT-2 reference**, shows the GPT-2 small language-model reference (`notebooks/gpt2/`, `results/gpt2/`).
 
 ## Layout
 
 ```text
-index.html                    the website (repository root, so GitHub Pages can serve the main branch directly)
+index.html                    the website's front page: the project page (web poster), at the repository root so GitHub Pages
+                              serves the main branch directly; it links to the explorer
+project/images/               the project page's figures; project/index.html only redirects the old address to the root
 .nojekyll                     tells GitHub Pages to serve the files unchanged
 results/                      recorded result tables, validation split (incl. cbramod/input_diagnostics/, exported by results/export_diagnostics.py)
 results_test/                 recorded result tables, held-out test split, and validation_vs_test/
 explorer/
+  index.html                  the explorer itself (<site>/explorer/); links back to the project page; root links of the old layout
+                              (index.html#/zero, ...) are forwarded here by the project page
   assets/css/explorer.css     styles (palette: off-white, charcoal, slate blue and sage heads, sand FFNs, terracotta interventions)
   assets/css/fonts.css        type: Source Serif 4 (headings, prose, headline numbers), Source Sans 3 (interface, labels, charts),
                               Source Code Pro; woff2 files in assets/fonts/ (SIL OFL 1.1, licenses alongside), no internet needed
   assets/js/                  core (data access for both splits, routing), charts, page_common (controls), arch (architecture diagrams,
                               encoders, component selector), store (recorded rows of every condition), pages (pages 01-04 and their
-                              result panels), sections (method-specific sections), findings (05), drawers (footer views),
+                              result panels), sections (method-specific sections), findings (05), gpt2 (GPT-2 reference),
+                              drawers (footer views),
                               present (presentation mode), verify (in-browser checks), app
   data/core.js                study index of both splits: registries, trials, baselines, noise, configurations, list of result files
                               (built from results/ and results_test/, tracked)
@@ -31,14 +35,15 @@ explorer/
   dist/                       offline bundle and zip (generated, not in Git)
 ```
 
-Over HTTP (GitHub Pages or `python -m http.server`) the pages read the tables straight from `results/` and `results_test/`
-(`validation_vs_test/conditions.csv.gz` is decompressed in the browser). Opened from disk (file://), browsers do not allow that, so the
-pages use the script copies in `explorer/data/files/` (built by `build.py`, also inside the zip).
+Over HTTP (GitHub Pages or `python -m http.server`) the explorer reads the tables straight from `../results/` and `../results_test/`
+(`validation_vs_test/conditions.csv.gz` is decompressed in the browser). Opened from disk (file://), browsers do not allow that, so it
+uses the script copies in `explorer/data/files/` (built by `build.py`, also inside the zip). Paths in the code are relative to
+`explorer/index.html` (`EX.SITE`), and result paths to the repository root (`EX.REPO = '../'`).
 
 ## Run on this computer
 
 ```bash
-python -m http.server 8000 --bind 127.0.0.1          # in the repository folder; open http://127.0.0.1:8000/
+python -m http.server 8000 --bind 127.0.0.1          # in the repository folder; open http://127.0.0.1:8000/explorer/
 python explorer/build.py                             # optional (env ml): adds the example trials of both splits (from CBraMod-MI/, LaBraM-MI/)
 ```
 
@@ -46,8 +51,9 @@ After `results/` or `results_test/` changes, run `python explorer/build.py` and 
 
 ## Publish on GitHub Pages
 
-Settings → Pages → Build and deployment → Source "Deploy from a branch" → branch `main`, folder `/ (root)`. The site then serves
-`index.html` from the repository root. It needs only tracked files; trial-level data are never published.
+Settings → Pages → Build and deployment → Source "Deploy from a branch" → branch `main`, folder `/ (root)`. The site then serves the
+project page (`index.html`) at the root and the explorer at `explorer/`. It needs only tracked files; trial-level data are never
+published.
 
 ## Offline bundle (another computer, no web server)
 
@@ -55,7 +61,8 @@ Settings → Pages → Build and deployment → Source "Deploy from a branch" �
 python explorer/build.py --share       # explorer/dist/cbramod-labram-explorer/ and explorer/dist/cbramod-labram-explorer.zip
 ```
 
-Unzip anywhere and double-click `index.html`. No EEG data, model weights, Python or GPU needed. It contains the complete results of
+Unzip anywhere and double-click `index.html` (the project page) or `explorer/index.html` (the explorer); the bundle has the website's
+layout. No EEG data, model weights, Python or GPU needed. It contains the complete results of
 both splits; only the example-trial panels, which need single-trial EEG and outputs, are left out.
 
 ## Using it
@@ -80,6 +87,12 @@ both splits; only the example-trial panels, which need single-trial EEG and outp
     output-position patching.
 - **05 Findings.** The eight predeclared findings with their validation and test verdicts, one chart each, and what differs between
   the splits.
+- **GPT-2 reference** (last in the top bar, muted): GPT-2 small on indirect object identification (IOI), the setting and every
+  experiment it went through. The 120 prompt pairs (regenerated by `build.py` with the notebook's seeded generator, checked against its
+  printed example); zero ablation of all heads, all MLPs and the first MLP; patching of whole blocks, all 144 heads (clickable 12 × 12
+  grid), the residual stream at 13 depths × 14 tokens and pattern versus value for the three strongest heads; the notebook's three-way
+  table next to the EEG models. A reference, not a controlled comparison: one set of prompt pairs, so the split switch does not apply.
+  Mean ablation and causal tracing were not run on GPT-2. Pages 01, 04 and 05 link to it in one line at the bottom.
 - **Present** (top right): fullscreen, step by step through the current page. Keys: → / Space next, ← back, R restart, F fullscreen,
   Esc exit.
 - **Footer:** the two models and their encoders, all result files of both splits (searchable, downloadable), verification and
@@ -93,12 +106,14 @@ python explorer/verify_explorer.py            # local presentation build
 python explorer/verify_explorer.py --share    # the offline bundle
 ```
 
-Every file `index.html` references exists; every file of `results/` and `results_test/` (except `results/gpt2/`) is in the study
-index with its SHA-256 and is identical where the site reads it; 14,492 target conditions per split are recounted from the CSVs;
+Every file the explorer and the project page reference exists; the project page loads with every figure, links into the explorer
+and back, and the old addresses (explorer routes at the root, `project/`) redirect; every file of `results/` and `results_test/` (`results/gpt2/` as the GPT-2 reference) is
+in the study index with its SHA-256 and is identical where the site reads it; 14,492 target conditions per split are recounted from the CSVs;
 sampled trial-level outputs of both splits are bit-identical to the saved arrays and EEG to the LMDB. In the browser: every registered
 condition of both splits resolves to exactly its recorded row; every measured target is reachable through the selector or a section
 control and every selector setting is measured; rendered headline numbers equal the recorded values on validation, test and in the
-comparison; comparison rows equal both splits' tables; the findings, diagnostics and trial-level files are consistent; every
+comparison; comparison rows equal both splits' tables; the findings, diagnostics and trial-level files are consistent; the GPT-2
+tables have their recorded shape and agree with each other, and every number on the GPT-2 page equals its recorded value; every
 presenter step renders; the page opened from disk either works (script copies present) or says how to open it. Report:
 [`verification/VERIFICATION.md`](verification/VERIFICATION.md); screenshots of the GitHub Pages version in `verification/screenshots/pages/`.
 

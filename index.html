@@ -1,77 +1,636 @@
 <!doctype html>
 <!--
-  CBraMod × LaBraM research explorer: website entry point (served by GitHub Pages from the root of the main branch).
-
-  Every path below is relative to this file:
-    explorer/assets/css/   styles
-    explorer/assets/fonts/ type: Source Serif 4, Source Sans 3, Source Code Pro (SIL OFL 1.1), loaded by explorer/assets/css/fonts.css
-    explorer/assets/js/    website code (loaded in the order listed at the end of this file)
-    explorer/data/core.js  study index of both splits (conditions, targets, trials, list of result files), built by explorer/build.py
-    results/               recorded result tables, validation split
-    results_test/          recorded result tables, held-out test split, and the validation-versus-test comparison
-
-  Run locally: `python -m http.server 8000` in the repository folder, then open http://127.0.0.1:8000/
+  Project page (web poster) for "Do EEG Transformers Have Circuits?": the website's front page (repository root, served by GitHub
+  Pages), one self-contained file plus project/images/. The interactive explorer (demo) is explorer/index.html.
+  Every number on this page comes from the result files in this repository:
+    results/ (validation), results_test/ on the test-set-reproduction branch (test), results/gpt2/ (GPT-2).
+  The figures in project/images/ are copies of results/comparison/activation_patching/figures/ and results/gpt2/figures/.
+  Open locally: open index.html in a browser (no server needed). Old addresses still work: project/index.html redirects here, and
+  explorer links that used to point at the root (index.html#/zero, ...) are forwarded to explorer/index.html with their route.
+  Type: Source Serif 4 (text and headings), Source Sans 3 (labels, charts, tables) and Source Code Pro, from Google Fonts;
+  offline, the page falls back to Georgia and the system sans-serif.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>CBraMod × LaBraM · inside two EEG models</title>
-  <meta name="description" content="Interactive illustration of zero ablation, mean ablation, causal tracing and activation patching in two fine-tuned EEG foundation models, with the recorded results of the validation and held-out test splits.">
+  <title>Do EEG Transformers Have Circuits?</title>
+  <meta name="description" content="Causal interventions inside two EEG foundation models, CBraMod and LaBraM, with GPT-2 as a reference.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="explorer/assets/css/fonts.css">
-  <link rel="stylesheet" href="explorer/assets/css/explorer.css">
+  <script>/* the explorer used to live at the root: forward its routes (#/zero, #/patching?...) to explorer/index.html */
+    if (location.hash.indexOf('#/') === 0) location.replace('explorer/index.html' + location.search + location.hash);</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Source+Sans+3:wght@400..700&family=Source+Code+Pro:wght@400;500&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --surface-1: #ffffff;
+      --surface-2: #f5f7fa;
+      --surface-ink: #10151f;
+      --border: #e2e6ec;
+      --text-primary: #161a22;
+      --text-secondary: #5b6270;
+      --text-on-ink: #f2f4f8;
+      --accent: #1b64be;
+      --series-1: #257de0;  /* CBraMod */
+      --series-2: #f47230;  /* LaBraM */
+      --series-3: #00b894;  /* GPT-2 */
+      --grid: #e6e8ec;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 21, 31, 0.04), 0 6px 20px rgba(16, 21, 31, 0.06);
+      --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+      --sans: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+      --mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    body {
+      margin: 0;
+      background: var(--surface-1);
+      color: var(--text-primary);
+      font: 17px/1.62 var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Hero band ---------- */
+    .hero-band {
+      background:
+        radial-gradient(1200px 400px at 15% -10%, rgba(37, 125, 224, 0.10), transparent 60%),
+        radial-gradient(900px 380px at 90% 0%, rgba(244, 114, 48, 0.08), transparent 60%),
+        linear-gradient(180deg, #f7f9fc 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    header.hero { text-align: center; padding: 64px 0 34px; }
+    .eyebrow { display: inline-block; font-family: var(--sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 14px; }
+    header.hero h1 { font-size: 3.1rem; line-height: 1.08; margin: 0 0 12px; letter-spacing: -0.01em; font-weight: 600; }
+    header.hero .subtitle { font-size: 1.25rem; color: var(--text-secondary); margin: 0 auto 24px; max-width: 760px; }
+    .authors { font-size: 1.15rem; margin: 0 0 2px; font-weight: 500; }
+    .authors span { margin: 0 12px; white-space: nowrap; }
+    .affil { color: var(--text-secondary); margin: 0 0 2px; }
+    .venue { color: var(--text-secondary); font-size: 0.92rem; margin: 0 0 26px; }
+    .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .links a, .links span {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 999px;
+      background: var(--surface-ink); color: #fff; font-family: var(--sans); font-weight: 600; font-size: 0.93rem;
+    }
+    .links a:hover { text-decoration: none; background: #2b3342; }
+    .links span.soon { background: #fff; color: var(--text-secondary); border: 1px solid var(--border); }
+    .links svg { width: 17px; height: 17px; fill: currentColor; }
+
+    /* ---------- Sticky section nav ---------- */
+    nav.toc {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(160%) blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+    nav.toc a { color: var(--text-secondary); font-family: var(--sans); font-size: 0.93rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+    nav.toc a:hover { background: var(--surface-2); color: var(--text-primary); text-decoration: none; }
+
+    /* ---------- Stat strip ---------- */
+    .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 30px 0 0; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 14px; box-shadow: var(--shadow); }
+    .stat .big { font-size: 2.1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+    .stat .big small { font-size: 1rem; font-weight: 600; color: var(--text-secondary); letter-spacing: 0; }
+    .stat .lbl { font-family: var(--sans); font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4; margin-top: 6px; }
+    .stat .who { display: block; margin-bottom: 6px; font-family: var(--sans); }
+
+    /* Model chips: the colored dot carries identity, the name stays in text color */
+    .m { white-space: nowrap; font-weight: 600; }
+    .m::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+    .m.cb::before { background: var(--series-1); }
+    .m.lb::before { background: var(--series-2); }
+    .m.gp::before { background: var(--series-3); }
+
+    /* ---------- Sections ---------- */
+    section { margin-top: 64px; }
+    .kicker { display: block; font-family: var(--sans); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+    h2 { font-size: 1.85rem; line-height: 1.2; margin: 0 0 16px; letter-spacing: 0; font-weight: 600; }
+    h3 { font-size: 1.12rem; margin: 0 0 6px; font-weight: 600; }
+    p { margin: 0 0 14px; }
+    .lead { font-size: 1.13rem; }
+    .muted { color: var(--text-secondary); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---------- Teaser ---------- */
+    .teaser { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 30px 30px 22px; margin-top: 30px; }
+    .teaser h2 { text-align: center; }
+    .teaser .lead { text-align: center; max-width: 780px; margin: 0 auto 20px; }
+    .answer { display: inline-block; background: var(--surface-ink); color: var(--text-on-ink); padding: 1px 10px; border-radius: 6px; font-weight: 600; }
+
+    /* ---------- Chart ---------- */
+    .chart-wrap { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 8px; box-shadow: var(--shadow); }
+    .chart-title { font-weight: 600; margin: 0 0 2px; }
+    .chart-sub { color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 8px; }
+    svg.chart { width: 100%; height: auto; display: block; }
+    svg.chart text { font-family: var(--sans); fill: var(--text-primary); }
+    svg.chart .axis { fill: var(--text-secondary); font-size: 12px; }
+    svg.chart .panel-title { font-size: 14.5px; font-weight: 600; }
+    svg.chart .row-label { font-size: 13.5px; }
+    svg.chart .value { font-size: 13.5px; font-weight: 600; }
+    svg.chart .bar { transition: opacity 0.15s; }
+    svg.chart g.row:hover .bar { opacity: 0.8; }
+    details.table-view { margin: 6px 4px 6px; font-size: 0.9rem; color: var(--text-secondary); }
+    details.table-view summary { cursor: pointer; font-family: var(--sans); }
+    table { border-collapse: collapse; margin: 8px 0; font-family: var(--sans); font-size: 0.96rem; width: 100%; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: left; color: var(--text-primary); }
+    th { font-weight: 600; background: var(--surface-2); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 16px; }
+    .table-card table { margin: 0; }
+    .table-card tr:last-child td { border-bottom: 0; }
+
+    /* ---------- Cards ---------- */
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px; background: var(--surface-1); box-shadow: var(--shadow); }
+    .card p:last-child { margin-bottom: 0; }
+    .tag { display: inline-block; font-family: var(--sans); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
+    .method svg { display: block; width: 100%; height: 64px; margin: 2px 0 12px; }
+    .method p { font-size: 0.96rem; }
+    .method svg text { font-family: var(--sans); }
+    .method .q { display: block; font-weight: 600; margin-top: 6px; }
+
+    /* ---------- Findings ---------- */
+    .findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .finding { position: relative; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px 18px; background: #fff; box-shadow: var(--shadow); }
+    .finding .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+    .finding .idx { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-ink); color: #fff; font-family: var(--sans); font-weight: 700; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; transform: translateY(6px); }
+    .finding h3 { font-size: 1.1rem; margin: 0; }
+    .finding p { font-size: 0.97rem; margin: 0; }
+    .finding .key { display: inline-block; margin-top: 10px; font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+
+    /* ---------- Figures ---------- */
+    figure { margin: 26px 0 8px; }
+    figure .frame { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 10px; box-shadow: var(--shadow); }
+    figure img { width: 100%; height: auto; display: block; }
+    figcaption { font-size: 0.94rem; color: var(--text-secondary); margin-top: 10px; }
+    figcaption b { color: var(--text-primary); font-weight: 600; }
+
+    /* ---------- Take-home ---------- */
+    .takehome { background: var(--surface-ink); color: var(--text-on-ink); border-radius: 18px; padding: 30px 32px; }
+    .takehome .kicker { color: #8fb8f0; }
+    .takehome h2 { color: #fff; }
+    .takehome ul { margin: 0; padding-left: 20px; }
+    .takehome li { margin-bottom: 8px; font-size: 1.06rem; }
+    .takehome li:last-child { margin-bottom: 0; }
+
+    /* ---------- Citation and footer ---------- */
+    pre.bib {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; line-height: 1.5; margin: 0 0 18px;
+    }
+    ul.refs { padding-left: 20px; font-size: 0.93rem; }
+    ul.refs li { margin-bottom: 6px; }
+    footer { margin-top: 64px; padding: 22px 0 40px; border-top: 1px solid var(--border); font-family: var(--sans); font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      body { font-size: 16px; }
+      header.hero h1 { font-size: 2.2rem; }
+      .grid.two, .grid.four, .findings, .stats { grid-template-columns: 1fr; }
+      .teaser, .takehome { padding: 20px 16px; }
+    }
+    @media print {
+      nav.toc { display: none; }
+      .card, .finding, figure, .stat { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Top bar: title, the five chapters, results split, presentation mode -->
-  <header class="masthead">
-    <div class="mast-in">
-      <a class="brand" href="#/zero" title="start">CBraMod <span class="x">×</span> LaBraM</a>
-      <nav class="chapters" aria-label="chapters">
-        <a data-page="zero" href="#/zero"><b>01</b><span class="full">Zero ablation</span></a>
-        <a data-page="mean" href="#/mean"><b>02</b><span class="full">Mean ablation</span></a>
-        <a data-page="tracing" href="#/tracing"><b>03</b><span class="full">Causal tracing</span></a>
-        <a data-page="patching" href="#/patching"><b>04</b><span class="full">Activation patching</span></a>
-        <a data-page="findings" href="#/findings"><b>05</b><span class="full">Findings</span></a>
-      </nav>
-      <div class="mast-right">
-        <div class="ctl split-ctl" id="split-ctl"></div>
-        <button class="btn primary" id="present-btn" title="step through this page in fullscreen (arrow keys)">Present</button>
+<!-- ======================================================= Hero -->
+<div class="hero-band">
+  <div class="wrap">
+    <header class="hero">
+      <span class="eyebrow">EEG foundation models · Mechanistic interpretability</span>
+      <h1>Do EEG Transformers Have Circuits?</h1>
+      <p class="subtitle">Mechanistic interpretability of CBraMod and LaBraM, with GPT-2 as a reference</p>
+      <p class="authors"><span>Teoman Kaman</span><span>Andrew Blaze Pitta</span></p>
+      <p class="affil">Northeastern University</p>
+      <p class="venue">CS7150 course project, 2026</p>
+      <div class="links">
+        <span class="soon" title="The paper PDF will be linked here">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5z"/></svg>Paper (soon)
+        </span>
+        <a href="https://github.com/andrew2719/cbramod-head-interp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>Code
+        </a>
+        <a href="explorer/index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v5h-8zM3 13h8v8H3zm10-3h8v11h-8z"/></svg>Interactive explorer
+        </a>
+        <a href="https://github.com/andrew2719/cbramod-head-interp/tree/main/results">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v3H3zm0 6.5h18v3H3zM3 17h18v3H3z"/></svg>Result tables
+        </a>
+      </div>
+    </header>
+  </div>
+</div>
+
+<!-- ======================================================= Section nav -->
+<nav class="toc" aria-label="sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#why">Why</a>
+    <a href="#setup">Setup</a>
+    <a href="#methods">Methods</a>
+    <a href="#findings">Findings</a>
+    <a href="#figures">Figures</a>
+    <a href="#gpt2">GPT-2</a>
+    <a href="#takehome">Take-home</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#cite">Cite</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ===================================================== Key numbers -->
+  <div class="stats" id="overview">
+    <div class="stat"><span class="who m cb">CBraMod</span><div class="big num">97%</div><div class="lbl">of the class difference passes through its first FFN</div></div>
+    <div class="stat"><span class="who m cb">CBraMod</span><div class="big num">87%</div><div class="lbl">of its accuracy above chance is kept without any of its 96 heads</div></div>
+    <div class="stat"><span class="who m lb">LaBraM</span><div class="big num">60%</div><div class="lbl">of the class difference is carried by its heads, but only together</div></div>
+    <div class="stat"><span class="who m gp">vs GPT-2</span><div class="big num">9%<small> vs 33%</small></div><div class="lbl">strongest single head: EEG models at most 9%, GPT-2 33%</div></div>
+    <div class="stat"><span class="who muted" style="font-weight:600">Test split</span><div class="big num">27/27</div><div class="lbl">criteria met again on 20 new people</div></div>
+  </div>
+
+  <!-- ===================================================== Teaser -->
+  <div class="teaser">
+    <span class="kicker" style="text-align:center">The question</span>
+    <h2>Can we find a circuit inside an EEG model?</h2>
+    <p class="lead">
+      In language models, a small group of attention heads can explain how a task is solved. We used the same causal tools on
+      two EEG foundation models that read brain signals. <span class="answer">Neither has such a circuit.</span> In
+      <span class="m cb">CBraMod</span>, one feed-forward network (FFN) carries almost all the class information. In
+      <span class="m lb">LaBraM</span>, the attention heads matter, but only as a team.
+    </p>
+
+    <div class="chart-wrap" role="figure" aria-labelledby="teaser-title">
+      <p class="chart-title" id="teaser-title">How much of the class difference one part carries</p>
+      <p class="chart-sub">Activation patching, share of the clean output gap that moves when we swap in this one part (0% = nothing, 100% = everything). EEG: validation split.</p>
+      <svg class="chart" viewBox="0 0 900 236" aria-hidden="true">
+        <!-- Panel A: strongest single head. Plot area x 110..400 (290 px = 100%). -->
+        <text class="panel-title" x="110" y="20">Strongest single attention head</text>
+        <g stroke="var(--grid)" stroke-width="1">
+          <line x1="110" y1="34" x2="110" y2="196"/><line x1="255" y1="34" x2="255" y2="196"/><line x1="400" y1="34" x2="400" y2="196"/>
+        </g>
+        <text class="axis" x="110" y="214" text-anchor="middle">0%</text>
+        <text class="axis" x="255" y="214" text-anchor="middle">50%</text>
+        <text class="axis" x="400" y="214" text-anchor="middle">100%</text>
+
+        <g class="row"><title>CBraMod, strongest single head (L01-T-H03): 2.0%</title>
+          <text class="row-label" x="100" y="65" text-anchor="end">CBraMod</text>
+          <path class="bar" fill="var(--series-1)" d="M110 50 h1.8 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-1.8 z"/>
+          <text class="value" x="124" y="65">2.0%</text>
+        </g>
+        <g class="row"><title>LaBraM, strongest single head (L05-H10): 8.6%</title>
+          <text class="row-label" x="100" y="117" text-anchor="end">LaBraM</text>
+          <path class="bar" fill="var(--series-2)" d="M110 102 h20.9 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-20.9 z"/>
+          <text class="value" x="143" y="117">8.6%</text>
+        </g>
+        <g class="row"><title>GPT-2 small, strongest single head (L5H5): 33.4%</title>
+          <text class="row-label" x="100" y="169" text-anchor="end">GPT-2</text>
+          <path class="bar" fill="var(--series-3)" d="M110 154 h92.9 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-92.9 z"/>
+          <text class="value" x="215" y="169">33.4%</text>
+        </g>
+
+        <!-- Panel B: first FFN / first MLP. Plot area x 560..850 (290 px = 100%). -->
+        <text class="panel-title" x="560" y="20">First FFN (first MLP in GPT-2)</text>
+        <g stroke="var(--grid)" stroke-width="1">
+          <line x1="560" y1="34" x2="560" y2="196"/><line x1="705" y1="34" x2="705" y2="196"/><line x1="850" y1="34" x2="850" y2="196"/>
+        </g>
+        <text class="axis" x="560" y="214" text-anchor="middle">0%</text>
+        <text class="axis" x="705" y="214" text-anchor="middle">50%</text>
+        <text class="axis" x="850" y="214" text-anchor="middle">100%</text>
+
+        <g class="row"><title>CBraMod, first FFN: 96.7%</title>
+          <text class="row-label" x="550" y="65" text-anchor="end">CBraMod</text>
+          <path class="bar" fill="var(--series-1)" d="M560 50 h276.4 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-276.4 z"/>
+          <text class="value" x="848" y="65">96.7%</text>
+        </g>
+        <g class="row"><title>LaBraM, first FFN: 6.7%</title>
+          <text class="row-label" x="550" y="117" text-anchor="end">LaBraM</text>
+          <path class="bar" fill="var(--series-2)" d="M560 102 h15.4 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-15.4 z"/>
+          <text class="value" x="588" y="117">6.7%</text>
+        </g>
+        <g class="row"><title>GPT-2 small, first MLP: 92.1%</title>
+          <text class="row-label" x="550" y="169" text-anchor="end">GPT-2</text>
+          <path class="bar" fill="var(--series-3)" d="M560 154 h263.1 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-263.1 z"/>
+          <text class="value" x="835" y="169">92.1%</text>
+        </g>
+      </svg>
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <table>
+          <thead><tr><th>Part swapped in</th><th class="num">CBraMod</th><th class="num">LaBraM</th><th class="num">GPT-2 small</th></tr></thead>
+          <tbody>
+            <tr><td>Strongest single head</td><td class="num">2.0% (L01-T-H03)</td><td class="num">8.6% (L05-H10)</td><td class="num">33.4% (L5H5)</td></tr>
+            <tr><td>First FFN / first MLP</td><td class="num">96.7%</td><td class="num">6.7%</td><td class="num">92.1%</td></tr>
+          </tbody>
+        </table>
+        GPT-2 is a reference, not a controlled comparison: it does a different task (indirect object identification) and has no same-class control.
+      </details>
+    </div>
+  </div>
+
+  <!-- ===================================================== Why -->
+  <section id="why">
+    <span class="kicker">01 · Motivation</span>
+    <h2>Why look inside?</h2>
+    <div class="grid two">
+      <p>
+        EEG foundation models such as CBraMod and LaBraM are introduced and compared by their scores on downstream tasks. A score
+        does not show how a model makes its decision. Two models with the same accuracy can use very different parts of the
+        network and of the brain signal. In real applications, it matters what a decision depends on.
+      </p>
+      <p>
+        Mechanistic interpretability gives causal tools for this question: change one part inside the model and watch what
+        happens to the output. In language models, these tools found <i>circuits</i>, small groups of parts that solve a task,
+        such as the attention heads that solve indirect object identification in GPT-2. We ask whether EEG transformers have
+        circuits too.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================== Setup -->
+  <section id="setup">
+    <span class="kicker">02 · Setup</span>
+    <h2>Data and models</h2>
+    <div class="grid two">
+      <div class="card">
+        <span class="tag">Data</span>
+        <h3>PhysioNet motor imagery</h3>
+        <p>
+          People imagine moving the left fist, the right fist, both fists or both feet. Each trial is 4 seconds of EEG from 64
+          electrodes. We split by person: 70 people for training, 19 for validation and 20 for testing. Chance level is 25%.
+        </p>
+      </div>
+      <div class="card">
+        <span class="tag">Models</span>
+        <h3>Two 12-layer EEG transformers</h3>
+        <p>
+          <span class="m cb">CBraMod</span> splits attention into spatial heads (across electrodes) and temporal heads (across
+          seconds): 96 heads. <span class="m lb">LaBraM-Base</span> lets every patch attend to every other patch: 120 heads. Both
+          are fine-tuned from their published weights with the same data, classifier and training recipe.
+        </p>
       </div>
     </div>
-  </header>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Balanced accuracy</th><th class="num"><span class="m cb">CBraMod</span></th><th class="num"><span class="m lb">LaBraM-Base</span></th></tr></thead>
+        <tbody>
+          <tr><td>Validation (19 people)</td><td class="num">58.2%</td><td class="num">59.3%</td></tr>
+          <tr><td>Test (20 new people)</td><td class="num">63.1%</td><td class="num">62.2%</td></tr>
+          <tr><td class="muted">Reported in the CBraMod paper</td><td class="num muted">64.2%</td><td class="num muted">61.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:0.92rem; margin-top:10px">The two models are within about one percentage point of each other, and close to the best published results on this benchmark.</p>
+  </section>
 
-  <!-- The current chapter is drawn here (routes: #/zero, #/mean, #/tracing, #/patching, #/findings; ?split=test|comparison) -->
-  <main id="page" tabindex="-1"><p class="muted" style="padding:40px 0">Loading the recorded results…</p></main>
+  <!-- ===================================================== Methods -->
+  <section id="methods">
+    <span class="kicker">03 · Methods</span>
+    <h2>How we looked inside</h2>
+    <p>We use four interventions. Each one changes a part of the model while it runs; the weights are never changed.</p>
+    <div class="grid four">
+      <div class="card method">
+        <svg viewBox="0 0 200 64" aria-hidden="true">
+          <g fill="none" stroke="#9aa3b2" stroke-width="2"><rect x="8" y="16" width="44" height="32" rx="6"/><rect x="148" y="16" width="44" height="32" rx="6"/></g>
+          <path d="M54 32h22M124 32h22" stroke="#9aa3b2" stroke-width="2"/>
+          <rect x="78" y="12" width="44" height="40" rx="7" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/>
+          <text x="100" y="39" text-anchor="middle" font-size="20" font-weight="800" fill="var(--accent)">0</text>
+        </svg>
+        <span class="tag">1 · Zero ablation</span>
+        <p>Set the output of a part to zero.<span class="q">Does the model need this part?</span></p>
+      </div>
+      <div class="card method">
+        <svg viewBox="0 0 200 64" aria-hidden="true">
+          <g fill="none" stroke="#9aa3b2" stroke-width="2"><rect x="8" y="16" width="44" height="32" rx="6"/><rect x="148" y="16" width="44" height="32" rx="6"/></g>
+          <path d="M54 32h22M124 32h22" stroke="#9aa3b2" stroke-width="2"/>
+          <rect x="78" y="12" width="44" height="40" rx="7" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/>
+          <text x="100" y="39" text-anchor="middle" font-size="17" font-weight="800" fill="var(--accent)">avg</text>
+        </svg>
+        <span class="tag">2 · Mean ablation</span>
+        <p>Replace the output with its average over the training set.<span class="q">A gentler way to remove a part.</span></p>
+      </div>
+      <div class="card method">
+        <svg viewBox="0 0 200 64" aria-hidden="true">
+          <path d="M6 44c6-10 10 10 16 0s10 10 16 0 10 10 16 0" fill="none" stroke="#9aa3b2" stroke-width="2"/>
+          <rect x="62" y="30" width="40" height="28" rx="6" fill="none" stroke="#9aa3b2" stroke-width="2"/>
+          <rect x="120" y="30" width="40" height="28" rx="6" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/>
+          <rect x="120" y="2" width="40" height="18" rx="5" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M140 20v8" stroke="var(--accent)" stroke-width="2.5"/><path d="M135 24l5 5 5-5" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <path d="M104 44h14M162 44h14" stroke="#9aa3b2" stroke-width="2"/><circle cx="186" cy="44" r="7" fill="var(--accent)"/>
+        </svg>
+        <span class="tag">3 · Causal tracing</span>
+        <p>Add noise to the input, then restore one part from the clean run.<span class="q">Which parts bring the answer back?</span></p>
+      </div>
+      <div class="card method">
+        <svg viewBox="0 0 200 64" aria-hidden="true">
+          <text x="4" y="17" font-size="11" fill="#5b6270">right fist</text>
+          <text x="4" y="55" font-size="11" fill="#5b6270">left fist</text>
+          <g fill="none" stroke="#9aa3b2" stroke-width="2"><rect x="62" y="4" width="34" height="20" rx="5"/><rect x="104" y="4" width="34" height="20" rx="5" stroke="var(--accent)" stroke-dasharray="4 3"/><rect x="146" y="4" width="34" height="20" rx="5"/>
+          <rect x="62" y="40" width="34" height="20" rx="5"/><rect x="146" y="40" width="34" height="20" rx="5"/></g>
+          <rect x="104" y="40" width="34" height="20" rx="5" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/>
+          <path d="M121 25v12" stroke="var(--accent)" stroke-width="2.5"/><path d="M116 32l5 5 5-5" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+        </svg>
+        <span class="tag">4 · Activation patching</span>
+        <p>Run a left fist trial, but swap in one part's output from a right fist trial of the same person.<span class="q">Does the answer move with it?</span></p>
+      </div>
+    </div>
+    <p style="margin-top:16px">
+      We ran everything on the validation people, wrote down eight findings with their criteria, and then repeated the full
+      suite unchanged on the 20 test people.
+    </p>
+  </section>
 
-  <!-- Footer: secondary views (open in the side panel) -->
-  <footer class="site-foot">
-    <button class="linkbtn" data-drawer="intro">The two models and their encoders</button>
-    <button class="linkbtn" data-drawer="library">All result files</button>
-    <button class="linkbtn" data-drawer="verify">Verification and definitions</button>
-    <span id="build-flag"></span>
-    <span>Recorded results of completed experiments (validation and held-out test splits); nothing is computed live.</span>
+  <!-- ===================================================== Findings -->
+  <section id="findings">
+    <span class="kicker">04 · Results</span>
+    <h2>What did we find?</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="head"><span class="idx">1</span><h3>Both models need their FFNs more than their attention heads.</h3></div>
+        <p>
+          Removing all FFNs costs <span class="num">26.1</span> (CBraMod) and <span class="num">35.1</span>
+          (LaBraM) points of balanced accuracy. Removing all heads costs <span class="num">4.3</span> and
+          <span class="num">13.4</span> points.
+        </p>
+      </div>
+      <div class="finding">
+        <div class="head"><span class="idx">2</span><h3>CBraMod sends almost everything through its first FFN.</h3></div>
+        <p>
+          Swapping in only this one part carries <span class="num">97%</span> of the class difference (LaBraM:
+          <span class="num">7%</span>). Without any of its 96 heads, CBraMod still keeps <span class="num">87%</span> of its
+          accuracy above chance (<span class="num">91%</span> on test), even though criss-cross attention is its main design
+          idea. The heads are not useless: removing all of them still causes a small but significant loss.
+        </p>
+      </div>
+      <div class="finding">
+        <div class="head"><span class="idx">3</span><h3>LaBraM's heads work as a team.</h3></div>
+        <p>
+          All heads together carry <span class="num">60%</span> of the class difference (CBraMod: <span class="num">12%</span>).
+          Removing all heads costs <span class="num">3.7</span> points more than removing the two halves separately and adding the
+          losses, so their effect is more than a sum of small parts.
+        </p>
+      </div>
+      <div class="finding">
+        <div class="head"><span class="idx">4</span><h3>No single head matters much.</h3></div>
+        <p>
+          The strongest single head carries <span class="num">2.0%</span> of the class difference in CBraMod and
+          <span class="num">8.6%</span> in LaBraM. The most important EEG heads matter because of what they pass on, not where
+          they look.
+        </p>
+      </div>
+      <div class="finding">
+        <div class="head"><span class="idx">5</span><h3>The first second of the trial carries the class difference.</h3></div>
+        <p>
+          Swapping in only the first second carries more than <span class="num">83%</span> of the class difference at every
+          layer, in both models and on both splits.
+        </p>
+      </div>
+      <div class="finding">
+        <div class="head"><span class="idx">6</span><h3>It holds on new people.</h3></div>
+        <p>
+          All eight findings reproduce on the 20 held-out test people (<span class="num">27</span> of <span class="num">27</span>
+          criteria), with the same checkpoints and settings.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== Figures -->
+  <section id="figures">
+    <span class="kicker">05 · Figures</span>
+    <h2>Where the class information lives</h2>
+    <figure>
+      <div class="frame"><img src="project/images/patching_network.png" alt="Bar charts of activation patching for network-wide targets in CBraMod and LaBraM-Base." loading="lazy"></div>
+      <figcaption>
+        <b>Figure 1. Network-wide patching.</b> In CBraMod, all 96 heads together carry only 12% of the class difference, while
+        all 12 FFNs carry 100%. In LaBraM-Base, all heads carry 60% and all FFNs 88%. Hatched bars subtract a control swap from a
+        trial of the same class.
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="project/images/patching_layers.png" alt="Line charts of activation patching per layer for heads, FFN and both, in CBraMod and LaBraM-Base." loading="lazy"></div>
+      <figcaption>
+        <b>Figure 2. Layer by layer.</b> CBraMod's first FFN (L01) carries almost the whole class difference; every other part
+        carries little. In LaBraM-Base, the effect is spread over several layers and over heads and FFNs.
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="project/images/patching_residual.png" alt="Heatmaps of residual stream patching by electrode, by second and by depth, for both models." loading="lazy"></div>
+      <figcaption>
+        <b>Figure 3. Electrodes and time.</b> Swapping in a single electrode moves the output by only a few percent; the strongest
+        are frontal and temporal (Fpz, Fp2, T10). Swapping in the first second moves it by more than 83% at every depth. These
+        are positions inside the model; they do not tell us which brain sources produce the signal.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================================================== GPT-2 -->
+  <section id="gpt2">
+    <span class="kicker">06 · Reference</span>
+    <h2>A language model for comparison: GPT-2</h2>
+    <div class="grid two">
+      <p>
+        To check that our tools can find a circuit when one exists, we ran the same patching on <span class="m gp">GPT-2</span>
+        small. In indirect object identification, the model reads <i>"When Mary and John went to the store, John gave a drink
+        to"</i> and should answer <i>"Mary"</i>. If only the repeated name changes, the right answer becomes <i>"John"</i>, just
+        like our left fist and right fist trials.
+      </p>
+      <p>
+        Here the picture is very different. Removing all heads drops accuracy from 100% to chance (50%). A few single heads
+        carry a large share of the answer (L5H5 33%, L8H10 32%, L8H6 29%), and the strongest one works through <i>where it
+        looks</i>. The EEG models show none of this.
+      </p>
+    </div>
+    <figure>
+      <div class="frame"><img src="project/images/gpt2_heads.png" alt="Heatmap of activation patching for all 144 heads of GPT-2 small." loading="lazy"></div>
+      <figcaption>
+        <b>Figure 4. GPT-2 heads.</b> A handful of heads carry large effects, and some push the other way (L10H7, negative).
+        Compare this with the EEG models, where no head carries more than 9%.
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="project/images/gpt2_pattern_value.png" alt="Bar charts of full, pattern-only and value-only patching for three GPT-2 heads." loading="lazy"></div>
+      <figcaption>
+        <b>Figure 5. Where a head looks vs what it passes on.</b> L5H5 works entirely through its attention pattern; L8H10 and
+        L8H6 work through their values. The selected EEG heads all work through their values.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================================================== Take-home -->
+  <section id="takehome">
+    <div class="takehome">
+      <span class="kicker">07 · Take-home message</span>
+      <h2>Similar accuracy can hide different mechanisms</h2>
+      <ul>
+        <li>Neither EEG model has a sparse circuit of attention heads like the one in GPT-2.</li>
+        <li>Both depend more on their FFNs than on their heads, but in different ways: CBraMod relies on its first FFN, while LaBraM also relies strongly on its heads as a group.</li>
+        <li>Accuracy alone is therefore not enough to compare EEG models.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================== Limitations -->
+  <section id="limitations">
+    <span class="kicker">08 · Limitations</span>
+    <h2>What we cannot claim</h2>
+    <div class="grid two">
+      <p>
+        We show <i>where</i> each model's decision depends, not <i>why</i>. The models differ in architecture and pretraining, so
+        we cannot credit the differences to criss-cross attention alone. We study one checkpoint per model, and LaBraM's
+        pretraining data include this dataset.
+      </p>
+      <p>
+        We remove parts only after training, so we cannot say whether CBraMod would be as accurate if trained without its heads.
+        The shared classifier is seven to eight times larger than either encoder, and GPT-2 is a reference, not a controlled
+        comparison.
+      </p>
+    </div>
+    <p class="muted">
+      Possible next steps: repeat the study on other EEG tasks such as sleep staging or seizure detection, fine-tune with a small
+      averaging classifier, and fine-tune without attention layers.
+    </p>
+  </section>
+
+  <!-- ===================================================== Cite -->
+  <section id="cite">
+    <span class="kicker">09 · Citation</span>
+    <h2>How to cite</h2>
+<pre class="bib">@misc{kaman2026eegcircuits,
+  title  = {Do {EEG} Transformers Have Circuits? Mechanistic Interpretability
+            of {CBraMod} and {LaBraM} with a {GPT-2} Reference},
+  author = {Kaman, Teoman and Pitta, Andrew Blaze},
+  year   = {2026},
+  note   = {CS7150 course project, Northeastern University}
+}</pre>
+    <h3>References</h3>
+    <ul class="refs">
+      <li>Jiquan Wang et al. <i>CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding.</i> ICLR 2025.</li>
+      <li>Wei-Bang Jiang, Li-Ming Zhao, Bao-Liang Lu. <i>Large Brain Model for Learning Generic Representations with Tremendous EEG Data in BCI.</i> ICLR 2024.</li>
+      <li>Kevin Meng, David Bau, Alex Andonian, Yonatan Belinkov. <i>Locating and Editing Factual Associations in GPT.</i> NeurIPS 2022.</li>
+      <li>Kevin Wang et al. <i>Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 Small.</i> ICLR 2023.</li>
+      <li>Fred Zhang, Neel Nanda. <i>Towards Best Practices of Activation Patching in Language Models: Metrics and Methods.</i> ICLR 2024.</li>
+    </ul>
+  </section>
+
+  <footer>
+    All numbers on this page come from the result files in the repository. EEG data: PhysioNet EEG Motor Movement/Imagery Dataset.
   </footer>
 
-  <!-- Overlays: side panel and tooltip -->
-  <aside id="drawer" hidden aria-label="details"></aside>
-  <div id="tooltip" role="tooltip" hidden></div>
-  <noscript><p style="padding:40px">This website needs JavaScript.</p></noscript>
-
-  <!-- Website code -->
-  <script src="explorer/assets/js/core.js"></script>          <!-- data access (both splits), tables, formatting, routing -->
-  <script src="explorer/assets/js/charts.js"></script>        <!-- small chart forms -->
-  <script src="explorer/assets/js/page_common.js"></script>   <!-- shared controls -->
-  <script src="explorer/assets/js/arch.js"></script>          <!-- architecture diagrams, encoders, component selector -->
-  <script src="explorer/assets/js/store.js"></script>         <!-- recorded rows of every condition, both splits -->
-  <script src="explorer/assets/js/pages.js"></script>         <!-- pages 01-04 and their result panels -->
-  <script src="explorer/assets/js/sections.js"></script>      <!-- method-specific sections and illustrations -->
-  <script src="explorer/assets/js/findings.js"></script>      <!-- page 05: findings F1-F8 -->
-  <script src="explorer/assets/js/drawers.js"></script>       <!-- footer views -->
-  <script src="explorer/assets/js/present.js"></script>       <!-- presentation mode -->
-  <script src="explorer/assets/js/verify.js"></script>        <!-- in-browser checks (Verification view) -->
-  <script src="explorer/assets/js/app.js"></script>           <!-- start-up and routing -->
+</main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""Data builder of the CBraMod x LaBraM research explorer (the website is index.html at the repository root).
+"""Data builder of the CBraMod x LaBraM research explorer (explorer/index.html; the project website is index.html at the root).
 
     python explorer/build.py            # study index + offline copies of results/ and results_test/ + local trial-level data (if present)
     python explorer/build.py --share    # also writes the offline, aggregate-only bundle explorer/dist/ (+ .zip)
@@ -6,16 +6,17 @@
 Everything the website shows comes from files written by the completed studies: the Git-tracked results/ (validation split) and
 results_test/ (held-out test split, plus results_test/validation_vs_test/) trees, which hold the aggregate tables and the source of
 every statistic, and, for the local presentation build only, the raw arrays kept outside Git (EEG from the LMDB, saved logits,
-stored training means). Nothing is recomputed or rerun; no model or GPU is used. The GPT-2 reference (results/gpt2/) stays in the
-repository and on its own branch but is not part of this website.
+stored training means). Nothing is recomputed or rerun; no model or GPU is used. The GPT-2 language-model reference
+(results/gpt2/, notebooks/gpt2/) is indexed too and shown on its own page; its 120 IOI prompt pairs are regenerated here with the
+notebook's seeded generator and checked against the example the notebook printed (no model is run).
 
 Outputs:
   explorer/data/core.js          study index (both splits: registry, trials, baselines, noise, configs; catalog); deterministic,
                                  committed: GitHub Pages needs it
   explorer/data/files/, raw/     copies of results/ and results_test/ as script files, for pages opened from disk (file://); not in Git
   explorer/local/                trial-level example data of both splits (private); not in Git
-  explorer/dist/                 offline bundle and zip; not in Git
-Over HTTP (GitHub Pages, python -m http.server) the website reads the tables directly from results/ and results_test/.
+  explorer/dist/                 offline bundle and zip (the project page, project/images/ and the explorer); not in Git
+Over HTTP (GitHub Pages, python -m http.server) the explorer reads the tables directly from ../results/ and ../results_test/.
 """
 import argparse
 import base64
@@ -39,7 +40,7 @@ ROOT = HERE.parent
 DATA, LOCAL, DIST = HERE / 'data', HERE / 'local', HERE / 'dist'
 SPLITS = {'validation': 'results', 'test': 'results_test'}          # split -> Git-tracked export folder (repository root)
 SPLIT_FOLDER = {'validation': 'validation', 'test': 'test'}         # split -> local study sub-folder
-EXCLUDED = ('results/gpt2/',)                                         # kept in the repository (and branch gpt2-website), not on this website
+GPT2 = 'results/gpt2/'                                                # GPT-2 reference: catalog split 'reference', its own page
 MODELS = {'cbramod': 'CBraMod', 'labram': 'LaBraM-Base'}
 CLASSES = ['left_fist', 'right_fist', 'both_fists', 'both_feet']
 STUDY = {'cbramod': ROOT / 'CBraMod-MI' / 'results', 'labram': ROOT / 'LaBraM-MI' / 'results'}
@@ -47,6 +48,12 @@ LMDB_DIR = ROOT / 'CBraMod-MI' / 'data' / 'physionet_mi' / 'processed_average'
 UPSTREAM = {'cbramod': ROOT.parent / 'CBraMod', 'labram': ROOT.parent / 'LaBraM'}
 EXPECTED = {'cbramod': 7054, 'labram_original': 7022, 'labram_supplement': 416, 'total': 14492}   # same for both splits
 EXPECTED_TRIALS = {'validation': (1734, 19), 'test': (1803, 20)}
+# GPT-2 small on IOI (notebooks/gpt2/01_gpt2_ioi_comparison.ipynb): the notebook's names, sentence frames, token positions and seed
+GPT2_NOTEBOOK = ROOT / 'notebooks' / 'gpt2' / '01_gpt2_ioi_comparison.ipynb'
+GPT2_NAMES = ['Mary', 'John', 'Sarah', 'James', 'Emily', 'David', 'Anna', 'Paul', 'Lisa', 'Mark', 'Laura', 'Peter', 'Emma', 'Luke', 'Rachel', 'Adam',
+              'Grace', 'Alex', 'Claire', 'Ryan', 'Julia', 'Eric', 'Hannah', 'Brian']
+GPT2_TEMPLATES = [('store', 'drink'), ('park', 'ball'), ('office', 'book'), ('cafe', 'letter')]
+GPT2_POS_LABELS = ['When', '[N1]', 'and', '[N2]', 'went', 'to', 'the', '[PLACE]', ',', '[S2]', 'gave', 'a', '[OBJ]', 'to']
 LOG = []
 
 
@@ -110,6 +117,7 @@ def study_dirs(split):
 
 # ---- 1. catalog and mirrored files ------------------------------------------------------------------------------------------
 DESCRIPTIONS = [  # (pattern on the repository-relative path, description); first match wins
+    (r'^results/gpt2/', 'GPT-2 small language-model reference (IOI task, notebooks/gpt2; not EEG)'),
     (r'^results_test/validation_vs_test/', 'validation versus held-out test: every condition, agreement, findings F1-F8, checks'),
     (r'input_diagnostics/', 'earlier CBraMod input diagnostics (notebook 07): training-mean replacement of raw-input and embedding positions'),
     (r'head_group_supplement/', 'LaBraM-Base head-group supplement (groups A = heads 1-5, B = heads 6-10)'),
@@ -132,10 +140,15 @@ FILE_ROLES = {'summary.csv': 'one row per condition (all metrics, CIs, p, q)', '
               'subject_pairs.csv': 'per-subject pair counts and gap sums', 'pair_manifest.csv': 'every base / source / control pair', 'nonadditivity.csv': 'observed minus sum of parts (descriptive)',
               'paired_contrasts.csv': 'predefined paired contrasts', 'class_recovery.csv': 'recovery per true class', 'controls.csv': 'positive controls', 'pilot.csv': 'pilot run',
               'cue_ablation_summary.csv': 'one row per masked input / embedding position set (BA drops, CIs)', 'conditions.csv.gz': 'every condition on both splits (gzip)',
-              'findings.csv': 'predeclared findings F1-F8 on both splits', 'agreement.csv': 'agreement per model / method / family'}
+              'findings.csv': 'predeclared findings F1-F8 on both splits', 'agreement.csv': 'agreement per model / method / family',
+              'heads.csv': 'Exp 1: patching each of the 144 single heads', 'blocks.csv': 'Exp 2A: patching the 12 attention blocks and 12 MLPs',
+              'subsystems.csv': 'Exp 2B: zero ablation (IOI accuracy, mean logit gap)', 'resid_pos.csv': 'Exp 3: residual stream, 13 depths x 14 token positions',
+              'deep.csv': 'Exp 4: top-3 heads, whole head / pattern only / value only', 'comparison_three_way.csv': 'CBraMod vs LaBraM-Base vs GPT-2 summary table'}
 
 
 def split_of(rel):
+    if rel.startswith(GPT2):
+        return 'reference'
     if rel.startswith('results_test/validation_vs_test/'):
         return 'comparison'
     return 'test' if rel.startswith('results_test/') else 'validation'
@@ -150,9 +163,7 @@ def describe(rel):
 def catalog_paths():
     for base in SPLITS.values():
         for path in sorted(p for p in (ROOT / base).rglob('*') if p.is_file() and '__pycache__' not in p.parts):
-            rel = path.relative_to(ROOT).as_posix()
-            if not rel.startswith(EXCLUDED):
-                yield rel, path
+            yield path.relative_to(ROOT).as_posix(), path
 
 
 def build_catalog():
@@ -160,8 +171,8 @@ def build_catalog():
     for rel, path in catalog_paths():
         inner = rel.split('/', 1)[1]
         entry = dict(path=rel, split=split_of(rel), bytes=path.stat().st_size, sha256=sha256(path), kind=path.suffix[1:], description=describe(rel),
-                     model='cbramod' if inner.startswith('cbramod/') else 'labram' if inner.startswith('labram/') else 'both',
-                     study=('input diagnostics' if 'input_diagnostics' in rel else 'head-group supplement' if 'head_group_supplement' in rel
+                     model='cbramod' if inner.startswith('cbramod/') else 'labram' if inner.startswith('labram/') else 'gpt2' if inner.startswith('gpt2/') else 'both',
+                     study=('GPT-2 reference' if rel.startswith(GPT2) else 'input diagnostics' if 'input_diagnostics' in rel else 'head-group supplement' if 'head_group_supplement' in rel
                             else 'comparison' if inner.startswith(('comparison/', 'validation_vs_test/')) else 'original' if inner.startswith(('cbramod/', 'labram/')) else 'index'))
         if rel.endswith('.csv.gz'):                                                # read in the browser with DecompressionStream; script copy = text
             text = gzip.decompress(path.read_bytes()).decode()
@@ -178,7 +189,7 @@ def build_catalog():
             (DATA / 'raw' / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, DATA / 'raw' / rel)
         entries.append(entry)
-    for s in ('validation', 'test', 'comparison'):
+    for s in ('validation', 'test', 'comparison', 'reference'):
         sel = [e for e in entries if e['split'] == s]
         log(f'catalog: {len(sel)} {s} files ({sum(e["bytes"] for e in sel) / 2**20:.1f} MiB)')
     return entries
@@ -315,6 +326,44 @@ def cross_split_checks(registries):
     return [dict(name=n, passed=bool(o), detail=d[0] if d else '') for n, o, *d in checks]
 
 
+def build_gpt2():
+    """GPT-2 reference metadata for its page: the architecture and calibration the notebook printed, and its 120 IOI prompt pairs,
+    regenerated with the notebook's generator (same names, sentence frames, seed and loop) and checked against the example pair the
+    notebook printed. The notebook kept every generated pair (all correct with a gap of at least 2 logits), in generation order.
+    No model is run; the results themselves are read by the page from results/gpt2/."""
+    import ast
+    import random
+    rng = random.Random(0)                                           # the notebook: SEED = 0; rng = random.Random(SEED)
+    pairs = []
+    for place, obj in GPT2_TEMPLATES:
+        used = set()
+        while len(used) < 30:
+            n1, n2 = rng.sample(GPT2_NAMES, 2)
+            if (n1, n2) not in used:
+                used.add((n1, n2))
+                pairs.append([n1, n2, place, obj])
+    cells = json.loads(GPT2_NOTEBOOK.read_text())['cells']
+    printed = '\n'.join(''.join(o.get('text', '')) for c in cells if c['cell_type'] == 'code' for o in c.get('outputs', []))
+    find = lambda pattern: re.search(pattern, printed)
+    n1, n2, place, obj = pairs[0]
+    example, example_src = find(r'Example base: (.+)').group(1).strip(), find(r'Example src : (.+)').group(1).strip()
+    kept = int(find(r'Kept (\d+) clean IOI pairs').group(1))
+    ok = (example == f'When {n1} and {n2} went to the {place}, {n1} gave a {obj} to' and example_src == f'When {n1} and {n2} went to the {place}, {n2} gave a {obj} to'
+          and kept == len(pairs) == len({tuple(p) for p in pairs}) == 120)
+    check = dict(name='120 IOI prompt pairs regenerated with the notebook generator (seed 0): first pair = the example the notebook printed, all distinct',
+                 passed=bool(ok), detail=example)
+    log(f'{"PASS" if ok else "FAIL"}  gpt2: {check["name"]} ({example!r})')
+    if not ok:
+        raise SystemExit('GPT-2 prompt pairs do not match the notebook; not writing them')
+    layers, heads, d_model, d_head = (int(find(r'(\d+) layers × (\d+) heads \(\d+\), d_model=(\d+), d_head=(\d+)').group(k)) for k in (1, 2, 3, 4))
+    return dict(model='openai-community/gpt2', revision=find(r'openai-community/gpt2@(\w+)').group(1), layers=layers, heads=heads, d_model=d_model,
+                d_head=d_head, task='indirect object identification (IOI; Wang et al., 2022), two candidate names: chance 50%', chance=0.5,
+                pos_labels=GPT2_POS_LABELS, changed_pos=9, pairs=pairs, kept=kept,
+                top3=ast.literal_eval(find(r'GPT-2 top 3 heads: (\[.*?\])').group(1)),
+                calibration=ast.literal_eval(find(r"(\{'copy nothing'.*?\})").group(1)),
+                notebook=GPT2_NOTEBOOK.relative_to(ROOT).as_posix(), checks=[check])
+
+
 ARCH = {
     'cbramod': dict(name='CBraMod', checkpoint='epoch 32', layers=12, d_model=200, d_ffn=800, tokens=256, cls=False, branches=['S', 'T'],
                     heads_per_branch=4, head_dim=25, heads_per_layer=8, layer_scale=False, norm='pre-norm (norm_first=True)',
@@ -353,11 +402,10 @@ def build_core(catalog, registries, cross):
     core = dict(
         # no build time or commit here: the file is committed (GitHub Pages) and must only change when the result folders change
         meta=dict(source='results/ (validation) and results_test/ (held-out test), Git-tracked aggregate tables; trial-level data only in the local build',
-                  upstream=dict(cbramod=git(UPSTREAM['cbramod'], 'rev-parse', '--short', 'HEAD') or 'b9e9610', labram=git(UPSTREAM['labram'], 'rev-parse', '--short', 'HEAD') or 'c431221'),
-                  excluded=list(EXCLUDED)),
+                  upstream=dict(cbramod=git(UPSTREAM['cbramod'], 'rev-parse', '--short', 'HEAD') or 'b9e9610', labram=git(UPSTREAM['labram'], 'rev-parse', '--short', 'HEAD') or 'c431221')),
         classes=CLASSES, class_short=['L fist', 'R fist', 'both fists', 'both feet'], electrodes=electrodes,
         targets=targets, directions=directions, selected_heads=selected, arch=ARCH, models=MODELS,
-        splits={s: split_core(s, registries[s]) for s in SPLITS}, cross_split_checks=cross, catalog=catalog,
+        splits={s: split_core(s, registries[s]) for s in SPLITS}, cross_split_checks=cross, catalog=catalog, gpt2=build_gpt2(),
     )
     write_payload(DATA / 'core.js', 'core', clean_json(core))
     log(f'core: {(DATA / "core.js").stat().st_size / 2**20:.2f} MiB')
@@ -491,20 +539,24 @@ def presets(split, meta):
                            pair=f'first {split} pair (pair_id order) of the residual subset with a matched same-class control donor (shared by both models)'))
 
 
-# ---- 5. offline bundle (same layout as the repository: index.html + explorer/assets + explorer/data) -------------------------
+# ---- 5. offline bundle (the website's layout: index.html + project/images + explorer/index.html, assets, data) ---------------
 def build_share(core):
     target = DIST / 'cbramod-labram-explorer'
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True)
-    shutil.copy2(ROOT / 'index.html', target / 'index.html')
+    shutil.copy2(ROOT / 'index.html', target / 'index.html')                     # project page (links to explorer/index.html)
+    shutil.copytree(ROOT / 'project' / 'images', target / 'project' / 'images')
+    (target / 'explorer').mkdir()
+    shutil.copy2(HERE / 'index.html', target / 'explorer' / 'index.html')         # the explorer
     shutil.copytree(HERE / 'assets', target / 'explorer' / 'assets')
     shutil.copytree(DATA, target / 'explorer' / 'data', ignore=shutil.ignore_patterns('build_report.*'))
     # this copy reads everything from the script files next to it (no result folders): mark it as the offline bundle
     write_payload(target / 'explorer' / 'data' / 'core.js', 'core', clean_json(dict(core, meta=dict(core['meta'], bundle='share'))))
     (target / 'README.txt').write_text(
         'CBraMod x LaBraM research explorer - shareable aggregate-only build\n\n'
-        'Open index.html in a web browser (double-click works; no internet, GPU, model weights or Python needed).\n'
+        'Open index.html in a web browser for the project page, or explorer/index.html for the interactive explorer (double-click\n'
+        'works; no GPU, model weights or Python needed; the project page loads its fonts from Google Fonts when online).\n'
         'Alternatively serve it locally:  python -m http.server 8000 --bind 127.0.0.1  and open http://127.0.0.1:8000/\n\n'
         'This bundle contains the complete recorded results for all trials of the validation and held-out test splits (aggregate\n'
         'tables from the Git-tracked results/ and results_test/ folders). Single-trial EEG and outputs are not included, so the\n'
@@ -543,7 +595,7 @@ def main():
             write_payload(LOCAL / 'meta.js', 'local:meta', dict(splits=sorted(local), eeg=LMDB_DIR.is_dir(), means=(LOCAL / 'means').is_dir()))
     if args.share:
         build_share(core)
-    checks = [c for s in SPLITS for c in registries[s]['checks']] + cross + [c for s in SPLITS for c in core['splits'][s]['checks']]
+    checks = [c for s in SPLITS for c in registries[s]['checks']] + cross + [c for s in SPLITS for c in core['splits'][s]['checks']] + core['gpt2']['checks']
     report = dict(built_utc=datetime.now(timezone.utc).isoformat(timespec='seconds'), repo_commit=git(ROOT, 'rev-parse', '--short', 'HEAD'),
                   log=LOG, checks=checks, totals={s: registries[s]['totals'] for s in SPLITS}, local=sorted(local))
     (DATA / 'build_report.json').write_text(json.dumps(report, indent=2))
