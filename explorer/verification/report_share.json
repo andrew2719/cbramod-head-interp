@@ -1,6 +1,6 @@
 {
   "build": "share",
-  "started_utc": "2026-12-10T00:16:06+00:00",
+  "started_utc": "2026-12-10T00:31:29+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -272,14 +272,19 @@
         "detail": "aggregate only"
       }
     ],
-    "seconds": "1.3",
+    "seconds": "1.2",
     "build": "aggregate"
   },
   "data_integrity": [
     {
-      "name": "every file referenced by index.html exists at its relative path (stylesheet + scripts)",
+      "name": "every file the explorer page (explorer/index.html) references exists at its relative path (stylesheets, scripts, the project website)",
       "passed": true,
-      "detail": "15 references"
+      "detail": "16 references"
+    },
+    {
+      "name": "every file the project website (index.html at the root) references exists (its figures in project/images/, the explorer)",
+      "passed": true,
+      "detail": "6 references"
     },
     {
       "name": "every file of results/ and results_test/ is in the study index with its SHA-256 and script / raw copies identical",
@@ -591,11 +596,38 @@
       "screenshot": "verification/screenshots/share/present_gpt2_last_projector.jpg"
     }
   ],
+  "site": [
+    {
+      "name": "the project website opens at the root (no redirect) and every figure on it loads",
+      "passed": true,
+      "detail": "Do EEG Transformers Have Circuits?; 5 figures"
+    },
+    {
+      "name": "its \"Interactive explorer\" link opens the explorer (explorer/index.html), which draws its first page",
+      "passed": true,
+      "detail": "/explorer/index.html#/zero?model=labram&target=ALL-HEADS \u00b7 Zero ablation"
+    },
+    {
+      "name": "the explorer links back to the project website",
+      "passed": true,
+      "detail": "/index.html"
+    },
+    {
+      "name": "an old explorer address at the root (/#/patching?model=cbramod&target=L01-FFN) redirects to the same route of the explorer",
+      "passed": true,
+      "detail": "\u2192 /explorer/index.html#/patching?model=cbramod&target=L01-FFN"
+    },
+    {
+      "name": "an old explorer address at the root (/index.html#/gpt2) redirects to the same route of the explorer",
+      "passed": true,
+      "detail": "\u2192 /explorer/index.html#/gpt2"
+    }
+  ],
   "file_url": {
     "name": "the page opened from disk renders from the script copies",
     "passed": true,
     "detail": "Findings, 10 charts"
   },
   "console": [],
-  "finished_utc": "2026-12-10T00:17:27+00:00"
+  "finished_utc": "2026-12-10T00:32:52+00:00"
 }

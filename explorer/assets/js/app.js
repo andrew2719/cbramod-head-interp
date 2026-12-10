@@ -63,7 +63,7 @@
       // opened from disk: browsers block reading files with fetch(), so the result tables must exist as script copies
       try { await EX.load('file:results/manifest.csv'); } catch (e) {
         stop('<b>Open this page through a web server.</b> A page opened from disk cannot read the result tables. In the repository folder run ' +
-          '<code>python -m http.server 8000</code> and open <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>, use the GitHub Pages site, ' +
+          '<code>python -m http.server 8000</code> and open <a href="http://127.0.0.1:8000/explorer/">http://127.0.0.1:8000/explorer/</a>, use the GitHub Pages site, ' +
           'or build the offline copies with <code>python explorer/build.py</code> (or the offline bundle with <code>--share</code>).');
         return;
       }

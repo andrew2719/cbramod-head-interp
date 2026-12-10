@@ -246,6 +246,7 @@ table.kv td { white-space: normal; word-break: break-word; }
 /* ---- footer, drawer, tooltip ------------------------------------------------------------------------------------------ */
 .site-foot { max-width: var(--maxw); margin: 0 auto; padding: 18px 32px 40px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13px; color: var(--ink3); border-top: 1px solid var(--rule); }
 .site-foot .linkbtn.on { color: var(--ink); text-decoration: none; font-weight: 600; }
+.site-foot a[data-home] { color: var(--slate-d); }
 #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); background: var(--bg); border-left: 1px solid var(--rule); z-index: 40; overflow: auto; padding: 0 26px 40px; box-shadow: -12px 0 30px rgba(52, 67, 75, .08); }
 .drawer-head { position: sticky; top: 0; background: var(--bg); display: flex; align-items: center; justify-content: space-between; padding: 16px 0 12px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; z-index: 2; }
 .drawer-head h2 { font-size: 18px; }

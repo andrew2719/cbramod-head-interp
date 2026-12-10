@@ -9,11 +9,15 @@ A quieter last page, **GPT-2 reference**, shows the GPT-2 small language-model r
 ## Layout
 
 ```text
-index.html                    the website (repository root, so GitHub Pages can serve the main branch directly)
+index.html                    the website's front page: the project page (web poster), at the repository root so GitHub Pages
+                              serves the main branch directly; it links to the explorer
+project/images/               the project page's figures; project/index.html only redirects the old address to the root
 .nojekyll                     tells GitHub Pages to serve the files unchanged
 results/                      recorded result tables, validation split (incl. cbramod/input_diagnostics/, exported by results/export_diagnostics.py)
 results_test/                 recorded result tables, held-out test split, and validation_vs_test/
 explorer/
+  index.html                  the explorer itself (<site>/explorer/); links back to the project page; root links of the old layout
+                              (index.html#/zero, ...) are forwarded here by the project page
   assets/css/explorer.css     styles (palette: off-white, charcoal, slate blue and sage heads, sand FFNs, terracotta interventions)
   assets/css/fonts.css        type: Source Serif 4 (headings, prose, headline numbers), Source Sans 3 (interface, labels, charts),
                               Source Code Pro; woff2 files in assets/fonts/ (SIL OFL 1.1, licenses alongside), no internet needed
@@ -31,14 +35,15 @@ explorer/
   dist/                       offline bundle and zip (generated, not in Git)
 ```
 
-Over HTTP (GitHub Pages or `python -m http.server`) the pages read the tables straight from `results/` and `results_test/`
-(`validation_vs_test/conditions.csv.gz` is decompressed in the browser). Opened from disk (file://), browsers do not allow that, so the
-pages use the script copies in `explorer/data/files/` (built by `build.py`, also inside the zip).
+Over HTTP (GitHub Pages or `python -m http.server`) the explorer reads the tables straight from `../results/` and `../results_test/`
+(`validation_vs_test/conditions.csv.gz` is decompressed in the browser). Opened from disk (file://), browsers do not allow that, so it
+uses the script copies in `explorer/data/files/` (built by `build.py`, also inside the zip). Paths in the code are relative to
+`explorer/index.html` (`EX.SITE`), and result paths to the repository root (`EX.REPO = '../'`).
 
 ## Run on this computer
 
 ```bash
-python -m http.server 8000 --bind 127.0.0.1          # in the repository folder; open http://127.0.0.1:8000/
+python -m http.server 8000 --bind 127.0.0.1          # in the repository folder; open http://127.0.0.1:8000/explorer/
 python explorer/build.py                             # optional (env ml): adds the example trials of both splits (from CBraMod-MI/, LaBraM-MI/)
 ```
 
@@ -46,8 +51,9 @@ After `results/` or `results_test/` changes, run `python explorer/build.py` and 
 
 ## Publish on GitHub Pages
 
-Settings → Pages → Build and deployment → Source "Deploy from a branch" → branch `main`, folder `/ (root)`. The site then serves
-`index.html` from the repository root. It needs only tracked files; trial-level data are never published.
+Settings → Pages → Build and deployment → Source "Deploy from a branch" → branch `main`, folder `/ (root)`. The site then serves the
+project page (`index.html`) at the root and the explorer at `explorer/`. It needs only tracked files; trial-level data are never
+published.
 
 ## Offline bundle (another computer, no web server)
 
@@ -55,7 +61,8 @@ Settings → Pages → Build and deployment → Source "Deploy from a branch" �
 python explorer/build.py --share       # explorer/dist/cbramod-labram-explorer/ and explorer/dist/cbramod-labram-explorer.zip
 ```
 
-Unzip anywhere and double-click `index.html`. No EEG data, model weights, Python or GPU needed. It contains the complete results of
+Unzip anywhere and double-click `index.html` (the project page) or `explorer/index.html` (the explorer); the bundle has the website's
+layout. No EEG data, model weights, Python or GPU needed. It contains the complete results of
 both splits; only the example-trial panels, which need single-trial EEG and outputs, are left out.
 
 ## Using it
@@ -99,7 +106,8 @@ python explorer/verify_explorer.py            # local presentation build
 python explorer/verify_explorer.py --share    # the offline bundle
 ```
 
-Every file `index.html` references exists; every file of `results/` and `results_test/` (`results/gpt2/` as the GPT-2 reference) is
+Every file the explorer and the project page reference exists; the project page loads with every figure, links into the explorer
+and back, and the old addresses (explorer routes at the root, `project/`) redirect; every file of `results/` and `results_test/` (`results/gpt2/` as the GPT-2 reference) is
 in the study index with its SHA-256 and is identical where the site reads it; 14,492 target conditions per split are recounted from the CSVs;
 sampled trial-level outputs of both splits are bit-identical to the saved arrays and EEG to the LMDB. In the browser: every registered
 condition of both splits resolves to exactly its recorded row; every measured target is reachable through the selector or a section

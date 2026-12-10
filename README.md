@@ -7,8 +7,11 @@ Zero ablation, mean ablation, causal tracing and activation patching of the fine
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
 The complete suite was then repeated once, unchanged, on the held-out test split: [Held-out test run](#held-out-test-run).
 
-**Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page illustrated
-website, plus a GPT-2 reference page. Pages 01–04 cover the four methods: pick a model and a component (single head, group, all heads, FFN or heads + FFN, per
+**Website** (GitHub Pages, from the repository root): the front page is the **project page** ([`index.html`](index.html), a web
+poster; figures in `project/images/`), which links to the **interactive research explorer** ([`explorer/index.html`](explorer/index.html),
+code in [`explorer/`](explorer/README.md)). Old addresses keep working: `project/` redirects to the front page, and explorer routes
+at the root (`#/zero`, ...) are forwarded to `explorer/index.html`. The explorer is a five-page illustrated website, plus a GPT-2
+reference page. Pages 01–04 cover the four methods: pick a model and a component (single head, group, all heads, FFN or heads + FFN, per
 layer or network-wide). The diagram then shows the aligned runs with the intervened components in terracotta, followed by the
 recorded results, plots and every statistic. The method-specific sections cover the CBraMod input diagnostics, depth-wise residual
 restoration, pair selection, residual-position, selected-head and output-position patching. Page 05 gives the predeclared findings
@@ -18,8 +21,9 @@ conditions of each split are reachable, and a fullscreen presenter steps through
 experiment it went through, next to the two EEG models.
 
 - **GitHub Pages:** the site is the repository root, so Settings → Pages → "Deploy from a branch" → `main`, folder `/ (root)` publishes
-  it as is (`.nojekyll` makes Pages serve the files unchanged).
-- **On this computer:** `python -m http.server 8000 --bind 127.0.0.1` in the repository folder, then open http://127.0.0.1:8000/.
+  it as is (`.nojekyll` makes Pages serve the files unchanged): the project page at `<site>/`, the explorer at `<site>/explorer/`.
+- **On this computer:** `python -m http.server 8000 --bind 127.0.0.1` in the repository folder, then open http://127.0.0.1:8000/
+  (project page) or http://127.0.0.1:8000/explorer/ (explorer).
 
 ```bash
 python explorer/build.py                  # after results/ or results_test/ changes: rebuilds explorer/data/core.js (tracked) + local-only extras
@@ -27,7 +31,8 @@ python explorer/build.py --share          # offline bundle for any computer: exp
 python explorer/verify_explorer.py --pages   # checks what GitHub Pages serves (also: no flag = local build, --share = bundle)
 ```
 
-The offline zip opens on any computer (double-click `index.html`) without the EEG data, model weights, Python or a GPU.
+The offline zip opens on any computer (double-click `index.html` for the project page, `explorer/index.html` for the explorer)
+without the EEG data, model weights, Python or a GPU.
 
 **Baseline: clean validation performance** ([baseline.csv](results/comparison/baseline.csv))
 

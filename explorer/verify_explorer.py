@@ -5,12 +5,15 @@
     python explorer/verify_explorer.py --share         # offline bundle (explorer/dist/cbramod-labram-explorer/)
     python explorer/verify_explorer.py --shots-only    # screenshots without the full condition sweep
 
-Serves the site with `python -m http.server` on 127.0.0.1, opens index.html in headless Firefox, runs the in-page checks
+Serves the site with `python -m http.server` on 127.0.0.1, opens the explorer (explorer/index.html) in headless Firefox, runs the
+in-page checks
 (EX.verify, both splits: every registered condition resolved to its recorded row, selector reachability, rendered numbers,
 comparison rows, findings, diagnostics, the GPT-2 reference, trial-level replay), steps through presentation mode, opens the page
 from disk (file://),
-takes screenshots at laptop (1440 x 900) and projector (1920 x 1080) sizes and collects console errors. Also checks that every file
-index.html references exists, and that the result folders the site reads (results/ = validation, results_test/ = held-out test)
+takes screenshots at laptop (1440 x 900) and projector (1920 x 1080) sizes and collects console errors. Also checks the website
+around it: the project page at the root (index.html: its figures load, it links into the explorer and back) and the old addresses
+(explorer routes at the root, the poster under project/) redirect; that every file both pages reference exists; and that the
+result folders the site reads (results/ = validation, results_test/ = held-out test)
 are indexed with their SHA-256 (including the GPT-2 language-model reference, results/gpt2/, shown on its own page).
 Writes explorer/verification/report_<build>.json, VERIFICATION.md and screenshots/<build>/*.jpg. Exit code 0 only if every
 check passed.
@@ -32,8 +35,9 @@ from pathlib import Path
 import websocket
 
 HERE = Path(__file__).resolve().parent          # explorer/
-ROOT = HERE.parent                               # repository root: index.html lives here
+ROOT = HERE.parent                               # repository root: the project website (index.html) lives here
 OUT = HERE / 'verification'
+PAGE = 'explorer/index.html'                     # the explorer, relative to the site root (repository, Pages replica or bundle)
 
 
 def free_port():
@@ -140,11 +144,13 @@ def payload(path):
     return json.loads(text[head + 2:text.rindex(')')])
 
 
-def html_references(root):
-    """Every local file index.html links to (stylesheets, scripts), relative to the site root."""
+def html_references(root, page=PAGE):
+    """Every local file a page links to (stylesheets, scripts, figures, other pages), as paths relative to the site root."""
+    import posixpath
     import re
-    html = (root / 'index.html').read_text()
-    return [ref for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html) if not ref.startswith(('http', 'data:', '//'))]
+    html = (root / page).read_text()
+    refs = [ref for ref in re.findall(r'(?:src|href)="([^"#:]+)"', html) if not ref.startswith(('http', 'data:', '//'))]
+    return [posixpath.normpath(posixpath.join(posixpath.dirname(page), ref)) for ref in refs]
 
 
 SPLIT_DIRS = {'validation': 'results', 'test': 'results_test'}
@@ -176,7 +182,16 @@ def data_integrity(root, label):
     add = lambda name, ok, detail='': checks.append(dict(name=name, passed=bool(ok), detail=str(detail)))
     refs = html_references(root)
     missing = [r for r in refs if not (root / r).is_file()]
-    add('every file referenced by index.html exists at its relative path (stylesheet + scripts)', refs and not missing, f'{len(refs)} references' + (f'; missing {missing}' if missing else ''))
+    add('every file the explorer page (explorer/index.html) references exists at its relative path (stylesheets, scripts, the project website)',
+        refs and not missing and 'index.html' in refs, f'{len(refs)} references' + (f'; missing {missing}' if missing else ''))
+    front = html_references(root, 'index.html')
+    missing = [r for r in front if not (root / r).is_file()]
+    add('every file the project website (index.html at the root) references exists (its figures in project/images/, the explorer)',
+        front and not missing and PAGE in front, f'{len(front)} references' + (f'; missing {missing}' if missing else ''))
+    if label != 'share':
+        old = root / 'project' / 'index.html'
+        add('the old project-page address project/index.html is a redirect to the root (keeping its #anchor)',
+            old.is_file() and "location.replace('../index.html' + location.hash)" in old.read_text(), 'project/index.html')
     site = root / 'explorer' / 'data'
     core = payload(site / 'core.js')
     if label == 'pages':
@@ -284,7 +299,8 @@ def write_markdown():
     lines = ['# Explorer verification', '',
              'Written by `python explorer/verify_explorer.py --pages` (what GitHub Pages serves: the tracked files, copied to a temporary',
              'folder), `python explorer/verify_explorer.py` (local presentation build) and `--share` (offline bundle). Each version is served',
-             'with `python -m http.server` on 127.0.0.1 and `index.html` is opened in headless Firefox (WebDriver BiDi). Data-integrity checks',
+             'with `python -m http.server` on 127.0.0.1 and the explorer (`explorer/index.html`) is opened in headless Firefox (WebDriver BiDi),',
+             'together with the project website at the root and the old addresses that redirect. Data-integrity checks',
              'run in Python against `results/`, the saved logits and the EEG LMDB; the in-browser checks (`EX.verify.run()`) resolve every',
              'registered condition, selector and rendered number on the page itself.', '']
     for label, title in TITLES.items():
@@ -295,7 +311,7 @@ def write_markdown():
         errors = [e for e in r['console'] if e['level'] == 'error']
         checks = (r.get('checks') or {}).get('checks', [])
         ok = (not errors and all(c['passed'] for c in r['data_integrity']) and all(c['passed'] for c in checks) and all(sc.get('settled', True) for sc in r['scenes'])
-              and all(p['passed'] for p in r.get('presenter', [])) and r.get('file_url', {}).get('passed', True))
+              and all(p['passed'] for p in r.get('presenter', [])) and all(c['passed'] for c in r.get('site', [])) and r.get('file_url', {}).get('passed', True))
         lines += [f'## {title}: {"all checks passed" if ok else "FAILURES"}', '', f'Run {r["started_utc"]} to {r["finished_utc"]} (UTC). Console errors: {len(errors)}; warnings: {len(r["console"]) - len(errors)}.', '',
                   f'**Data integrity** ({sum(c["passed"] for c in r["data_integrity"])} of {len(r["data_integrity"])} passed)', '']
         lines += [f'- {"PASS" if c["passed"] else "FAIL"} {c["name"]} ({c["detail"]})' for c in r['data_integrity']]
@@ -305,6 +321,9 @@ def write_markdown():
         if r.get('presenter'):
             lines += ['', '**Presentation mode** (projector 1920 x 1080; every scripted step rendered in presentation mode with its caption)', '']
             lines += [f'- {"PASS" if p["passed"] else "FAIL"} {p["page"]}: {len(p["steps"])} steps · ' + ' / '.join(x['caption'] for x in p['steps']) for p in r['presenter']]
+        if r.get('site'):
+            lines += ['', f'**Website and old addresses** ({sum(c["passed"] for c in r["site"])} of {len(r["site"])} passed)', '']
+            lines += [f'- {"PASS" if c["passed"] else "FAIL"} {c["name"]} ({c["detail"]})' for c in r['site']]
         if r.get('file_url'):
             fu = r['file_url']
             lines += ['', f'**Opened from disk (file://)**: {"PASS" if fu["passed"] else "FAIL"} {fu["name"]} ({fu["detail"]})']
@@ -348,6 +367,67 @@ def pages_replica():
     return out
 
 
+def site_checks(browser, base, label):
+    """The website around the explorer, in the browser: the project page at the root (every figure loads), its link into the
+    explorer and the explorer's link back, and the old addresses (explorer routes at the root, the poster under project/)."""
+    out = []
+    add = lambda name, ok, detail='': out.append(dict(name=name, passed=bool(ok), detail=str(detail)))
+    def visit(url):
+        try:
+            browser.go(url)
+        except Exception:                                          # a page that redirects while loading may cut the navigation short
+            pass
+    def where(test, seconds=20):
+        """The address once test(address) holds (after any redirect), or the last address seen."""
+        href = ''
+        for _ in range(int(seconds / 0.25)):
+            try:
+                href = browser.js('location.href') or ''
+            except Exception:                                      # navigating while the script ran
+                href = ''
+            if test(href):
+                break
+            time.sleep(0.25)
+        return href
+    state = ("(() => { const p = EX.currentPage(); return JSON.stringify({ page: p && p.name, model: p && p.page.st ? p.page.st.model : null, "
+             "target: p && p.page.st ? p.page.st.target : null, h1: (document.querySelector('#page h1') || {}).textContent || '' }); })()")
+    explorer = base + PAGE
+    # the project page at the root: no redirect, every figure (lazy ones included) loads, it links into the explorer
+    visit(base)
+    time.sleep(1.0)
+    href = where(lambda u: u == base, 3)
+    front = json.loads(browser.js("Promise.race([new Promise((r) => setTimeout(() => r(null), 30000)), (async () => { const imgs = [...document.images]; "
+                                  "imgs.forEach((i) => { i.loading = 'eager'; }); await Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))); "
+                                  "return { h1: (document.querySelector('h1') || {}).textContent || '', n: imgs.length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')), "
+                                  f"link: !!document.querySelector('a[href=\"{PAGE}\"]') }}; }})()]).then((x) => JSON.stringify(x))"))
+    add('the project website opens at the root (no redirect) and every figure on it loads', href == base and front and front['h1'] and front['n'] >= 5 and not front['broken'],
+        f"{front and front['h1']}; {front and front['n']} figures" + (f"; broken {front['broken']}" if front and front['broken'] else ''))
+    browser.js(f"document.querySelector('a[href=\"{PAGE}\"]').click()")
+    href = where(lambda u: u.startswith(explorer + '#/'))
+    arrived = href.startswith(explorer)
+    settled = arrived and browser.settle(seconds=60)
+    st = json.loads(browser.js(state)) if arrived else {}
+    add('its "Interactive explorer" link opens the explorer (explorer/index.html), which draws its first page', front and front['link'] and settled and st.get('page') == 'zero' and st.get('h1'),
+        f"{href.replace(base, '/')} · {st.get('h1')}")
+    home = browser.js("(document.querySelector('a[data-home]') || {}).href || ''") if arrived else ''
+    add('the explorer links back to the project website', home == base + 'index.html', home.replace(base, '/'))
+    # old addresses: the explorer's routes at the root (with or without index.html), and the poster under project/
+    for url, page, model, target in ((base + '#/patching?model=cbramod&target=L01-FFN', 'patching', 'cbramod', 'L01-FFN'), (base + 'index.html#/gpt2', 'gpt2', None, None)):
+        visit(url)
+        href = where(lambda u: u.startswith(explorer + '#/' + page))
+        arrived = href.startswith(explorer)
+        settled = arrived and browser.settle(seconds=60)
+        st = json.loads(browser.js(state)) if arrived else {}
+        add(f'an old explorer address at the root ({url.replace(base, "/")}) redirects to the same route of the explorer',
+            settled and st.get('page') == page and (model is None or (st.get('model') == model and st.get('target') == target)), f"→ {href.replace(base, '/')}")
+    if label != 'share':
+        visit(base + 'project/#gpt2')
+        href = where(lambda u: u == base + 'index.html#gpt2')
+        h1 = browser.js("(document.querySelector('h1') || {}).textContent || ''") if href == base + 'index.html#gpt2' else ''
+        add('the old project-page address (/project/#gpt2) redirects to the root, keeping its anchor', href == base + 'index.html#gpt2' and h1 == (front or {}).get('h1'), f"→ {href.replace(base, '/')}")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     mode = ap.add_mutually_exclusive_group()
@@ -371,7 +451,7 @@ def main():
         for width, height, size in ((1440, 900, 'laptop'), (1920, 1080, 'projector')):
             browser.viewport(width, height)
             for name, route, settle in SCENES + extra:
-                browser.go(server.url + 'index.html' + route)
+                browser.go(server.url + PAGE + route)
                 settled = browser.settle(settle)
                 time.sleep(0.4)                                            # let the last transition frame paint
                 path = shots / f'{name}_{size}.jpg'
@@ -383,7 +463,7 @@ def main():
         browser.viewport(1920, 1080)
         report['presenter'] = []
         for page in ('zero', 'mean', 'tracing', 'patching', 'findings', 'gpt2'):
-            browser.go(server.url + f'index.html#/{page}')
+            browser.go(server.url + f'{PAGE}#/{page}')
             browser.settle()
             browser.js('EX.noFullscreen = true')
             n = browser.js('Promise.race([EX.present.open().then(() => EX.present.count()), new Promise((r) => setTimeout(() => r(-1), 60000))])')
@@ -401,14 +481,18 @@ def main():
             print(f'{"PASS" if ok_page else "FAIL"}  presenter {page}: {len(steps)} steps rendered in presentation mode  ({path.relative_to(HERE)})', flush=True)
         if not args.shots_only:
             browser.viewport(1440, 900)
-            browser.go(server.url + 'index.html#/zero')
+            browser.go(server.url + PAGE + '#/zero')
             browser.settle()
             report['checks'] = browser.json('EX.verify.run()')
             for c in report['checks']['checks']:
                 print(f'{"PASS" if c["passed"] else "FAIL"}  {c["name"]}' + (f'  ({c.get("detail", "")})' if c.get('detail') else ''), flush=True)
+        # the website around the explorer (project page at the root, links, old addresses)
+        report['site'] = site_checks(browser, server.url, label)
+        for c in report['site']:
+            print(f'{"PASS" if c["passed"] else "FAIL"}  site: {c["name"]}  ({c["detail"]})', flush=True)
         # opened from disk (double-click): browsers block fetch() there, so the page needs the script copies of results/;
         # without them (a plain clone, i.e. the GitHub Pages files) it must say how to open it instead of failing silently
-        browser.go((root / 'index.html').as_uri() + '#/findings?split=comparison')
+        browser.go((root / PAGE).as_uri() + '#/findings?split=comparison')
         settled = browser.settle(seconds=60)
         state = browser.json("({ h1: (document.querySelector('#page h1') || {}).textContent || '', svgs: document.querySelectorAll('#page svg').length, "
                              "notice: (document.querySelector('#page .notice') || {}).textContent || '' })")
@@ -429,7 +513,7 @@ def main():
     errors = [e for e in report['console'] if e['level'] == 'error']
     ok = (not errors and (report['checks'] is None or report['checks']['all_passed']) and all(c['passed'] for c in integrity)
           and all(sc['settled'] for sc in report['scenes']) and all(p['passed'] for p in report.get('presenter', []))
-          and report.get('file_url', {}).get('passed', False))
+          and all(c['passed'] for c in report.get('site', [])) and report.get('file_url', {}).get('passed', False))
     OUT.mkdir(exist_ok=True)
     (OUT / f'report_{label}.json').write_text(json.dumps(report, indent=2))
     write_markdown()

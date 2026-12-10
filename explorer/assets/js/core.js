@@ -1,15 +1,17 @@
 /* Core of the explorer: data access (both splits), tables, formatting, routing, targets.
    Every number shown comes from a recorded file: the aggregate tables in results/ (validation split), results_test/ (held-out
    test split and the validation-versus-test comparison) and, in the local build only, trial-level arrays.
-   Paths are relative to index.html at the repository root:
-     explorer/data/core.js            study index (always a script file)
-     results/<path>, results_test/<path>   result tables, read with fetch() over HTTP (GitHub Pages, python -m http.server)
-     explorer/data/files/<repo path>.js    the same tables as script files, for a page opened from disk and for the offline bundle
-     explorer/local/...               trial-level example data (local presentation build only) */
+   The page is explorer/index.html (GitHub Pages: <site>/explorer/; the project website is the repository root). Paths:
+     data/core.js                     study index (always a script file), relative to the page
+     ../results/<path>, ../results_test/<path>   result tables, read with fetch() over HTTP (GitHub Pages, python -m http.server);
+                                      code passes repository paths ('results/...'), EX.REPO leads from the page to the repository root
+     data/files/<repo path>.js        the same tables as script files, for a page opened from disk and for the offline bundle
+     local/...                        trial-level example data (local presentation build only) */
 (function () {
   'use strict';
   const EX = (window.EX = window.EX || {});
-  EX.SITE = 'explorer/';                 // website code and data, relative to index.html
+  EX.SITE = '';                          // explorer code and data, relative to the page (explorer/index.html)
+  EX.REPO = '../';                       // the repository root (results/, results_test/), relative to the page
   EX.SPLITS = ['validation', 'test'];
   EX.SPLIT_LABEL = { validation: 'Validation', test: 'Test', comparison: 'Validation vs test' };
   /** Repository folder of a split's exported tables. */
@@ -41,7 +43,7 @@
   /** How result tables are read: 'fetch' from results/ over HTTP, or 'payload' script files (opened from disk, offline bundle). */
   EX.dataMode = () => ((EX.core && EX.core.meta.bundle === 'share') || location.protocol === 'file:' ? 'payload' : 'fetch');
   /** URL of a non-text result file (figures, workbooks); path is repository-relative. */
-  EX.rawURL = (path) => (EX.dataMode() === 'fetch' ? path : EX.SITE + 'data/raw/' + path);
+  EX.rawURL = (path) => (EX.dataMode() === 'fetch' ? EX.REPO + path : EX.SITE + 'data/raw/' + path);
   EX.safe = (s) => s.replace(/\//g, '__').replace(/\+/g, '_plus_');
   EX.has = (key) => key in payloads;
   EX.load = function (key) {
@@ -164,7 +166,7 @@
   EX.text = function (path) {
     if (EX.dataMode() === 'payload') return EX.load('file:' + path);
     if (!texts[path]) {
-      texts[path] = fetch(path).then((r) => {
+      texts[path] = fetch(EX.REPO + path).then((r) => {
         if (!r.ok) throw new Error(`not available: ${path} (HTTP ${r.status})`);
         return path.endsWith('.gz') ? r.arrayBuffer().then(gunzip) : r.text();
       });
