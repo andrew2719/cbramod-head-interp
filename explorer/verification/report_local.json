@@ -1,6 +1,6 @@
 {
   "build": "local",
-  "started_utc": "2026-12-10T18:02:46+00:00",
+  "started_utc": "2026-12-10T18:25:45+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -312,9 +312,9 @@
       "detail": "6 references"
     },
     {
-      "name": "every file the project page (project/index.html) references exists (its figures in project/images/, the explorer)",
+      "name": "every file the project page (project/index.html) references exists (its figures in project/images/, the explorer, the front page)",
       "passed": true,
-      "detail": "6 references"
+      "detail": "7 references"
     },
     {
       "name": "the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files",
@@ -686,6 +686,11 @@
       "name": "the project page's address (/project/#gpt2) opens it at its GPT-2 section, with every figure",
       "passed": true,
       "detail": "/project/#gpt2"
+    },
+    {
+      "name": "the project page's \"Summary poster\" button leads back to the front page",
+      "passed": true,
+      "detail": "\u2192 /index.html"
     }
   ],
   "file_url": {
@@ -694,5 +699,5 @@
     "detail": "Findings, 10 charts"
   },
   "console": [],
-  "finished_utc": "2026-12-10T18:04:11+00:00"
+  "finished_utc": "2026-12-10T18:27:11+00:00"
 }

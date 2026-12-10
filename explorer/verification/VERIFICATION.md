@@ -10,13 +10,13 @@ registered condition, selector and rendered number on the page itself.
 
 ## GitHub Pages version (the files Git tracks; tables read from `results/`): all checks passed
 
-Run 2026-12-10T18:01:12+00:00 to 2026-12-10T18:02:36+00:00 (UTC). Console errors: 0; warnings: 0.
+Run 2026-12-10T18:24:10+00:00 to 2026-12-10T18:25:35+00:00 (UTC). Console errors: 0; warnings: 0.
 
 **Data integrity** (10 of 10 passed)
 
 - PASS every file the explorer page (explorer/index.html) references exists at its relative path (stylesheets, scripts, the project website) (16 references)
 - PASS every file the front page (index.html at the root, the animated summary poster) references exists (its numbers, fonts, the explorer, the project page) (6 references)
-- PASS every file the project page (project/index.html) references exists (its figures in project/images/, the explorer) (6 references)
+- PASS every file the project page (project/index.html) references exists (its figures in project/images/, the explorer, the front page) (7 references)
 - PASS the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files (poster/data.js)
 - PASS GitHub Pages: .nojekyll at the root (files served as they are) and no generated copies or trial-level data published (core.js only)
 - PASS every file of results/ and results_test/ is in the study index with its SHA-256 and published at its path (629 files (313 validation, 293 test, 12 comparison, 11 GPT-2 reference))
@@ -25,7 +25,7 @@ Run 2026-12-10T18:01:12+00:00 to 2026-12-10T18:02:36+00:00 (UTC). Console errors
 - PASS test: target conditions recounted from the results_test/ CSVs (independent of the builder) = 14,492 = registry total (14492)
 - PASS trial-level data: not part of this build (GitHub Pages / offline bundle) (aggregate only)
 
-**In the browser** (25 of 25 passed, 1.1 s)
+**In the browser** (25 of 25 passed, 1.3 s)
 
 - PASS validation: registry 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets (14492 / 7054 / 7022 / 416)
 - PASS validation: builder reconciliation with condition_counts.csv and every coverage table (11 checks)
@@ -62,7 +62,7 @@ Run 2026-12-10T18:01:12+00:00 to 2026-12-10T18:02:36+00:00 (UTC). Console errors
 - PASS findings: 10 steps · Eight predeclared findings, checked on validation and once on the held-out test split / Both models rely most on their feed-forward networks / LaBraM-Base depends more on attention than CBraMod / CBraMod funnels the class difference through its first FFN / LaBraM-Base’s heads act collectively / The first second of the trial carries the class difference / No single head matters much / Selected heads pass on what they read, not where they look / Restoring all FFNs recovers more than restoring all heads / What differs between the splits
 - PASS gpt2: 7 steps · GPT-2 small on a language task: the same tools on a model with a known attention circuit / Without its attention heads, GPT-2 is at chance / The first MLP and the middle attention layers carry the difference / A few heads carry a large share each / The changed name moves to the last token / Where a head looks versus what it passes on / GPT-2 next to the two EEG models
 
-**Website and old addresses** (9 of 9 passed)
+**Website and old addresses** (10 of 10 passed)
 
 - PASS the front page (the animated summary poster) opens at the root (no redirect), loads its numbers and draws all 7 panels, animated (Do EEG Transformers Have Circuits?; 7 panels, 1101 marks)
 - PASS its "Interactive explorer" link opens the explorer (explorer/index.html), which draws its first page (/explorer/index.html#/zero?model=labram&target=ALL-HEADS · Zero ablation)
@@ -73,6 +73,7 @@ Run 2026-12-10T18:01:12+00:00 to 2026-12-10T18:02:36+00:00 (UTC). Console errors
 - PASS an old explorer address at the root (/index.html#/gpt2) redirects to the same route of the explorer (→ /explorer/index.html#/gpt2)
 - PASS an old section link of the project page at the root (/#findings) redirects to the project page, keeping its anchor (→ /project/index.html#findings)
 - PASS the project page's address (/project/#gpt2) opens it at its GPT-2 section, with every figure (/project/#gpt2)
+- PASS the project page's "Summary poster" button leads back to the front page (→ /index.html)
 
 **Opened from disk (file://)**: PASS a plain clone opened from disk explains how to open it (python -m http.server or GitHub Pages) (Open this page through a web server. A page opened from disk cannot read the result tables)
 
@@ -101,13 +102,13 @@ Run 2026-12-10T18:01:12+00:00 to 2026-12-10T18:02:36+00:00 (UTC). Console errors
 
 ## Local presentation build (repository folder, with trial-level examples): all checks passed
 
-Run 2026-12-10T18:02:46+00:00 to 2026-12-10T18:04:11+00:00 (UTC). Console errors: 0; warnings: 0.
+Run 2026-12-10T18:25:45+00:00 to 2026-12-10T18:27:11+00:00 (UTC). Console errors: 0; warnings: 0.
 
 **Data integrity** (11 of 11 passed)
 
 - PASS every file the explorer page (explorer/index.html) references exists at its relative path (stylesheets, scripts, the project website) (16 references)
 - PASS every file the front page (index.html at the root, the animated summary poster) references exists (its numbers, fonts, the explorer, the project page) (6 references)
-- PASS every file the project page (project/index.html) references exists (its figures in project/images/, the explorer) (6 references)
+- PASS every file the project page (project/index.html) references exists (its figures in project/images/, the explorer, the front page) (7 references)
 - PASS the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files (poster/data.js)
 - PASS every file of results/ and results_test/ is in the study index with its SHA-256 and script / raw copies identical (629 files (313 validation, 293 test, 12 comparison, 11 GPT-2 reference))
 - PASS GPT-2 reference: every file of results/gpt2/ is indexed as split "reference" (and nothing else is), with the prompt pairs checked by the builder (11 files)
@@ -159,7 +160,7 @@ Run 2026-12-10T18:02:46+00:00 to 2026-12-10T18:04:11+00:00 (UTC). Console errors
 - PASS findings: 10 steps · Eight predeclared findings, checked on validation and once on the held-out test split / Both models rely most on their feed-forward networks / LaBraM-Base depends more on attention than CBraMod / CBraMod funnels the class difference through its first FFN / LaBraM-Base’s heads act collectively / The first second of the trial carries the class difference / No single head matters much / Selected heads pass on what they read, not where they look / Restoring all FFNs recovers more than restoring all heads / What differs between the splits
 - PASS gpt2: 7 steps · GPT-2 small on a language task: the same tools on a model with a known attention circuit / Without its attention heads, GPT-2 is at chance / The first MLP and the middle attention layers carry the difference / A few heads carry a large share each / The changed name moves to the last token / Where a head looks versus what it passes on / GPT-2 next to the two EEG models
 
-**Website and old addresses** (9 of 9 passed)
+**Website and old addresses** (10 of 10 passed)
 
 - PASS the front page (the animated summary poster) opens at the root (no redirect), loads its numbers and draws all 7 panels, animated (Do EEG Transformers Have Circuits?; 7 panels, 1101 marks)
 - PASS its "Interactive explorer" link opens the explorer (explorer/index.html), which draws its first page (/explorer/index.html#/zero?model=labram&target=ALL-HEADS · Zero ablation)
@@ -170,6 +171,7 @@ Run 2026-12-10T18:02:46+00:00 to 2026-12-10T18:04:11+00:00 (UTC). Console errors
 - PASS an old explorer address at the root (/index.html#/gpt2) redirects to the same route of the explorer (→ /explorer/index.html#/gpt2)
 - PASS an old section link of the project page at the root (/#findings) redirects to the project page, keeping its anchor (→ /project/index.html#findings)
 - PASS the project page's address (/project/#gpt2) opens it at its GPT-2 section, with every figure (/project/#gpt2)
+- PASS the project page's "Summary poster" button leads back to the front page (→ /index.html)
 
 **Opened from disk (file://)**: PASS the page opened from disk renders from the script copies (Findings, 10 charts)
 
@@ -177,13 +179,13 @@ Run 2026-12-10T18:02:46+00:00 to 2026-12-10T18:04:11+00:00 (UTC). Console errors
 
 ## Offline bundle (`explorer/dist/cbramod-labram-explorer/`): all checks passed
 
-Run 2026-12-10T18:04:18+00:00 to 2026-12-10T18:05:44+00:00 (UTC). Console errors: 0; warnings: 0.
+Run 2026-12-10T18:27:19+00:00 to 2026-12-10T18:28:45+00:00 (UTC). Console errors: 0; warnings: 0.
 
 **Data integrity** (9 of 9 passed)
 
 - PASS every file the explorer page (explorer/index.html) references exists at its relative path (stylesheets, scripts, the project website) (16 references)
 - PASS every file the front page (index.html at the root, the animated summary poster) references exists (its numbers, fonts, the explorer, the project page) (6 references)
-- PASS every file the project page (project/index.html) references exists (its figures in project/images/, the explorer) (6 references)
+- PASS every file the project page (project/index.html) references exists (its figures in project/images/, the explorer, the front page) (7 references)
 - PASS the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files (poster/data.js)
 - PASS every file of results/ and results_test/ is in the study index with its SHA-256 and script / raw copies identical (629 files (313 validation, 293 test, 12 comparison, 11 GPT-2 reference))
 - PASS GPT-2 reference: every file of results/gpt2/ is indexed as split "reference" (and nothing else is), with the prompt pairs checked by the builder (11 files)
@@ -191,7 +193,7 @@ Run 2026-12-10T18:04:18+00:00 to 2026-12-10T18:05:44+00:00 (UTC). Console errors
 - PASS test: target conditions recounted from the results_test/ CSVs (independent of the builder) = 14,492 = registry total (14492)
 - PASS trial-level data: not part of this build (GitHub Pages / offline bundle) (aggregate only)
 
-**In the browser** (25 of 25 passed, 1.2 s)
+**In the browser** (25 of 25 passed, 1.4 s)
 
 - PASS validation: registry 14,492 target conditions (CBraMod 7,054 + LaBraM 7,022 + supplement 416), recounted from the sets (14492 / 7054 / 7022 / 416)
 - PASS validation: builder reconciliation with condition_counts.csv and every coverage table (11 checks)
@@ -228,7 +230,7 @@ Run 2026-12-10T18:04:18+00:00 to 2026-12-10T18:05:44+00:00 (UTC). Console errors
 - PASS findings: 10 steps · Eight predeclared findings, checked on validation and once on the held-out test split / Both models rely most on their feed-forward networks / LaBraM-Base depends more on attention than CBraMod / CBraMod funnels the class difference through its first FFN / LaBraM-Base’s heads act collectively / The first second of the trial carries the class difference / No single head matters much / Selected heads pass on what they read, not where they look / Restoring all FFNs recovers more than restoring all heads / What differs between the splits
 - PASS gpt2: 7 steps · GPT-2 small on a language task: the same tools on a model with a known attention circuit / Without its attention heads, GPT-2 is at chance / The first MLP and the middle attention layers carry the difference / A few heads carry a large share each / The changed name moves to the last token / Where a head looks versus what it passes on / GPT-2 next to the two EEG models
 
-**Website and old addresses** (9 of 9 passed)
+**Website and old addresses** (10 of 10 passed)
 
 - PASS the front page (the animated summary poster) opens at the root (no redirect), loads its numbers and draws all 7 panels, animated (Do EEG Transformers Have Circuits?; 7 panels, 1101 marks)
 - PASS its "Interactive explorer" link opens the explorer (explorer/index.html), which draws its first page (/explorer/index.html#/zero?model=labram&target=ALL-HEADS · Zero ablation)
@@ -239,6 +241,7 @@ Run 2026-12-10T18:04:18+00:00 to 2026-12-10T18:05:44+00:00 (UTC). Console errors
 - PASS an old explorer address at the root (/index.html#/gpt2) redirects to the same route of the explorer (→ /explorer/index.html#/gpt2)
 - PASS an old section link of the project page at the root (/#findings) redirects to the project page, keeping its anchor (→ /project/index.html#findings)
 - PASS the project page's address (/project/#gpt2) opens it at its GPT-2 section, with every figure (/project/#gpt2)
+- PASS the project page's "Summary poster" button leads back to the front page (→ /index.html)
 
 **Opened from disk (file://)**: PASS the page opened from disk renders from the script copies (Findings, 10 charts)
 

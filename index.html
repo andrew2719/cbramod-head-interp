@@ -327,6 +327,7 @@
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
   const back = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2));
   const lerp = (a, b, x) => a + (b - a) * x;
+  const mod = (a, n) => ((a % n) + n) % n;                                       // never negative, unlike %
   /** 0.334 -> "33%", 0.0862 -> "8.6%": whole percent from 10% on, one decimal below. */
   function pct(v, digits) {
     const d = digits != null ? digits : Math.abs(v) >= 0.0995 ? 0 : 1;
@@ -470,7 +471,7 @@
 
     let shown = -1;
     function draw(t) {
-      const c = Math.floor(t / P) % 4, u = t - Math.floor(t / P) * P, out = 1 - seg(u, P - 0.45, P);
+      const c = mod(Math.floor(t / P), 4), u = mod(t, P), out = 1 - seg(u, P - 0.45, P);
       if (c !== shown) { paths.forEach((p, ch) => p.setAttribute('d', TR[c][ch])); shown = c; }
       chips.forEach((ch, i) => {
         const a = i === c ? seg(u, 0, 0.35) * out : 0;
@@ -535,7 +536,7 @@
     });
 
     function draw(t) {
-      const j = Math.floor(t / S) % Q.length, u = t - Math.floor(t / S) * S;
+      const j = mod(Math.floor(t / S), Q.length), u = mod(t, S);
       const prev = Q[(j + Q.length - 1) % Q.length], cur = Q[j], m = ease(seg(u, 0, 0.45));
       const qc = lerp(prev[0], cur[0], m), qr = lerp(prev[1], cur[1], m);
       const tint = 0.3 * seg(u, 0.35, 0.75) * (1 - seg(u, S - 0.35, S));
@@ -868,7 +869,7 @@
     });
     const depth = text(svg, X1, 74, '', { 'text-anchor': 'end', style: `fill:${INK};font-weight:600` });
     function draw(t) {
-      const u = t % P, dep = Math.min(12, Math.floor(u / 0.75)), prev = dep === 0 ? 12 : dep - 1, f = ease(seg(u - dep * 0.75, 0, 0.3));
+      const u = mod(t, P), dep = Math.min(12, Math.floor(u / 0.75)), prev = dep === 0 ? 12 : dep - 1, f = ease(seg(u - dep * 0.75, 0, 0.3));
       depth.textContent = dep === 0 ? 'at the input' : `after layer ${dep}`;
       bars.forEach((b) => {
         const v = lerp(T[b.m][prev][b.k], T[b.m][dep][b.k], f), h = H * v;
@@ -945,9 +946,14 @@
       if (s.on && s.t0 === null) s.t0 = performance.now();
     }), { threshold: 0.15 });
     scenes.forEach((s) => io.observe(s.host));
+    // the frame time can be a few ms older than a start time set by the observer or Replay: never pass a negative time; and
+    // keep the loop alive if one drawing fails (log it, stop only that panel)
     const tick = (now) => {
-      scenes.forEach((s) => { if (s.on && s.t0 !== null) s.draw((now - s.t0) / 1000); });
       requestAnimationFrame(tick);
+      scenes.forEach((s) => {
+        if (!s.on || s.t0 === null) return;
+        try { s.draw(Math.max(0, (now - s.t0) / 1000)); } catch (err) { console.error(err); s.t0 = null; s.on = false; }
+      });
     };
     requestAnimationFrame(tick);
   }
