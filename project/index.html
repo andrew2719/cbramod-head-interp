@@ -6,7 +6,8 @@
   this page was the front page (<site>/#findings, ...) are forwarded here by the front page.
   Every number on this page comes from the result files in this repository:
     results/ (validation), results_test/ (test), results/gpt2/ (GPT-2).
-  The figures in images/ are copies of results/comparison/activation_patching/figures/ and results/gpt2/figures/.
+  The figures in images/ are copies of results/comparison/activation_patching/figures/ and results/gpt2/figures/, except
+  Figure 1 (images/patching_network.png): the same figure redrawn with one-decimal labels by make_patching_network.py.
   Open locally: open project/index.html in a browser (no server needed).
   Type: Source Serif 4 (text and headings), Source Sans 3 (labels, charts, tables) and Source Code Pro, from Google Fonts;
   offline, the page falls back to Georgia and the system sans-serif.
@@ -517,8 +518,8 @@
     <figure>
       <div class="frame"><img src="images/patching_network.png" alt="Bar charts of activation patching for network-wide targets in CBraMod and LaBraM-Base." loading="lazy"></div>
       <figcaption>
-        <b>Figure 1. Network-wide patching.</b> In CBraMod, all 96 heads together carry only 12% of the class difference, while
-        all 12 FFNs carry 100%. In LaBraM-Base, all heads carry 60% and all FFNs 88%. Hatched bars subtract a control swap from a
+        <b>Figure 1. Network-wide patching.</b> In CBraMod, all 96 heads together carry only 12.0% of the class difference, while
+        all 12 FFNs carry 99.9%. In LaBraM-Base, all heads carry 59.9% and all FFNs 87.6%. Hatched bars subtract a control swap from a
         trial of the same class.
       </figcaption>
     </figure>
