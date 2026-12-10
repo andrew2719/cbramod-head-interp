@@ -1,5 +1,5 @@
 /* Presenter: the live page in fullscreen, stepped through a short script. Each step sets the page (model, component, noise level,
-   direction, split) and, if given, scrolls to one section; on the Findings page each step shows one finding.
+   direction, split) and, if given, scrolls to one section; on the Findings and GPT-2 pages each step shows one finding or section.
    Keys: right / space next, left back, R restart, F fullscreen, Esc exit. */
 (function () {
   'use strict';
@@ -36,8 +36,12 @@
       { model: 'labram', target: 'ALL-HEADS', direction: 'agg', donor: 'source', res: 'D06-T1', scroll: 'residual', say: 'Copy only the first second of the residual stream, after layer 6.' },
       { model: 'labram', target: 'ALL-HEADS', direction: 'agg', donor: 'source', sh: 'L05-H03/value', scroll: 'selected', say: 'A selected head: what it reads carries the difference, not where it looks.' },
     ],
-    findings: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => ({ step: k })),
+    findings: EX.range(10).map((k) => ({ step: k })),
+    gpt2: EX.range(7).map((k) => ({ step: k })),
   };
+  // pages stepped section by section (their sections carry data-step; caption = the section heading, or this text for step 0)
+  const STEPPED = { findings: 'Eight predeclared findings, checked on validation and once on the held-out test split',
+    gpt2: 'GPT-2 small on a language task: the same tools on a model with a known attention circuit' };
   let st = null, bar = null, busy = false;
 
   function ensureBar() {
@@ -64,7 +68,7 @@
   P.close = function () {
     if (!st) return;
     document.body.classList.remove('presenting');
-    EX.$$('.findings .current').forEach((e) => e.classList.remove('current'));
+    EX.$$('.stepped .current').forEach((e) => e.classList.remove('current'));
     if (bar) bar.hidden = true;
     document.removeEventListener('keydown', onKey);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -79,10 +83,10 @@
       st.i = Math.max(0, Math.min(st.list.length - 1, i));
       const step = st.list[st.i];
       EX.$('.p-count', bar).textContent = `${st.i + 1} / ${st.list.length}`;
-      if (st.name === 'findings') {
-        EX.$$('.findings > *').forEach((e) => e.classList.toggle('current', e.dataset.step !== undefined && +e.dataset.step === step.step));
-        const sec = EX.$(`.findings [data-step="${step.step}"]`);
-        EX.$('.p-say', bar).textContent = step.step === 0 ? 'Eight predeclared findings, checked on validation and once on the held-out test split' : sec ? (EX.$('h2', sec) || EX.$('.label', sec)).textContent : '';
+      if (STEPPED[st.name]) {
+        EX.$$('.stepped > *').forEach((e) => e.classList.toggle('current', e.dataset.step !== undefined && +e.dataset.step === step.step));
+        const sec = EX.$(`.stepped [data-step="${step.step}"]`);
+        EX.$('.p-say', bar).textContent = step.step === 0 ? STEPPED[st.name] : sec ? (EX.$('h2', sec) || EX.$('.label', sec)).textContent : '';
         window.scrollTo(0, 0);
         window.dispatchEvent(new Event('resize'));
       } else {

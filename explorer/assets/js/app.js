@@ -1,5 +1,5 @@
-/* Boot: load the study index, route between the five pages, keep the global split (validation / test / comparison), open the
-   secondary views. */
+/* Boot: load the study index, route between the five pages and the GPT-2 reference, keep the global split (validation / test /
+   comparison), open the secondary views. */
 (function () {
   'use strict';
   const EX = window.EX, h = EX.h, UI = EX.UI;
@@ -29,6 +29,7 @@
     const sp = ['test', 'comparison'].includes(params.split) ? params.split : 'validation';
     if (sp !== EX.shared.split) { EX.shared.split = sp; renderSplit(); }
     if (params.model === 'cbramod' || params.model === 'labram') EX.shared.model = params.model;
+    document.body.dataset.page = name;                                   // e.g. dims the split switch on the GPT-2 page (no splits there)
     EX.$$('.chapters a').forEach((a) => { a.classList.toggle('on', a.dataset.page === name); a.href = EX.hashFor(a.dataset.page, { split: sp !== 'validation' ? sp : undefined }); });
     if (EX.present && EX.present.active && EX.present.active() && !EX.present.busy()) EX.present.close();
     if (current && current.name === name && current.page.update && current.page.update(params)) return;

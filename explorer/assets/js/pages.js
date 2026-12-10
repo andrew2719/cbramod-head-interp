@@ -136,6 +136,9 @@
       root.appendChild(this.resBox);
       this.secBox = h('div', {});
       root.appendChild(this.secBox);
+      const ref = { zero: ['GPT-2 small, a language model with a known attention circuit, went through zero ablation too (all heads, all MLPs, the first MLP) → ', 'zero'],
+        patching: ['The same activation patching on GPT-2 small: single heads, whole blocks, the residual stream token by token, pattern versus value → ', 'heads'] }[this.method];
+      if (ref) root.appendChild(h('p', { class: 'ref-note' }, 'Reference: ' + ref[0], h('a', { href: EX.hashFor('gpt2', { sec: ref[1] }) }, 'GPT-2 reference')));
     }
     /** Tables needed for the current mode. */
     async ensure() {

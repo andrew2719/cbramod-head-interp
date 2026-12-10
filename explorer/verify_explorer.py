@@ -7,10 +7,11 @@
 
 Serves the site with `python -m http.server` on 127.0.0.1, opens index.html in headless Firefox, runs the in-page checks
 (EX.verify, both splits: every registered condition resolved to its recorded row, selector reachability, rendered numbers,
-comparison rows, findings, diagnostics, trial-level replay), steps through presentation mode, opens the page from disk (file://),
+comparison rows, findings, diagnostics, the GPT-2 reference, trial-level replay), steps through presentation mode, opens the page
+from disk (file://),
 takes screenshots at laptop (1440 x 900) and projector (1920 x 1080) sizes and collects console errors. Also checks that every file
 index.html references exists, and that the result folders the site reads (results/ = validation, results_test/ = held-out test)
-are indexed with their SHA-256 (the GPT-2 reference, results/gpt2/, stays in the repository but is not part of the website).
+are indexed with their SHA-256 (including the GPT-2 language-model reference, results/gpt2/, shown on its own page).
 Writes explorer/verification/report_<build>.json, VERIFICATION.md and screenshots/<build>/*.jpg. Exit code 0 only if every
 check passed.
 """
@@ -147,7 +148,7 @@ def html_references(root):
 
 
 SPLIT_DIRS = {'validation': 'results', 'test': 'results_test'}
-EXCLUDED = ('results/gpt2/',)
+GPT2 = 'results/gpt2/'                                       # GPT-2 reference: catalog split 'reference'
 
 
 def site_files():
@@ -156,14 +157,14 @@ def site_files():
     for base in SPLIT_DIRS.values():
         for x in sorted((ROOT / base).rglob('*')):
             rel = x.relative_to(ROOT).as_posix()
-            if x.is_file() and '__pycache__' not in x.parts and not rel.startswith(EXCLUDED):
+            if x.is_file() and '__pycache__' not in x.parts:
                 out.append(rel)
     return out
 
 
 def data_integrity(root, label):
     """Python-side checks of the site against the sources: every index.html reference exists; the study index lists every file of
-    results/ and results_test/ (except the GPT-2 reference) with its SHA-256; the files the site reads (the folders over HTTP, or the
+    results/ and results_test/ (the GPT-2 reference included) with its SHA-256; the files the site reads (the folders over HTTP, or the
     script copies) are identical to the sources; condition counts recounted from the CSVs of both splits; sampled trial-level
     payloads of both splits bit-identical to the saved arrays and to the LMDB EEG."""
     import gzip
@@ -202,9 +203,11 @@ def data_integrity(root, label):
     how = 'published at its path' if label == 'pages' else 'script / raw copies identical'
     add(f'every file of results/ and results_test/ is in the study index with its SHA-256 and {how}', not bad and sorted(e['path'] for e in core['catalog']) == expected,
         f"{len(core['catalog'])} files ({sum(e['split'] == 'validation' for e in core['catalog'])} validation, {sum(e['split'] == 'test' for e in core['catalog'])} test, "
-        f"{sum(e['split'] == 'comparison' for e in core['catalog'])} comparison){'; differ: ' + ', '.join(bad[:5]) if bad else ''}")
-    gpt = sorted(x.relative_to(ROOT).as_posix() for x in (ROOT / 'results' / 'gpt2').rglob('*') if x.is_file()) if (ROOT / 'results' / 'gpt2').is_dir() else []
-    add('GPT-2 reference files stay in the repository (results/gpt2/) but are not indexed by the website', gpt and not any('gpt2' in e['path'] for e in core['catalog']), f'{len(gpt)} files kept')
+        f"{sum(e['split'] == 'comparison' for e in core['catalog'])} comparison, {sum(e['split'] == 'reference' for e in core['catalog'])} GPT-2 reference)"
+        f"{'; differ: ' + ', '.join(bad[:5]) if bad else ''}")
+    gpt = sorted(x.relative_to(ROOT).as_posix() for x in (ROOT / GPT2).rglob('*') if x.is_file()) if (ROOT / GPT2).is_dir() else []
+    add('GPT-2 reference: every file of results/gpt2/ is indexed as split "reference" (and nothing else is), with the prompt pairs checked by the builder',
+        gpt and sorted(e['path'] for e in core['catalog'] if e['split'] == 'reference') == gpt and all(c['passed'] for c in core['gpt2']['checks']), f'{len(gpt)} files')
     for split, base in SPLIT_DIRS.items():
         results = ROOT / base
         n = 0
@@ -326,6 +329,8 @@ SCENES = [
     ('06_zero_test', '#/zero?model=cbramod&target=L01-FFN&split=test', 'EX.ready()'),
     ('07_patching_compare', '#/patching?model=cbramod&target=L01-FFN&split=comparison&direction=left_fist<-right_fist', 'EX.ready()'),
     ('08_tracing_compare', '#/tracing?model=labram&target=ALL-HEADS&alpha=5&split=comparison', 'EX.ready()'),
+    ('09_gpt2', '#/gpt2', 'EX.ready()'),
+    ('10_gpt2_heads', '#/gpt2?sec=heads', 'EX.ready()'),
 ]
 
 
@@ -377,7 +382,7 @@ def main():
         # requested by a user gesture in a real browser; headless runs set EX.noFullscreen and check the same layout)
         browser.viewport(1920, 1080)
         report['presenter'] = []
-        for page in ('zero', 'mean', 'tracing', 'patching', 'findings'):
+        for page in ('zero', 'mean', 'tracing', 'patching', 'findings', 'gpt2'):
             browser.go(server.url + f'index.html#/{page}')
             browser.settle()
             browser.js('EX.noFullscreen = true')

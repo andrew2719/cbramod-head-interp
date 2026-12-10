@@ -72,14 +72,14 @@
   function library(body, opts) {
     const cat = EX.core.catalog;
     const sum = (sp) => cat.filter((e) => e.split === sp);
-    body.appendChild(h('p', { class: 'small' }, `${cat.length} files: ${sum('validation').length} of results/ (validation split), ${sum('test').length} of results_test/ (held-out test split) and ${sum('comparison').length} validation-versus-test tables, each with its SHA-256. Every CSV is browsable with every original column, values exactly as stored. The GPT-2 language-model reference (results/gpt2/) stays in the repository and on the branch gpt2-website; it is not part of this website.`));
+    body.appendChild(h('p', { class: 'small' }, `${cat.length} files: ${sum('validation').length} of results/ (validation split), ${sum('test').length} of results_test/ (held-out test split), ${sum('comparison').length} validation-versus-test tables and ${sum('reference').length} of the GPT-2 language-model reference (results/gpt2/), each with its SHA-256. Every CSV is browsable with every original column, values exactly as stored.`));
     let which = opts.split || 'all';
     const q = h('input', { type: 'search', placeholder: 'filter files (path, description, model…)', style: 'width:100%;margin:6px 0' });
     const seg = h('div', {});
     const list = h('div', { class: 'tablewrap', style: 'max-height:320px' });
     const view = h('div', { style: 'margin-top:14px' });
     body.append(seg, q, list, view);
-    const drawSeg = () => EX.clear(seg).appendChild(UI.seg([{ value: 'all', label: 'All' }, { value: 'validation', label: 'Validation' }, { value: 'test', label: 'Test' }, { value: 'comparison', label: 'Comparison' }], which, (v) => { which = v; drawSeg(); draw(); }, 'split'));
+    const drawSeg = () => EX.clear(seg).appendChild(UI.seg([{ value: 'all', label: 'All' }, { value: 'validation', label: 'Validation' }, { value: 'test', label: 'Test' }, { value: 'comparison', label: 'Comparison' }, { value: 'reference', label: 'GPT-2 reference' }], which, (v) => { which = v; drawSeg(); draw(); }, 'split'));
     const draw = () => {
       const k = q.value.toLowerCase();
       const t = h('table', { class: 'dt' });

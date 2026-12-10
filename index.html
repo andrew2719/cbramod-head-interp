@@ -7,7 +7,7 @@
     explorer/assets/fonts/ type: Source Serif 4, Source Sans 3, Source Code Pro (SIL OFL 1.1), loaded by explorer/assets/css/fonts.css
     explorer/assets/js/    website code (loaded in the order listed at the end of this file)
     explorer/data/core.js  study index of both splits (conditions, targets, trials, list of result files), built by explorer/build.py
-    results/               recorded result tables, validation split
+    results/               recorded result tables, validation split; results/gpt2/: the GPT-2 language-model reference
     results_test/          recorded result tables, held-out test split, and the validation-versus-test comparison
 
   Run locally: `python -m http.server 8000` in the repository folder, then open http://127.0.0.1:8000/
@@ -18,14 +18,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>CBraMod × LaBraM · inside two EEG models</title>
-  <meta name="description" content="Interactive illustration of zero ablation, mean ablation, causal tracing and activation patching in two fine-tuned EEG foundation models, with the recorded results of the validation and held-out test splits.">
+  <meta name="description" content="Interactive illustration of zero ablation, mean ablation, causal tracing and activation patching in two fine-tuned EEG foundation models, with the recorded results of the validation and held-out test splits, and GPT-2 small as a language-model reference.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="explorer/assets/css/fonts.css">
   <link rel="stylesheet" href="explorer/assets/css/explorer.css">
 </head>
 <body>
 
-  <!-- Top bar: title, the five chapters, results split, presentation mode -->
+  <!-- Top bar: title, the five chapters and the GPT-2 reference, results split, presentation mode -->
   <header class="masthead">
     <div class="mast-in">
       <a class="brand" href="#/zero" title="start">CBraMod <span class="x">×</span> LaBraM</a>
@@ -35,6 +35,7 @@
         <a data-page="tracing" href="#/tracing"><b>03</b><span class="full">Causal tracing</span></a>
         <a data-page="patching" href="#/patching"><b>04</b><span class="full">Activation patching</span></a>
         <a data-page="findings" href="#/findings"><b>05</b><span class="full">Findings</span></a>
+        <a data-page="gpt2" href="#/gpt2" class="ref" title="the same tools on GPT-2 small, a language model with a known attention circuit">GPT-2<span class="full"> reference</span></a>
       </nav>
       <div class="mast-right">
         <div class="ctl split-ctl" id="split-ctl"></div>
@@ -43,7 +44,7 @@
     </div>
   </header>
 
-  <!-- The current chapter is drawn here (routes: #/zero, #/mean, #/tracing, #/patching, #/findings; ?split=test|comparison) -->
+  <!-- The current chapter is drawn here (routes: #/zero, #/mean, #/tracing, #/patching, #/findings, #/gpt2; ?split=test|comparison) -->
   <main id="page" tabindex="-1"><p class="muted" style="padding:40px 0">Loading the recorded results…</p></main>
 
   <!-- Footer: secondary views (open in the side panel) -->
@@ -69,6 +70,7 @@
   <script src="explorer/assets/js/pages.js"></script>         <!-- pages 01-04 and their result panels -->
   <script src="explorer/assets/js/sections.js"></script>      <!-- method-specific sections and illustrations -->
   <script src="explorer/assets/js/findings.js"></script>      <!-- page 05: findings F1-F8 -->
+  <script src="explorer/assets/js/gpt2.js"></script>          <!-- GPT-2 reference page (results/gpt2/) -->
   <script src="explorer/assets/js/drawers.js"></script>       <!-- footer views -->
   <script src="explorer/assets/js/present.js"></script>       <!-- presentation mode -->
   <script src="explorer/assets/js/verify.js"></script>        <!-- in-browser checks (Verification view) -->

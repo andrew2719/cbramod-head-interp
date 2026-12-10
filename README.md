@@ -8,14 +8,14 @@ reports are in [`results/`](results/README.md); side-by-side tables of both mode
 The complete suite was then repeated once, unchanged, on the held-out test split: [Held-out test run](#held-out-test-run).
 
 **Interactive research explorer** ([`index.html`](index.html), code in [`explorer/`](explorer/README.md)): a five-page illustrated
-website. Pages 01–04 cover the four methods: pick a model and a component (single head, group, all heads, FFN or heads + FFN, per
+website, plus a GPT-2 reference page. Pages 01–04 cover the four methods: pick a model and a component (single head, group, all heads, FFN or heads + FFN, per
 layer or network-wide). The diagram then shows the aligned runs with the intervened components in terracotta, followed by the
 recorded results, plots and every statistic. The method-specific sections cover the CBraMod input diagnostics, depth-wise residual
 restoration, pair selection, residual-position, selected-head and output-position patching. Page 05 gives the predeclared findings
 F1–F8. A **Validation / Test / Compare** switch shows the validation split, the held-out test split or both. All 14,492 target
 conditions of each split are reachable, and a fullscreen presenter steps through each page. It replays recorded results from
-`results/` and `results_test/`; nothing is recomputed. The GPT-2 reference below is not part of the website; its website version stays
-on the branch `gpt2-website`.
+`results/` and `results_test/`; nothing is recomputed. A last, quieter page shows the GPT-2 reference below: its IOI setting and every
+experiment it went through, next to the two EEG models.
 
 - **GitHub Pages:** the site is the repository root, so Settings → Pages → "Deploy from a branch" → `main`, folder `/ (root)` publishes
   it as is (`.nojekyll` makes Pages serve the files unchanged).

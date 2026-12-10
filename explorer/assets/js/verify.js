@@ -2,7 +2,8 @@
    every registered condition resolves to exactly its recorded row through the pages' own lookups; every measured target is
    reachable through the component selector or a section control, and every selector setting is measured; rendered headline
    numbers equal the recorded values (validation, test, comparison); the comparison rows agree with both splits' tables; the
-   findings, the input diagnostics and the trial-level files are consistent; GPT-2 is not part of the website. */
+   findings, the input diagnostics and the trial-level files are consistent; the GPT-2 reference tables have their recorded shape,
+   agree with each other and with the page's numbers. */
 (function () {
   'use strict';
   const EX = window.EX, h = EX.h, S = EX.store, A = EX.arch;
@@ -173,8 +174,42 @@
       add('input diagnostics: 28 conditions (14 position sets × raw input / embedding), each defined, channel order = the electrode order of the study', cue.n === 28 && b.length === 28 && cue.col('condition_id').every((c) => man.find(['condition_id'], [c]) >= 0) && names.join() === C.electrodes.join(),
         `${cue.n} rows; ${names.length} channels`);
     } catch (e) { add('input diagnostics tables load', false, e.message); }
-    // 8. GPT-2 is not part of the website
-    add('GPT-2 reference is not part of this website (catalog and page text); its files stay in the repository', !C.catalog.some((e) => /gpt2/i.test(e.path)) && !/gpt-?2/i.test(document.body.innerText), `${C.catalog.length} catalog files`);
+    // 8. GPT-2 reference (results/gpt2/, its own page)
+    try {
+      const G = C.gpt2, GX = EX.gpt2, T = await GX.tables(), ref = C.catalog.filter((e) => e.split === 'reference');
+      add('GPT-2 reference: the tables its page reads are indexed with their SHA-256 (split “reference” = results/gpt2/)',
+        Object.values(GX.FILES).every((p) => ref.some((e) => e.path === GX.DIR + p)) && C.catalog.every((e) => (e.split === 'reference') === e.path.startsWith(GX.DIR)), `${ref.length} files`);
+      const want = { heads: EX.range(144).map((k) => `L${Math.floor(k / 12)}H${k % 12}`), blocks: ['attn', 'ffn'].flatMap((b) => EX.range(12).map((l) => b + l)),
+        resid: EX.range(13 * 14).map((k) => `r${Math.floor(k / 14)}.pos${k % 14}`), deep: G.top3.flatMap((x) => ['full', 'pattern', 'value'].map((v) => `${x}|${v}`)) };
+      add('GPT-2: 144 single heads, 24 blocks, 13 × 14 residual positions and 3 × 3 pattern / value rows, each once with a value; 5 zero-ablation rows; 10 summary rows',
+        Object.entries(want).every(([k, w]) => T[k].col('name').join() === w.join() && T[k].colNum('effect').every(isFinite)) && T.sub.n === 5 && T.cmp.n === 10,
+        Object.keys(want).map((k) => `${k} ${T[k].n}`).join(', '));
+      const sub = (c) => T.sub.find(['condition'], [c]), iB = sub('Baseline (untouched)'), iH = sub('Zero ALL 144 attention heads');
+      const R = (d, t) => T.resid.num(T.resid.find(['name'], [`r${d}.pos${t}`]), 'effect');
+      const before = EX.range(13).every((d) => EX.range(G.changed_pos).every((t) => R(d, t) === 0));
+      add('GPT-2 recorded values behave as they must: clean accuracy 100%; all heads zeroed = chance with a zero gap; tokens before the changed name move exactly 0 at every depth; the whole gap sits at the changed name at the embedding and at the last token after the last layer',
+        T.sub.num(iB, 'ioi_acc') === 1 && Math.abs(T.sub.num(iH, 'ioi_acc') - G.chance) < 1e-6 && T.sub.num(iH, 'mean_gap') === 0 && before && Math.abs(R(0, G.changed_pos) - 1) < 1e-3 && Math.abs(R(12, 13) - 1) < 1e-3,
+        `all heads: ${T.sub.raw(iH, 'ioi_acc')} / gap ${T.sub.raw(iH, 'mean_gap')}`);
+      const hd = (n) => T.heads.num(T.heads.find(['name'], [n]), 'effect');
+      const top = T.heads.col('name').slice().sort((a, b) => hd(b) - hd(a)).slice(0, 3);
+      const cm = (m) => T.cmp.raw(T.cmp.find(['metric'], [m]), 'GPT-2 small');
+      const drop = ((T.sub.num(iH, 'ioi_acc') - T.sub.num(iB, 'ioi_acc')) * 100).toFixed(1);
+      add('GPT-2 tables agree: the pattern / value heads are the three strongest single heads, with the same whole-head effect; the three-way table quotes the strongest head and the zero-ablation loss',
+        top.join() === G.top3.join() && G.top3.every((x) => Math.abs(T.deep.num(T.deep.find(['name'], [`${x}|full`]), 'effect') - hd(x)) < 1e-6)
+          && cm('Strongest single head (transfer)') === `${top[0]} ${hd(top[0]).toFixed(3)} (of 144)` && cm('Zero all attention heads').startsWith(`${drop} pp`), `${top.join(', ')}; ${cm('Strongest single head (transfer)')}`);
+      add('GPT-2 prompt pairs: 120 distinct pairs regenerated with the notebook generator, first pair = the notebook’s printed example (builder)',
+        G.checks.every((c) => c.passed) && G.pairs.length === 120 && new Set(G.pairs.map((x) => x.join())).size === 120 && G.kept === 120, G.checks.map((c) => c.detail).join());
+      const host2 = h('div', { style: 'position:absolute;left:-14000px;top:0;width:1400px' });
+      document.body.appendChild(host2);
+      try {
+        await EX.pages.gpt2({}).mount(host2);
+        const els = EX.$$('[data-src]', host2), key = (t) => (t.has('name') ? 'name' : t.has('condition') ? 'condition' : 'metric');
+        const bad = els.filter((e) => { const t = T[e.dataset.src], i = t ? t.find([key(t)], [e.dataset.row]) : -1;
+          return i < 0 || t.raw(i, e.dataset.col) !== e.dataset.raw || GX.FMT[e.dataset.fmt](e.dataset.raw) !== e.textContent; });
+        add('GPT-2 page: every number in its text is the recorded value of its file, row and column, as formatted', els.length >= 40 && !bad.length,
+          `${els.length} numbers` + (bad.length ? `; differ: ${bad.slice(0, 4).map((e) => e.dataset.src + ':' + e.dataset.row).join(', ')}` : ''));
+      } finally { host2.remove(); }
+    } catch (e) { add('GPT-2 reference tables load and the page draws', false, e.message); }
     // 9. design facts
     add('12 directed class contrasts (4 primary, 8 exploratory), none with base = source', C.directions.length === 12 && C.directions.every((d) => d.base !== d.source) && C.directions.filter((d) => d.kind === 'primary').length === 4);
     for (const sp of EX.SPLITS) {
