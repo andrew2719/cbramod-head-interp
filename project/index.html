@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
   Project page (web poster) for "Do EEG Transformers Have Circuits?", served by GitHub Pages at <site>/project/: one
-  self-contained file plus images/. The website's front page is the animated summary poster (../index.html), which links here;
-  the interactive explorer (demo) is ../explorer/index.html. Section links of the time this page was the front page
-  (<site>/#findings, ...) are forwarded here by the front page.
+  self-contained file plus images/. The website's front page is the animated summary poster (../index.html), which links here
+  (the "Summary poster" button links back); the interactive explorer (demo) is ../explorer/index.html. Section links of the time
+  this page was the front page (<site>/#findings, ...) are forwarded here by the front page.
   Every number on this page comes from the result files in this repository:
     results/ (validation), results_test/ (test), results/gpt2/ (GPT-2).
   The figures in images/ are copies of results/comparison/activation_patching/figures/ and results/gpt2/figures/.
@@ -69,7 +69,7 @@
     header.hero .subtitle { font-size: 1.25rem; color: var(--text-secondary); margin: 0 auto 24px; max-width: 760px; }
     .authors { font-size: 1.15rem; margin: 0 0 2px; font-weight: 500; }
     .authors span { margin: 0 12px; white-space: nowrap; }
-    .affil { color: var(--text-secondary); margin: 0 0 2px; }
+    .affil { color: var(--text-secondary); margin: 0 0 26px; }  /* the gap the removed course line used to give the buttons */
     .venue { color: var(--text-secondary); font-size: 0.92rem; margin: 0 0 26px; }
     .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
     .links a, .links span {
@@ -217,6 +217,9 @@
       <p class="authors"><span>Teoman Kaman</span><span>Andrew Blaze Pitta</span></p>
       <p class="affil">Northeastern University</p>
       <div class="links">
+        <a href="../index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>Summary poster
+        </a>
         <span class="soon" title="The paper PDF will be linked here">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5z"/></svg>Paper (soon)
         </span>

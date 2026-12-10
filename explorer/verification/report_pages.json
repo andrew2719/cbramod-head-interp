@@ -1,6 +1,6 @@
 {
   "build": "pages",
-  "started_utc": "2026-12-10T18:01:12+00:00",
+  "started_utc": "2026-12-10T18:24:10+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -272,7 +272,7 @@
         "detail": "aggregate only"
       }
     ],
-    "seconds": "1.1",
+    "seconds": "1.3",
     "build": "aggregate"
   },
   "data_integrity": [
@@ -287,9 +287,9 @@
       "detail": "6 references"
     },
     {
-      "name": "every file the project page (project/index.html) references exists (its figures in project/images/, the explorer)",
+      "name": "every file the project page (project/index.html) references exists (its figures in project/images/, the explorer, the front page)",
       "passed": true,
-      "detail": "6 references"
+      "detail": "7 references"
     },
     {
       "name": "the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files",
@@ -656,6 +656,11 @@
       "name": "the project page's address (/project/#gpt2) opens it at its GPT-2 section, with every figure",
       "passed": true,
       "detail": "/project/#gpt2"
+    },
+    {
+      "name": "the project page's \"Summary poster\" button leads back to the front page",
+      "passed": true,
+      "detail": "\u2192 /index.html"
     }
   ],
   "file_url": {
@@ -664,5 +669,5 @@
     "detail": "Open this page through a web server. A page opened from disk cannot read the result tables"
   },
   "console": [],
-  "finished_utc": "2026-12-10T18:02:36+00:00"
+  "finished_utc": "2026-12-10T18:25:35+00:00"
 }

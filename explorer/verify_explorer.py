@@ -193,8 +193,8 @@ def data_integrity(root, label):
         front and not missing and {PAGE, PROJECT, 'poster/data.js'} <= set(front), f'{len(front)} references' + (f'; missing {missing}' if missing else ''))
     proj = html_references(root, PROJECT)
     missing = [r for r in proj if not (root / r).is_file()]
-    add('every file the project page (project/index.html) references exists (its figures in project/images/, the explorer)',
-        proj and not missing and PAGE in proj and sum(r.startswith('project/images/') for r in proj) >= 5, f'{len(proj)} references' + (f'; missing {missing}' if missing else ''))
+    add('every file the project page (project/index.html) references exists (its figures in project/images/, the explorer, the front page)',
+        proj and not missing and PAGE in proj and 'index.html' in proj and sum(r.startswith('project/images/') for r in proj) >= 5, f'{len(proj)} references' + (f'; missing {missing}' if missing else ''))
     sys.path.insert(0, str(ROOT / 'poster'))
     import build_data                                           # poster/build_data.py: the front page's numbers from the result files
     sys.path.pop(0)
@@ -418,7 +418,8 @@ def site_checks(browser, base, label):
                                      "imgs.forEach((i) => { i.loading = 'eager'; }); await Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))); "
                                      "await document.fonts.ready; "
                                      "return { h1: (document.querySelector('h1') || {}).textContent || '', n: imgs.length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')), "
-                                     "link: !!document.querySelector('a[href=\"../explorer/index.html\"]'), gpt2: !!document.getElementById('gpt2') }; })()]).then((x) => JSON.stringify(x))"))
+                                     "link: !!document.querySelector('a[href=\"../explorer/index.html\"]'), home: !!document.querySelector('a[href=\"../index.html\"]'), "
+                                     "gpt2: !!document.getElementById('gpt2') }; })()]).then((x) => JSON.stringify(x))"))
 
     # 1. the front page: no redirect; its numbers (poster/data.js) load, every number slot is filled, all 7 panels draw and animate
     visit(base)
@@ -474,6 +475,12 @@ def site_checks(browser, base, label):
     here = project_page() if href == base + 'project/#gpt2' else None
     add('the project page\'s address (/project/#gpt2) opens it at its GPT-2 section, with every figure',
         here and here['h1'] == (proj or {}).get('h1') and here['gpt2'] and not here['broken'], f"{href.replace(base, '/')}")
+    # 10. the project page's "Summary poster" button leads back to the front page
+    click('a[href="../index.html"]')
+    href = where(lambda u: u == base + 'index.html')
+    back = browser.js("Promise.race([new Promise((r) => setTimeout(() => r(0), 20000)), (async () => { while (!(window.POSTER && POSTER.scenes)) "
+                      "await new Promise((r) => setTimeout(r, 100)); return POSTER.scenes.length; })()])") if href == base + 'index.html' else 0
+    add('the project page\'s "Summary poster" button leads back to the front page', bool(here and here['home']) and back == 7, f"→ {href.replace(base, '/')}")
     return out
 
 
