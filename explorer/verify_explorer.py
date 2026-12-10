@@ -11,8 +11,10 @@ in-page checks
 comparison rows, findings, diagnostics, the GPT-2 reference, trial-level replay), steps through presentation mode, opens the page
 from disk (file://),
 takes screenshots at laptop (1440 x 900) and projector (1920 x 1080) sizes and collects console errors. Also checks the website
-around it: the project page at the root (index.html: its figures load, it links into the explorer and back) and the old addresses
-(explorer routes at the root, the poster under project/) redirect; that every file both pages reference exists; and that the
+around it: the front page at the root (index.html, the animated summary poster: its numbers load, every panel draws and animates),
+the project page (project/index.html: its figures load), the links between the three pages, and the addresses of earlier layouts
+(explorer routes and the project page's section links at the root) redirect; that every file the pages reference exists, that the
+front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files; and that the
 result folders the site reads (results/ = validation, results_test/ = held-out test)
 are indexed with their SHA-256 (including the GPT-2 language-model reference, results/gpt2/, shown on its own page).
 Writes explorer/verification/report_<build>.json, VERIFICATION.md and screenshots/<build>/*.jpg. Exit code 0 only if every
@@ -35,9 +37,10 @@ from pathlib import Path
 import websocket
 
 HERE = Path(__file__).resolve().parent          # explorer/
-ROOT = HERE.parent                               # repository root: the project website (index.html) lives here
+ROOT = HERE.parent                               # repository root: the website's front page (index.html) lives here
 OUT = HERE / 'verification'
 PAGE = 'explorer/index.html'                     # the explorer, relative to the site root (repository, Pages replica or bundle)
+PROJECT = 'project/index.html'                  # the project page (web poster); the front page (index.html) is the animated summary poster
 
 
 def free_port():
@@ -186,12 +189,17 @@ def data_integrity(root, label):
         refs and not missing and 'index.html' in refs, f'{len(refs)} references' + (f'; missing {missing}' if missing else ''))
     front = html_references(root, 'index.html')
     missing = [r for r in front if not (root / r).is_file()]
-    add('every file the project website (index.html at the root) references exists (its figures in project/images/, the explorer)',
-        front and not missing and PAGE in front, f'{len(front)} references' + (f'; missing {missing}' if missing else ''))
-    if label != 'share':
-        old = root / 'project' / 'index.html'
-        add('the old project-page address project/index.html is a redirect to the root (keeping its #anchor)',
-            old.is_file() and "location.replace('../index.html' + location.hash)" in old.read_text(), 'project/index.html')
+    add('every file the front page (index.html at the root, the animated summary poster) references exists (its numbers, fonts, the explorer, the project page)',
+        front and not missing and {PAGE, PROJECT, 'poster/data.js'} <= set(front), f'{len(front)} references' + (f'; missing {missing}' if missing else ''))
+    proj = html_references(root, PROJECT)
+    missing = [r for r in proj if not (root / r).is_file()]
+    add('every file the project page (project/index.html) references exists (its figures in project/images/, the explorer)',
+        proj and not missing and PAGE in proj and sum(r.startswith('project/images/') for r in proj) >= 5, f'{len(proj)} references' + (f'; missing {missing}' if missing else ''))
+    sys.path.insert(0, str(ROOT / 'poster'))
+    import build_data                                           # poster/build_data.py: the front page's numbers from the result files
+    sys.path.pop(0)
+    add("the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files",
+        (root / 'poster' / 'data.js').read_text() == build_data.build(), 'poster/data.js')
     site = root / 'explorer' / 'data'
     core = payload(site / 'core.js')
     if label == 'pages':
@@ -300,7 +308,8 @@ def write_markdown():
              'Written by `python explorer/verify_explorer.py --pages` (what GitHub Pages serves: the tracked files, copied to a temporary',
              'folder), `python explorer/verify_explorer.py` (local presentation build) and `--share` (offline bundle). Each version is served',
              'with `python -m http.server` on 127.0.0.1 and the explorer (`explorer/index.html`) is opened in headless Firefox (WebDriver BiDi),',
-             'together with the project website at the root and the old addresses that redirect. Data-integrity checks',
+             'together with the front page at the root (the animated summary poster), the project page (`project/index.html`) and the old',
+             'addresses that redirect. Data-integrity checks',
              'run in Python against `results/`, the saved logits and the EEG LMDB; the in-browser checks (`EX.verify.run()`) resolve every',
              'registered condition, selector and rendered number on the page itself.', '']
     for label, title in TITLES.items():
@@ -368,8 +377,9 @@ def pages_replica():
 
 
 def site_checks(browser, base, label):
-    """The website around the explorer, in the browser: the project page at the root (every figure loads), its link into the
-    explorer and the explorer's link back, and the old addresses (explorer routes at the root, the poster under project/)."""
+    """The website around the explorer, in the browser: the front page at the root (the animated summary poster: its numbers load,
+    every panel draws and animates), the project page under project/ (every figure loads), the links between the three pages, and
+    the addresses of earlier layouts (explorer routes and the project page's section links at the root)."""
     out = []
     add = lambda name, ok, detail='': out.append(dict(name=name, passed=bool(ok), detail=str(detail)))
     def visit(url):
@@ -389,42 +399,81 @@ def site_checks(browser, base, label):
                 break
             time.sleep(0.25)
         return href
+    def click(selector):
+        try:
+            browser.js(f"document.querySelector({json.dumps(selector)}).click()")
+        except Exception:                                          # the click navigates away while the script returns
+            pass
     state = ("(() => { const p = EX.currentPage(); return JSON.stringify({ page: p && p.name, model: p && p.page.st ? p.page.st.model : null, "
              "target: p && p.page.st ? p.page.st.target : null, h1: (document.querySelector('#page h1') || {}).textContent || '' }); })()")
-    explorer = base + PAGE
-    # the project page at the root: no redirect, every figure (lazy ones included) loads, it links into the explorer
+    explorer, project = base + PAGE, base + PROJECT
+    def explorer_first_page(href):
+        arrived = href.startswith(explorer)
+        settled = arrived and browser.settle(seconds=60)
+        return arrived, (json.loads(browser.js(state)) if settled else {})
+    def project_page():
+        """h1, figures (lazy ones forced to load) and the explorer link of the project page that is open. Waits for its fonts too:
+        leaving the page while they download would abort them and log an error."""
+        return json.loads(browser.js("Promise.race([new Promise((r) => setTimeout(() => r(null), 30000)), (async () => { const imgs = [...document.images]; "
+                                     "imgs.forEach((i) => { i.loading = 'eager'; }); await Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))); "
+                                     "await document.fonts.ready; "
+                                     "return { h1: (document.querySelector('h1') || {}).textContent || '', n: imgs.length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')), "
+                                     "link: !!document.querySelector('a[href=\"../explorer/index.html\"]'), gpt2: !!document.getElementById('gpt2') }; })()]).then((x) => JSON.stringify(x))"))
+
+    # 1. the front page: no redirect; its numbers (poster/data.js) load, every number slot is filled, all 7 panels draw and animate
     visit(base)
     time.sleep(1.0)
     href = where(lambda u: u == base, 3)
-    front = json.loads(browser.js("Promise.race([new Promise((r) => setTimeout(() => r(null), 30000)), (async () => { const imgs = [...document.images]; "
-                                  "imgs.forEach((i) => { i.loading = 'eager'; }); await Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))); "
-                                  "return { h1: (document.querySelector('h1') || {}).textContent || '', n: imgs.length, broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')), "
-                                  f"link: !!document.querySelector('a[href=\"{PAGE}\"]') }}; }})()]).then((x) => JSON.stringify(x))"))
-    add('the project website opens at the root (no redirect) and every figure on it loads', href == base and front and front['h1'] and front['n'] >= 5 and not front['broken'],
-        f"{front and front['h1']}; {front and front['n']} figures" + (f"; broken {front['broken']}" if front and front['broken'] else ''))
-    browser.js(f"document.querySelector('a[href=\"{PAGE}\"]').click()")
-    href = where(lambda u: u.startswith(explorer + '#/'))
-    arrived = href.startswith(explorer)
-    settled = arrived and browser.settle(seconds=60)
-    st = json.loads(browser.js(state)) if arrived else {}
-    add('its "Interactive explorer" link opens the explorer (explorer/index.html), which draws its first page', front and front['link'] and settled and st.get('page') == 'zero' and st.get('h1'),
-        f"{href.replace(base, '/')} · {st.get('h1')}")
+    front = json.loads(browser.js("(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await document.fonts.ready; "
+                                  "const svg = document.querySelector('#task svg'), a = svg ? svg.innerHTML : ''; await wait(800); "
+                                  "return JSON.stringify({ h1: (document.querySelector('h1') || {}).textContent || '', data: !!window.POSTER_DATA, "
+                                  "scenes: window.POSTER ? POSTER.scenes.length : 0, empty: [...document.querySelectorAll('[data-k],[data-cap]')].filter((n) => !n.textContent.trim()).length, "
+                                  "marks: document.querySelectorAll('#where svg circle').length, moving: !!svg && svg.innerHTML !== a, "
+                                  "fonts: [...document.fonts].some((f) => f.family.includes('Source Serif 4') && f.status === 'loaded'), "
+                                  f"links: [{json.dumps(PAGE)}, {json.dumps(PROJECT)}].every((h) => document.querySelector(`a[href=\"${{h}}\"]`)) }}); }})()"))
+    add('the front page (the animated summary poster) opens at the root (no redirect), loads its numbers and draws all 7 panels, animated',
+        href == base and front['data'] and front['scenes'] == 7 and not front['empty'] and front['marks'] > 300 and front['moving'] and front['fonts'] and front['links'],
+        f"{front['h1']}; {front['scenes']} panels, {front['marks']} marks" + ('' if front['moving'] else '; NOT animating') + ('' if front['fonts'] else '; fonts missing')
+        + (f"; {front['empty']} empty number slots" if front['empty'] else ''))
+    # 2./3. front page -> explorer -> back
+    click(f'a[href="{PAGE}"]')
+    arrived, st = explorer_first_page(where(lambda u: u.startswith(explorer + '#/')))
+    add('its "Interactive explorer" link opens the explorer (explorer/index.html), which draws its first page', arrived and st.get('page') == 'zero' and st.get('h1'),
+        f"{browser.js('location.href').replace(base, '/')} · {st.get('h1')}")
     home = browser.js("(document.querySelector('a[data-home]') || {}).href || ''") if arrived else ''
-    add('the explorer links back to the project website', home == base + 'index.html', home.replace(base, '/'))
-    # old addresses: the explorer's routes at the root (with or without index.html), and the poster under project/
+    add('the explorer links back to the front page', home == base + 'index.html', home.replace(base, '/'))
+    # 4./5. front page -> project page (figures) -> explorer
+    visit(base)
+    where(lambda u: u == base, 5)
+    click(f'a[href="{PROJECT}"]')
+    href = where(lambda u: u == project)
+    proj = project_page() if href == project else None
+    add('its "Project page" link opens the project page (project/index.html) and every figure on it loads',
+        href == project and proj and proj['h1'] and proj['n'] >= 5 and not proj['broken'],
+        f"{href.replace(base, '/')} · {proj and proj['h1']}; {proj and proj['n']} figures" + (f"; broken {proj['broken']}" if proj and proj['broken'] else ''))
+    click('a[href="../explorer/index.html"]')
+    arrived, st = explorer_first_page(where(lambda u: u.startswith(explorer + '#/')))
+    add('the project page\'s "Interactive explorer" link opens the explorer', bool(proj and proj['link']) and arrived and st.get('page') == 'zero', f"→ {browser.js('location.href').replace(base, '/')}")
+    # 6./7. old explorer addresses at the root (with or without index.html) still reach the same route of the explorer
     for url, page, model, target in ((base + '#/patching?model=cbramod&target=L01-FFN', 'patching', 'cbramod', 'L01-FFN'), (base + 'index.html#/gpt2', 'gpt2', None, None)):
         visit(url)
         href = where(lambda u: u.startswith(explorer + '#/' + page))
-        arrived = href.startswith(explorer)
-        settled = arrived and browser.settle(seconds=60)
-        st = json.loads(browser.js(state)) if arrived else {}
+        arrived, st = explorer_first_page(href)
         add(f'an old explorer address at the root ({url.replace(base, "/")}) redirects to the same route of the explorer',
-            settled and st.get('page') == page and (model is None or (st.get('model') == model and st.get('target') == target)), f"→ {href.replace(base, '/')}")
-    if label != 'share':
-        visit(base + 'project/#gpt2')
-        href = where(lambda u: u == base + 'index.html#gpt2')
-        h1 = browser.js("(document.querySelector('h1') || {}).textContent || ''") if href == base + 'index.html#gpt2' else ''
-        add('the old project-page address (/project/#gpt2) redirects to the root, keeping its anchor', href == base + 'index.html#gpt2' and h1 == (front or {}).get('h1'), f"→ {href.replace(base, '/')}")
+            arrived and st.get('page') == page and (model is None or (st.get('model') == model and st.get('target') == target)), f"→ {href.replace(base, '/')}")
+    # 8. a section link of the project page from when it was the front page (/#findings) goes to that section under project/
+    visit(base + '#findings')
+    href = where(lambda u: u == project + '#findings')
+    h1 = browser.js("(document.querySelector('h1') || {}).textContent || ''") if href == project + '#findings' else ''
+    add('an old section link of the project page at the root (/#findings) redirects to the project page, keeping its anchor',
+        href == project + '#findings' and h1 and h1 == (proj or {}).get('h1') and browser.js("!!document.getElementById('findings')"), f"→ {href.replace(base, '/')}")
+    # 9. the project page's own address (/project/#gpt2): the page itself, at its GPT-2 section, no redirect
+    visit(base + 'project/#gpt2')
+    time.sleep(1.0)
+    href = where(lambda u: u == base + 'project/#gpt2', 3)
+    here = project_page() if href == base + 'project/#gpt2' else None
+    add('the project page\'s address (/project/#gpt2) opens it at its GPT-2 section, with every figure',
+        here and here['h1'] == (proj or {}).get('h1') and here['gpt2'] and not here['broken'], f"{href.replace(base, '/')}")
     return out
 
 
@@ -486,7 +535,7 @@ def main():
             report['checks'] = browser.json('EX.verify.run()')
             for c in report['checks']['checks']:
                 print(f'{"PASS" if c["passed"] else "FAIL"}  {c["name"]}' + (f'  ({c.get("detail", "")})' if c.get('detail') else ''), flush=True)
-        # the website around the explorer (project page at the root, links, old addresses)
+        # the website around the explorer (front page, project page, links, old addresses)
         report['site'] = site_checks(browser, server.url, label)
         for c in report['site']:
             print(f'{"PASS" if c["passed"] else "FAIL"}  site: {c["name"]}  ({c["detail"]})', flush=True)
