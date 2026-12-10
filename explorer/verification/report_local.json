@@ -1,6 +1,6 @@
 {
   "build": "local",
-  "started_utc": "2026-12-10T00:29:58+00:00",
+  "started_utc": "2026-12-10T18:02:46+00:00",
   "scenes": [
     {
       "name": "01_zero",
@@ -307,14 +307,19 @@
       "detail": "16 references"
     },
     {
-      "name": "every file the project website (index.html at the root) references exists (its figures in project/images/, the explorer)",
+      "name": "every file the front page (index.html at the root, the animated summary poster) references exists (its numbers, fonts, the explorer, the project page)",
       "passed": true,
       "detail": "6 references"
     },
     {
-      "name": "the old project-page address project/index.html is a redirect to the root (keeping its #anchor)",
+      "name": "every file the project page (project/index.html) references exists (its figures in project/images/, the explorer)",
       "passed": true,
-      "detail": "project/index.html"
+      "detail": "6 references"
+    },
+    {
+      "name": "the front page's numbers (poster/data.js) are what poster/build_data.py gives from the result files",
+      "passed": true,
+      "detail": "poster/data.js"
     },
     {
       "name": "every file of results/ and results_test/ is in the study index with its SHA-256 and script / raw copies identical",
@@ -638,9 +643,9 @@
   ],
   "site": [
     {
-      "name": "the project website opens at the root (no redirect) and every figure on it loads",
+      "name": "the front page (the animated summary poster) opens at the root (no redirect), loads its numbers and draws all 7 panels, animated",
       "passed": true,
-      "detail": "Do EEG Transformers Have Circuits?; 5 figures"
+      "detail": "Do EEG Transformers Have Circuits?; 7 panels, 1101 marks"
     },
     {
       "name": "its \"Interactive explorer\" link opens the explorer (explorer/index.html), which draws its first page",
@@ -648,9 +653,19 @@
       "detail": "/explorer/index.html#/zero?model=labram&target=ALL-HEADS \u00b7 Zero ablation"
     },
     {
-      "name": "the explorer links back to the project website",
+      "name": "the explorer links back to the front page",
       "passed": true,
       "detail": "/index.html"
+    },
+    {
+      "name": "its \"Project page\" link opens the project page (project/index.html) and every figure on it loads",
+      "passed": true,
+      "detail": "/project/index.html \u00b7 Do EEG Transformers Have Circuits?; 5 figures"
+    },
+    {
+      "name": "the project page's \"Interactive explorer\" link opens the explorer",
+      "passed": true,
+      "detail": "\u2192 /explorer/index.html#/zero?model=labram&target=ALL-HEADS"
     },
     {
       "name": "an old explorer address at the root (/#/patching?model=cbramod&target=L01-FFN) redirects to the same route of the explorer",
@@ -663,9 +678,14 @@
       "detail": "\u2192 /explorer/index.html#/gpt2"
     },
     {
-      "name": "the old project-page address (/project/#gpt2) redirects to the root, keeping its anchor",
+      "name": "an old section link of the project page at the root (/#findings) redirects to the project page, keeping its anchor",
       "passed": true,
-      "detail": "\u2192 /index.html#gpt2"
+      "detail": "\u2192 /project/index.html#findings"
+    },
+    {
+      "name": "the project page's address (/project/#gpt2) opens it at its GPT-2 section, with every figure",
+      "passed": true,
+      "detail": "/project/#gpt2"
     }
   ],
   "file_url": {
@@ -674,5 +694,5 @@
     "detail": "Findings, 10 charts"
   },
   "console": [],
-  "finished_utc": "2026-12-10T00:31:20+00:00"
+  "finished_utc": "2026-12-10T18:04:11+00:00"
 }

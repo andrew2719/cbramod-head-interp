@@ -1,4 +1,4 @@
-"""Data builder of the CBraMod x LaBraM research explorer (explorer/index.html; the project website is index.html at the root).
+"""Data builder of the CBraMod x LaBraM research explorer (explorer/index.html; the website's front page is index.html at the root).
 
     python explorer/build.py            # study index + offline copies of results/ and results_test/ + local trial-level data (if present)
     python explorer/build.py --share    # also writes the offline, aggregate-only bundle explorer/dist/ (+ .zip)
@@ -15,7 +15,7 @@ Outputs:
                                  committed: GitHub Pages needs it
   explorer/data/files/, raw/     copies of results/ and results_test/ as script files, for pages opened from disk (file://); not in Git
   explorer/local/                trial-level example data of both splits (private); not in Git
-  explorer/dist/                 offline bundle and zip (the project page, project/images/ and the explorer); not in Git
+  explorer/dist/                 offline bundle and zip (front page + poster/data.js, project page + images, explorer); not in Git
 Over HTTP (GitHub Pages, python -m http.server) the explorer reads the tables directly from ../results/ and ../results_test/.
 """
 import argparse
@@ -539,13 +539,17 @@ def presets(split, meta):
                            pair=f'first {split} pair (pair_id order) of the residual subset with a matched same-class control donor (shared by both models)'))
 
 
-# ---- 5. offline bundle (the website's layout: index.html + project/images + explorer/index.html, assets, data) ---------------
+# ---- 5. offline bundle (the website's layout: index.html + poster/, project/ + images, explorer/ + assets, data) -------------
 def build_share(core):
     target = DIST / 'cbramod-labram-explorer'
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True)
-    shutil.copy2(ROOT / 'index.html', target / 'index.html')                     # project page (links to explorer/index.html)
+    shutil.copy2(ROOT / 'index.html', target / 'index.html')                     # front page: the animated summary poster
+    (target / 'poster').mkdir()
+    shutil.copy2(ROOT / 'poster' / 'data.js', target / 'poster' / 'data.js')      # its numbers (poster/build_data.py)
+    (target / 'project').mkdir()
+    shutil.copy2(ROOT / 'project' / 'index.html', target / 'project' / 'index.html')   # project page (web poster)
     shutil.copytree(ROOT / 'project' / 'images', target / 'project' / 'images')
     (target / 'explorer').mkdir()
     shutil.copy2(HERE / 'index.html', target / 'explorer' / 'index.html')         # the explorer
@@ -555,8 +559,9 @@ def build_share(core):
     write_payload(target / 'explorer' / 'data' / 'core.js', 'core', clean_json(dict(core, meta=dict(core['meta'], bundle='share'))))
     (target / 'README.txt').write_text(
         'CBraMod x LaBraM research explorer - shareable aggregate-only build\n\n'
-        'Open index.html in a web browser for the project page, or explorer/index.html for the interactive explorer (double-click\n'
-        'works; no GPU, model weights or Python needed; the project page loads its fonts from Google Fonts when online).\n'
+        'Open index.html in a web browser for the front page (an animated summary poster), project/index.html for the project\n'
+        'page or explorer/index.html for the interactive explorer (double-click works; no GPU, model weights or Python needed;\n'
+        'the project page loads its fonts from Google Fonts when online).\n'
         'Alternatively serve it locally:  python -m http.server 8000 --bind 127.0.0.1  and open http://127.0.0.1:8000/\n\n'
         'This bundle contains the complete recorded results for all trials of the validation and held-out test splits (aggregate\n'
         'tables from the Git-tracked results/ and results_test/ folders). Single-trial EEG and outputs are not included, so the\n'

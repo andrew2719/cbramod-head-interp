@@ -1,7 +1,7 @@
 /* Core of the explorer: data access (both splits), tables, formatting, routing, targets.
    Every number shown comes from a recorded file: the aggregate tables in results/ (validation split), results_test/ (held-out
    test split and the validation-versus-test comparison) and, in the local build only, trial-level arrays.
-   The page is explorer/index.html (GitHub Pages: <site>/explorer/; the project website is the repository root). Paths:
+   The page is explorer/index.html (GitHub Pages: <site>/explorer/; the website's front page is the repository root). Paths:
      data/core.js                     study index (always a script file), relative to the page
      ../results/<path>, ../results_test/<path>   result tables, read with fetch() over HTTP (GitHub Pages, python -m http.server);
                                       code passes repository paths ('results/...'), EX.REPO leads from the page to the repository root
