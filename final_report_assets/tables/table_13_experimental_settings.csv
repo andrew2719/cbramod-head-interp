@@ -1,0 +1,106 @@
+section,model,setting,value,source
+data,both EEG models,validation split: subjects,19 (S071-S089),results/cbramod/baseline/trial_manifest.csv
+data,both EEG models,validation split: trials,1734,results/cbramod/baseline/trial_manifest.csv
+data,both EEG models,validation split: trials per class,both_feet 433; both_fists 434; left_fist 435; right_fist 432,results/cbramod/baseline/trial_manifest.csv
+data,both EEG models,test split: subjects,20 (S090-S109),results_test/cbramod/baseline/trial_manifest.csv
+data,both EEG models,test split: trials,1803,results_test/cbramod/baseline/trial_manifest.csv
+data,both EEG models,test split: trials per class,both_feet 453; both_fists 450; left_fist 451; right_fist 449,results_test/cbramod/baseline/trial_manifest.csv
+data,both EEG models,training split: trials,6300,results/cbramod/run_config.json (shared.n_train_trials)
+data,both EEG models,training split: subjects,70 (S001-S070),"notebooks/labram/01_LaBraM_MI_finetune.ipynb (EXPECTED_DATA, the recorded LMDB)"
+data,both EEG models,dataset,"PhysioNet EEG Motor Movement/Imagery, 4-class motor imagery (official CBraMod preprocessing and split)",notebooks/03_CBraMod_MI_explorer_simple_seeds.ipynb
+data,both EEG models,classes (label 0-3),"left_fist, right_fist, both_fists, both_feet",notebooks/final_reproduction/final_engine.py (CLASS_NAMES)
+data,both EEG models,chance balanced accuracy,0.25 (4 classes),4 classes
+architecture,CBraMod,input,"[64, 4, 200]",results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,patches,256,results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,embedding_features,200,results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,layers,12,results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,heads_per_branch,[4],results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,head_dim,[25],results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,branch_features,[100],results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,embedding_output,"[64, 4, 200]",results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,CBraMod,logits,[4],results/cbramod/zero_ablation/checks.json (check architecture_64x4x200_256_patches_200_features_12_layers_4S_4T_heads_dim25_4_logits)
+architecture,LaBraM-Base,input,"[64, 4, 200]",results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,patch_embedding,"[256, 200]",results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,tokens,257,results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,features,200,results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,layers,12,results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,heads,[10],results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,head_dim,20,results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,ffn_hidden,800,results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,classifier_input,"[64, 4, 200]",results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,LaBraM-Base,logits,[4],results/labram/zero_ablation/checks.json (check architecture_64x4x200_257_tokens_200_features_12_layers_10_heads_dim20_ffn800_4_logits)
+architecture,CBraMod,attention,4 spatial heads (across the 64 electrodes of one second) + 4 temporal heads (across the 4 seconds of one electrode) per layer,results/cbramod/targets.csv; results/cbramod/activation_patching/README.md
+architecture,LaBraM-Base,attention,10 heads per block over all 257 tokens (256 patches + class token),results/labram/activation_patching/README.md
+architecture,CBraMod,ffn_hidden,800,upstream CBraMod models/cbramod.py default dim_feedforward=800 at commit b9e961003214326972c567eff390e75b0287e32a (not in this repository)
+architecture,LaBraM-Base,LaBraM-Base encoder arguments,"num_classes=0, use_abs_pos_emb=True, use_rel_pos_bias=False, qkv_bias=False, init_values=0.1, use_mean_pooling=False, drop_rate=0.0, attn_drop_rate=0.0, drop_path_rate=0.1",notebooks/labram/labram_model.py (BACKBONE_KWARGS)
+architecture,both EEG models,classifier,"CBraMod 'all_patch_reps' head on the [64, 4, 200] patch representations (dropout 0.1), the same for both models",notebooks/labram/01_LaBraM_MI_finetune.ipynb (CONFIG.model.classifier)
+fine-tuning,both EEG models,seed,3407,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,batch size,64,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,"learning rate, encoder",0.0001,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,weight decay (AdamW),0.05,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,gradient clipping (max norm),1.0,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,classifier dropout,0.1,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,label smoothing,0.1,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,cosine schedule minimum learning rate,1e-06,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,epochs,50,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,"learning rate, classifier and non-encoder parameters",0.001 * (BATCH_SIZE / 256) ** 0.5 = 0.0005,"notebooks/labram/01_LaBraM_MI_finetune.ipynb (settings cell: ""Training settings of our CBraMod run (official finetune_main.py / finetune_trainer.py defaults)"")"
+fine-tuning,both EEG models,optimizer / schedule / loss,AdamW; CosineAnnealingLR stepped per batch over all epochs; cross-entropy with label smoothing; FP32,notebooks/labram/01_LaBraM_MI_finetune.ipynb (training cell)
+fine-tuning,LaBraM-Base,LaBraM-Base encoder regularization,"drop_path 0.1, layer scale init 0.1 (BACKBONE_KWARGS)",notebooks/labram/labram_model.py
+fine-tuning,both EEG models,checkpoint selection,epoch with the highest validation kappa,notebooks/labram/01_LaBraM_MI_finetune.ipynb; upstream CBraMod finetune_trainer.py
+fine-tuning,CBraMod,selected checkpoint,epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth,results/cbramod/run_config.json (shared.checkpoint)
+fine-tuning,LaBraM-Base,selected checkpoint,epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth,results/labram/run_config.json (shared.checkpoint)
+fine-tuning,both EEG models,checkpoint file names,CBraMod's name carries its fine-tuning run's test-split metrics at the selected epoch (upstream trainer); LaBraM-Base's carries validation metrics; both were selected by validation kappa,results_test/README.md; upstream CBraMod finetune_trainer.py
+interventions,CBraMod,ablation / tracing targets,161,results/cbramod/targets.csv
+interventions,CBraMod,targets by family,layer_all_heads 12; layer_ffn 12; layer_heads_and_ffn 12; layer_spatial_heads 12; layer_temporal_heads 12; network_all_heads 1; network_ffn 1; network_heads_and_ffn 1; network_spatial_heads 1; network_temporal_heads 1; single_spatial_head 48; single_temporal_head 48,results/cbramod/targets.csv
+interventions,CBraMod,zero conditions,161 of 161 completed,results/comparison/condition_counts.csv
+interventions,CBraMod,mean conditions,161 of 161 completed,results/comparison/condition_counts.csv
+interventions,CBraMod,tracing conditions (alpha 3.0),174 of 174 completed,results/comparison/condition_counts.csv
+interventions,CBraMod,tracing conditions (alpha 5.0),174 of 174 completed,results/comparison/condition_counts.csv
+interventions,CBraMod,all conditions,670 of 670 completed,results/comparison/condition_counts.csv
+interventions,LaBraM-Base,ablation / tracing targets,159,results/labram/targets.csv
+interventions,LaBraM-Base,targets by family,layer_all_heads 12; layer_ffn 12; layer_heads_and_ffn 12; network_all_heads 1; network_ffn 1; network_heads_and_ffn 1; single_head 120,results/labram/targets.csv
+interventions,LaBraM-Base,zero conditions,159 of 159 completed,results/comparison/condition_counts.csv
+interventions,LaBraM-Base,mean conditions,159 of 159 completed,results/comparison/condition_counts.csv
+interventions,LaBraM-Base,tracing conditions (alpha 3.0),172 of 172 completed,results/comparison/condition_counts.csv
+interventions,LaBraM-Base,tracing conditions (alpha 5.0),172 of 172 completed,results/comparison/condition_counts.csv
+interventions,LaBraM-Base,all conditions,662 of 662 completed,results/comparison/condition_counts.csv
+interventions,LaBraM-Base,"head-group supplement (groups A = heads 1-5, B = heads 6-10)",26 targets,results/labram/head_group_supplement/targets.csv
+activation patching,CBraMod,validation: main_primary,4 directions x 161 targets = 644 rows; 1866 pairs (1810 with a matched same-class control),results/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,validation: residual,4 directions x 897 targets = 3588 rows; 360 pairs (339 with a matched same-class control),results/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,validation: selected_heads,4 directions x 216 targets = 864 rows; 694 pairs (660 with a matched same-class control),results/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,validation: main_exploratory,8 directions x 161 targets = 1288 rows; 3698 pairs (3547 with a matched same-class control),results/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,test: main_primary,4 directions x 161 targets = 644 rows; 2064 pairs (1974 with a matched same-class control),results_test/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,test: residual,4 directions x 897 targets = 3588 rows; 398 pairs (368 with a matched same-class control),results_test/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,test: selected_heads,4 directions x 216 targets = 864 rows; 768 pairs (720 with a matched same-class control),results_test/cbramod/activation_patching/coverage.csv
+activation patching,CBraMod,test: main_exploratory,8 directions x 161 targets = 1288 rows; 4062 pairs (3862 with a matched same-class control),results_test/cbramod/activation_patching/coverage.csv
+activation patching,LaBraM-Base,validation: main_primary,4 directions x 159 targets = 636 rows; 1866 pairs (1810 with a matched same-class control),results/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,validation: residual,4 directions x 897 targets = 3588 rows; 360 pairs (339 with a matched same-class control),results/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,validation: selected_heads,4 directions x 216 targets = 864 rows; 694 pairs (660 with a matched same-class control),results/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,validation: main_exploratory,8 directions x 159 targets = 1272 rows; 3698 pairs (3547 with a matched same-class control),results/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,test: main_primary,4 directions x 159 targets = 636 rows; 2064 pairs (1974 with a matched same-class control),results_test/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,test: residual,4 directions x 897 targets = 3588 rows; 398 pairs (368 with a matched same-class control),results_test/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,test: selected_heads,4 directions x 216 targets = 864 rows; 768 pairs (720 with a matched same-class control),results_test/labram/activation_patching/coverage.csv
+activation patching,LaBraM-Base,test: main_exploratory,8 directions x 159 targets = 1272 rows; 4062 pairs (3862 with a matched same-class control),results_test/labram/activation_patching/coverage.csv
+activation patching,both EEG models,pair rules,"same subject; primary directions: same recording run; both trials correctly classified by both models; class gap >= 1 logit in both models; identical pairs for both models; at most 30 pairs per subject and direction (main sweep), nested subsets of at most 5 (residual) and 10 (selected heads)",results/cbramod/activation_patching/pairs/selection_bias.csv (stages); activation_patching_plan.md
+activation patching,both EEG models,pair seed,7150,results/cbramod/activation_patching/pairs/pair_manifest.csv (seed)
+causal tracing,CBraMod,embedding sigma (SD of clean training patch embeddings),0.027807683316506807,results/cbramod/causal_tracing/noise/noise_config.json
+causal tracing,CBraMod,noise SD at alpha3,0.08342304994952042,results/cbramod/causal_tracing/noise/noise_config.json
+causal tracing,CBraMod,noise SD at alpha5,0.13903841658253402,results/cbramod/causal_tracing/noise/noise_config.json
+causal tracing,CBraMod,noise draws per trial / noise seed,3 / 7150,results/cbramod/causal_tracing/noise/noise_config.json
+causal tracing,CBraMod,corruption,"E -> E + alpha * sigma * epsilon at the output of model.backbone.patch_embedding (encoder input), FP32",results/cbramod/causal_tracing/noise/noise_config.json
+causal tracing,LaBraM-Base,embedding sigma (SD of clean training patch embeddings),0.09674364963184058,results/labram/causal_tracing/noise/noise_config.json
+causal tracing,LaBraM-Base,noise SD at alpha3,0.29023094889552176,results/labram/causal_tracing/noise/noise_config.json
+causal tracing,LaBraM-Base,noise SD at alpha5,0.4837182481592029,results/labram/causal_tracing/noise/noise_config.json
+causal tracing,LaBraM-Base,noise draws per trial / noise seed,3 / 7150,results/labram/causal_tracing/noise/noise_config.json
+causal tracing,LaBraM-Base,corruption,"E_noisy = E + alpha * sigma * epsilon at the output of model.backbone.patch_embed; epsilon [256, 200] standard normal float32",results/labram/causal_tracing/noise/noise_config.json
+statistics,both EEG models,ablation: confidence intervals,"95% paired subject bootstrap, 10,000 resamples, seed 3407",results/cbramod/zero_ablation/README.md
+statistics,both EEG models,causal tracing: confidence intervals,"95% paired subject bootstrap, 10,000 resamples, seed 3407",results/cbramod/causal_tracing/README.md
+statistics,both EEG models,activation patching: confidence intervals,"95% paired subject bootstrap, 10,000 resamples, seed 7150",results/cbramod/activation_patching/README.md
+statistics,both EEG models,ablation: test,exact two-sided sign-flip test over subjects on the subject-mean BA loss; Benjamini-Hochberg within the test family,results/cbramod/zero_ablation/README.md
+statistics,both EEG models,causal tracing: test,exact sign-flip test over subjects on the subject fixed-margin IE; BH within test family and alpha; controls not tested,results/cbramod/causal_tracing/README.md
+statistics,both EEG models,activation patching: test,"exact sign-flip test of the subject-mean adjusted transfer (logit) within each direction; BH per direction x test family; 4-direction aggregates and full-state residual rows not tested; selected-head p/q exploratory on validation (heads chosen on the same data), held-out on test",results/cbramod/activation_patching/README.md; results_test/cbramod/activation_patching/README.md
+statistics,both EEG models,test split,"protocol and 27 criteria of 8 findings committed before the test run; same checkpoints, code and settings",notebooks/test_split/README.md; results_test/validation_vs_test/findings.csv
+GPT-2 reference,GPT-2 small,model and task,"GPT-2 small (openai-community/gpt2), indirect object identification (IOI), 2 candidate names; chance 0.5",results/gpt2/README.md
+GPT-2 reference,GPT-2 small,prompt pairs,120,results/gpt2/README.md
+GPT-2 reference,GPT-2 small,confidence intervals,"95% bootstrap over prompt pairs, 1000 resamples, seed 0",results/gpt2/README.md
+GPT-2 reference,GPT-2 small,test,two-sided bootstrap sign test (p floored at 1 / resamples); BH-FDR q = 0.05 within each experiment (decision only),results/gpt2/README.md; notebooks/gpt2/01_gpt2_ioi_comparison.ipynb (sweep_ioi)

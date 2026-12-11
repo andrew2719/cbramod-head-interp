@@ -1,0 +1,5 @@
+model,split,n_subjects,n_trials,ba_pooled_frac,ba_subject_mean_frac,f1_weighted_pooled,kappa_pooled,checkpoint,sources
+CBraMod,validation,19,1734,0.582465749491756,0.5855195266344955,0.5817223917971691,0.4432949918029625,epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth,"{""main"": {""file"": ""results/comparison/baseline.csv"", ""key"": {""model"": ""CBraMod""}}}"
+CBraMod,test,20,1803,0.6306908786195515,0.6302794638935942,0.6308520155708135,0.5075124167941498,epoch32_acc_0.63069_kappa_0.50751_f1_0.63085.pth,"{""main"": {""file"": ""results_test/comparison/baseline.csv"", ""key"": {""model"": ""CBraMod""}}}"
+LaBraM-Base,validation,19,1734,0.5934741839882944,0.5970717968937609,0.5945783187315474,0.45791883615311135,epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth,"{""main"": {""file"": ""results/comparison/baseline.csv"", ""key"": {""model"": ""LaBraM-Base""}}}"
+LaBraM-Base,test,20,1803,0.6223332459629222,0.6223539026392286,0.6242658874227153,0.49640568970276344,epoch49_val_acc_0.59347_kappa_0.45792_f1_0.59458.pth,"{""main"": {""file"": ""results_test/comparison/baseline.csv"", ""key"": {""model"": ""LaBraM-Base""}}}"
