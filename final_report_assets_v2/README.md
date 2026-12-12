@@ -34,8 +34,8 @@ Tables 01, 06, 12 and 13 are not plotted.
 ## Figures
 
 These conventions hold in every figure:
-- **Splits.** Validation is drawn with open markers, white bars or dashed lines. Test is drawn with filled markers, filled bars or
-  solid lines.
+- **Splits.** Validation is drawn with light-tinted markers and bars (in the model colour) or dashed lines. Test is drawn with
+  solid markers and bars or solid lines.
 - **Confidence intervals.** Whiskers and bands are the exported 95% CIs:
   - EEG: paired subject bootstrap, 10,000 resamples.
   - GPT-2: bootstrap over the 120 prompt pairs, 1,000 resamples.
@@ -81,7 +81,7 @@ These conventions hold in every figure:
 - **(b) Flips.** Source-class flip rate (%), from `source_flip_rate`.
 - **(c) Residual stream.** One second of the residual stream (all 64 electrodes) is patched at each of 13 depths.
   - Depth 0 is the input of block 1; depth d is the state after d blocks.
-  - The first second (0–1 s) is drawn in the model colour with its CI band; the other three seconds are grey.
+  - The first second (0–1 s) is drawn in the model colour with its CI band; the other three seconds are lighter tints of it.
   - Uses the nested residual pair subset (360 validation / 398 test pairs).
   - Source: `table_07_residual_patching.csv`, rows `D{dd}-T{s}`.
 - **(d) Selected heads.** The three selected heads per model, on validation.
@@ -97,8 +97,8 @@ All patching panels show the equal-weight mean of the four primary directions. T
 
 - **(a) Zero ablation.** IOI accuracy (%) for: clean, all 144 heads ablated, the first MLP (layer 0) ablated, and all 12 MLPs
   ablated. Chance is 50%. Source: `table_09_gpt2_ablation.csv`.
-- **(b) Blocks.** Normalized transfer of each attention block and each MLP block, patched one layer at a time. Layers are
-  0-indexed. Source: `table_10_gpt2_patching.csv`, block rows.
+- **(b) Blocks.** Normalized transfer of each attention block (orange) and each MLP block (purple), patched one layer at a time.
+  Layers are 0-indexed. Source: `table_10_gpt2_patching.csv`, block rows.
 - **(c) Top-3 heads.** L5H5, L8H10 and L8H6: full output, pattern only and value only. Source:
   `table_11_gpt2_selected_heads.csv`.
 - **(d) Residual map.** The residual stream patched at one token position (14 positions) after d blocks (13 depths). Colour is
@@ -118,7 +118,7 @@ All patching panels show the equal-weight mean of the four primary directions. T
   - **Strongest head.** For the EEG models this is the head with the largest pooled raw transfer on validation in the main sweep.
     For GPT-2 it is the head with the largest transfer.
   - **EEG values.** Validation only. The tick label "LaBraM" is LaBraM-Base.
-  - **GPT-2.** Hatched, behind a dashed divider, and labelled as the IOI reference.
+  - **GPT-2.** In orange, behind a dashed divider, and labelled as the IOI reference.
   - **Not measured.** GPT-2 has no all-heads or all-MLPs patching run, so (c) and (d) mark it "not measured".
   - **Sources.** `table_05`, `table_10`.
 - **(e) Pattern share.** |pattern| / (|pattern| + |value|) for the selected heads (EEG validation, `table_08`) and the GPT-2 top 3
@@ -142,8 +142,12 @@ measure how much class information a component stores.
 
 - **Size and type.** 5.5 in wide, which is the single-column text width. Times-like serif type (Nimbus Roman, STIX for maths) at
   7–8 pt, with bold panel letters. PNG at 600 dpi, and vector PDF with embedded fonts and no Type 3 fonts.
-- **Model colours.** One colour per model in every figure: CBraMod `#5B7E9A`, LaBraM-Base `#6D8C62`, GPT-2 `#3D3D3D`.
-  - Secondary series are grey.
+- **Model colours.** One colour per model in every figure: CBraMod blue `#2166AC`, LaBraM-Base green `#1B9E77`, GPT-2 orange
+  `#D95F02`.
+  - The palette passes a chroma check (no colour reads as grey) and colour-blind separation checks (protan, deutan, tritan).
+  - Secondary series are lighter tints of the model colour: validation, the later seconds in Figure 3(c), the pattern and value
+    variants, the sum of separate effects in Figure 1(c). The one extra hue is the GPT-2 MLP line in Figure 4(b), purple
+    `#7570B3`.
   - Signed maps use a diverging RdBu colour map centred at 0, with symmetric limits that cover every value (no cell saturates).
 - **Reference lines.** Every signed axis has a solid zero line. Dashed lines mark 100% (full transfer or full recovery) and chance.
 - **Raw and adjusted transfer.** The donor-adjusted transfer has its own axis and marker shape (diamonds), separate from raw

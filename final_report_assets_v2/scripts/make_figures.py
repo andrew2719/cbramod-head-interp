@@ -9,12 +9,13 @@ maps and the GPT-2 residual map, the exports themselves. No value is recomputed;
 import numpy as np
 
 import style as S
-from style import (COL, EEG, GREY, LIGHT, NAME, SPLITS, T, WIDTH, apply_style, colorbar, derived, fit_y, heatmap, marker,
+from style import (COL, EEG, GREY, LIGHT, NAME, SPLITS, T, VAL_TINT, WIDTH, apply_style, colorbar, derived, fit_y, heatmap, marker, mix,
                    model_split_legend, panel_label, point, row, save, vdots, zero_line)
 
 apply_style()
 plt = S.plt
 from matplotlib.lines import Line2D                          # noqa: E402
+from matplotlib.legend_handler import HandlerTuple           # noqa: E402
 from matplotlib.patches import Patch                         # noqa: E402
 from matplotlib.ticker import MaxNLocator                    # noqa: E402
 
@@ -30,13 +31,6 @@ COMP4 = [('All\nheads', 'ALL-HEADS'), ('First\nFFN', 'L01-FFN'), ('All\nFFNs', '
 COMP3 = COMP4[:3]
 HEADS = {'cbramod': [f'{b}-H{k:02d}' for b in 'ST' for k in range(1, 5)], 'labram': [f'H{k:02d}' for k in range(1, 11)]}
 HEAD_TICKS = {'cbramod': ['S1', 'S2', 'S3', 'S4', 'T1', 'T2', 'T3', 'T4'], 'labram': [str(k) for k in range(1, 11)]}
-
-
-def mix(c, t):
-    """Blend a colour with white (t = 1: the colour)."""
-    import matplotlib.colors as mc
-    c = np.array(mc.to_rgb(c))
-    return tuple(1 - t * (1 - c))
 
 
 def nice(x):
@@ -106,7 +100,8 @@ def fig1c(sub):
         ax.set_ylim(lo - 0.06 * (hi - lo), hi + 0.08 * (hi - lo))
     axs[1].tick_params(axis='y', labelleft=False)
     axs[0].set_ylabel('BA loss (pp)')
-    axs[0].legend(handles=[Patch(facecolor=mix('#555555', 0.22), lw=0, label='sum of separate')], loc='upper left', handlelength=1.0)
+    axs[0].legend([tuple(Patch(facecolor=mix(COL[m], 0.22), lw=0) for m in EEG)], ['sum of separate'], loc='upper left',
+                  handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, handlelength=1.6)
     get = lambda meth, mm, sp: point('fig1', 'c', f'{meth} {mm} {sp} joint - sum', f, group_row(mm, sp, meth), 'joint_minus_sum',
                                      'joint_minus_sum_ci_low', 'joint_minus_sum_ci_high')
     v2 = vdots(axs[2], [('Zero', 'zero'), ('Mean', 'mean')], get)
@@ -194,7 +189,7 @@ def fig2c(sub):
                 for j, sp in enumerate(SPLITS):
                     v = trc('c', m, sp, a, t, 'recovery_fixed_pct')[0]
                     x = i + (2 * k + j - 1.5) * (w + gap)
-                    ax.bar(x, v, width=w, color=COL[m] if sp == 'test' else 'white', edgecolor=COL[m], lw=0.7, zorder=3)
+                    ax.bar(x, v, width=w, color=COL[m] if sp == 'test' else mix(COL[m], VAL_TINT), edgecolor=COL[m], lw=0.7, zorder=3)
                     vals.append(v)
                     pair.append((x, v))
                 pairs.append((ax, pair))
@@ -231,7 +226,8 @@ def fig2c(sub):
 
 def split_bar_legend(fig, y=1.0):
     hs = [Patch(facecolor=COL[m], edgecolor=COL[m], label=NAME[m]) for m in EEG]
-    hs += [Patch(facecolor='white', edgecolor='#555555', label='validation'), Patch(facecolor='#555555', edgecolor='#555555', label='test')]
+    hs += [Patch(facecolor=mix('#555555', VAL_TINT), edgecolor='#555555', label='validation'),
+           Patch(facecolor='#555555', edgecolor='#555555', label='test')]
     fig.legend(handles=hs, loc='lower center', bbox_to_anchor=(0.5, y), ncol=4, frameon=False, handlelength=1.2)
 
 
@@ -282,7 +278,7 @@ def fig3a(sub):
     axs[2].set_ylabel('Flip rate (%)')
 
 
-SECOND = {1: None, 2: '#B9B9B9', 3: '#CFCFCF', 4: '#E0E0E0'}
+SECOND = {2: 0.5, 3: 0.36, 4: 0.24}                         # tints of the model colour for 1-2, 2-3, 3-4 s
 
 
 def fig3c(sub):
@@ -297,11 +293,12 @@ def fig3c(sub):
                              'normalized_transfer_pooled', 'normalized_transfer_pooled_ci_low', 'normalized_transfer_pooled_ci_high', scale=100)
                        for d in depths]
                 v, lo, hi = (np.array([p[i] for p in pts]) for i in range(3))
-                c = COL[m] if s == 1 else SECOND[s]
+                c = COL[m] if s == 1 else mix(COL[m], SECOND[s])
                 if s == 1:
                     ax.fill_between(depths, lo, hi, color=COL[m], alpha=0.16 if sp == 'test' else 0.09, lw=0, zorder=2)
                 ax.plot(depths, v, color=c, lw=1.0 if s == 1 else 0.8, ls='-' if sp == 'test' else (0, (3, 1.6)), zorder=3 if s == 1 else 2)
-                ax.plot(depths, v, marker='o', ms=2.3, mec=c, mfc='white' if sp == 'validation' else c, mew=0.6, ls='none', zorder=4 if s == 1 else 2)
+                ax.plot(depths, v, marker='o', ms=2.3, mec=c, mfc=mix(c, VAL_TINT) if sp == 'validation' else c, mew=0.6, ls='none',
+                        zorder=4 if s == 1 else 2)
                 vals += list(v) + list(lo) + list(hi)
         zero_line(ax)
         ax.set_xticks(depths[::2])
@@ -309,7 +306,7 @@ def fig3c(sub):
         ax.set_xlabel('Residual depth (blocks applied)')
         ax.set_title(f'{NAME[m]}: one second patched')
         ax.text(12.2, 82 if m == 'cbramod' else 85, '0–1 s', ha='right', va='top', fontsize=6.5, color=COL[m])
-        ax.text(12.2, 12, '1–2, 2–3, 3–4 s', ha='right', va='bottom', fontsize=6.5, color='#888888')
+        ax.text(12.2, 12, '1–2, 2–3, 3–4 s', ha='right', va='bottom', fontsize=6.5, color=mix(COL[m], 0.6))
     axs[0].set_ylim(min(vals + [0]) - 3, 100)
     axs[0].set_ylabel('Transfer (%)')
 
@@ -347,8 +344,9 @@ def fig3d(sub, sp='validation'):
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
         ax.set_title(f'{NAME[m]} selected heads ({sp})')
     axs[0].set_ylabel('Transfer (%)')
-    hs = [Patch(facecolor=mix('#555555', t), edgecolor='#555555', lw=0.5, label=lab) for _, lab, t in VARIANTS]
-    axs[1].legend(handles=hs, loc='upper right', handlelength=1.1)
+    hs = [tuple(Patch(facecolor=mix(COL[m], t), edgecolor=COL[m], lw=0.5) for m in EEG) for _, _, t in VARIANTS]
+    axs[1].legend(hs, [lab for _, lab, _ in VARIANTS], loc='upper right', handler_map={tuple: HandlerTuple(ndivide=None, pad=0)},
+                  handlelength=1.8)
 
 
 def figure3():
@@ -379,7 +377,7 @@ def fig4a(sub):
              ('No\nMLPs', 'Zero ALL 12 FFNs')]
     for i, (lab, cond) in enumerate(items):
         v = point('fig4', 'a', cond, G9, dict(condition=cond), 'ioi_accuracy', scale=100)[0]
-        ax.bar(i, v, width=0.62, color=COL['gpt2'] if i == 0 else '#A8A8A8', zorder=3)
+        ax.bar(i, v, width=0.62, color=COL['gpt2'] if i == 0 else mix(COL['gpt2'], 0.45), zorder=3)
         ax.text(i, v + 1.5, f'{v:.1f}', ha='center', va='bottom', fontsize=6.5)
     ax.axhline(50, color=GREY, lw=0.6, ls=(0, (2, 2)), zorder=2)
     ax.text(2.5, 51, 'chance', ha='center', va='bottom', fontsize=6.5, color='#666666')
@@ -396,7 +394,7 @@ def fig4b(sub):
     ax = sub.subplots(1, 1)
     x = np.arange(12)
     vals = []
-    for kind, lab, mk, c in (('attn', 'attention', 'o', COL['gpt2']), ('ffn', 'MLP', 's', '#9C9C9C')):
+    for kind, lab, mk, c in (('attn', 'attention', 'o', COL['gpt2']), ('ffn', 'MLP', 's', S.MLP)):
         pts = [point('fig4', 'b', f'{kind}{l}', G10, dict(name=f'{kind}{l}'), 'normalized_transfer', 'ci_low', 'ci_high', scale=100) for l in x]
         v, lo, hi = (np.array([p[i] for p in pts]) for i in range(3))
         ax.fill_between(x, lo, hi, color=c, alpha=0.18, lw=0)
@@ -488,15 +486,14 @@ def axes_label(ax, letter):
 
 
 def cross_bars(ax, items, title):
-    """items: [(model, (v, lo, hi) or None)] in the order CBraMod, LaBraM-Base, GPT-2; GPT-2 (the IOI reference) hatched,
-    after a dashed divider. One scale (0-105 %) for all four panels."""
+    """items: [(model, (v, lo, hi) or None)] in the order CBraMod, LaBraM-Base, GPT-2; GPT-2 (the IOI reference) after a
+    dashed divider. One scale (0-105 %) for all four panels."""
     for i, (m, vv) in enumerate(items):
         if vv is None:
             ax.text(i, 3, 'not\nmeasured', ha='center', va='bottom', fontsize=6.2, color='#777777', linespacing=1.0)
             continue
         v, lo, hi = vv
-        kw = dict(color='white', edgecolor=COL['gpt2'], hatch='//////') if m == 'gpt2' else dict(color=COL[m], edgecolor=COL[m])
-        ax.bar(i, v, width=0.62, lw=0.7, zorder=3, **kw)
+        ax.bar(i, v, width=0.62, lw=0.7, zorder=3, color=COL[m], edgecolor=COL[m])
         ax.plot([i, i], [lo, hi], color='#222222', lw=0.7, zorder=4)
         ax.text(i, max(v, hi) + 2.5, f'{v:.1f}', ha='center', va='bottom', fontsize=6.4)
     ax.axvline(1.5, color='#777777', lw=0.5, ls=(0, (2, 2)))
@@ -560,9 +557,12 @@ def fig5_share(sub):
     ax.tick_params(axis='y', length=0)
     ax.set_xlabel('Pattern share of |pattern| + |value| transfer (%)')
     ax.set_title('Selected heads: pattern vs value', loc='left')
-    hs = [Patch(facecolor='#555555', edgecolor='#555555', label='pattern'), Patch(facecolor=mix('#555555', 0.22), edgecolor='#555555', label='value'),
-          Patch(facecolor='white', edgecolor='#555555', ls=(0, (2, 1.2)), label='negative')]
-    ax.legend(handles=hs, loc='lower right', bbox_to_anchor=(1.0, 1.0), ncol=3, handlelength=1.1, borderaxespad=0.1)
+    models = ('cbramod', 'labram', 'gpt2')
+    hs = [tuple(Patch(facecolor=COL[m], edgecolor=COL[m], lw=0.5) for m in models),
+          tuple(Patch(facecolor=mix(COL[m], 0.22), edgecolor=COL[m], lw=0.5) for m in models),
+          Patch(facecolor='white', edgecolor='#555555', lw=0.6, ls=(0, (2, 1.2)))]
+    ax.legend(hs, ['pattern', 'value', 'negative'], loc='lower right', bbox_to_anchor=(1.0, 1.0), ncol=3, borderaxespad=0.1,
+              handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, handlelength=2.0)
 
 
 def figure5():

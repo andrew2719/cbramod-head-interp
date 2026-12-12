@@ -23,7 +23,8 @@ T = 'final_report_assets/tables'                             # consolidated, val
 SPLITS = ('validation', 'test')
 EEG = ('cbramod', 'labram')
 NAME = {'cbramod': 'CBraMod', 'labram': 'LaBraM-Base', 'gpt2': 'GPT-2 small'}
-COL = {'cbramod': '#5B7E9A', 'labram': '#6D8C62', 'gpt2': '#3D3D3D'}      # as in the v1 figures
+COL = {'cbramod': '#2166AC', 'labram': '#1B9E77', 'gpt2': '#D95F02'}      # blue, green, orange: chroma >= 0.1, colour-blind safe
+MLP = '#7570B3'                                              # GPT-2 MLP blocks (Figure 4b), next to the orange attention line
 GREY = '#9A9A9A'
 LIGHT = '#E9E9E9'
 CMAP = 'RdBu_r'
@@ -97,10 +98,18 @@ def write_records():
 
 # ---- drawing helpers -------------------------------------------------------------------------------------------------
 SERIES = [(m, sp) for m in EEG for sp in SPLITS]
+VAL_TINT = 0.25                                              # validation: a light tint of the colour; test: the full colour
+
+
+def mix(c, t):
+    """Blend a colour with white (t = 1: the colour)."""
+    import matplotlib.colors as mc
+    c = np.array(mc.to_rgb(c))
+    return tuple(1 - t * (1 - c))
 
 
 def marker(m, sp, mk='o', ms=3.6):
-    return dict(marker=mk, ms=ms, mec=COL[m], mfc='white' if sp == 'validation' else COL[m], mew=0.85, ls='none', zorder=4)
+    return dict(marker=mk, ms=ms, mec=COL[m], mfc=mix(COL[m], VAL_TINT) if sp == 'validation' else COL[m], mew=0.85, ls='none', zorder=4)
 
 
 def vdots(ax, cats, get, series=SERIES, width=0.6, ms=3.6, mk='o'):
@@ -135,7 +144,7 @@ def fit_y(ax, vals, include=(0,), pad=0.08):
 def model_split_legend(fig, models=EEG, y=1.0, splits=True):
     hs = [Line2D([], [], marker='o', ms=4, color=COL[m], ls='none', label=NAME[m]) for m in models]
     if splits:
-        hs += [Line2D([], [], marker='o', ms=4, mec='#555555', mfc='white', mew=0.85, ls='none', label='validation'),
+        hs += [Line2D([], [], marker='o', ms=4, mec='#555555', mfc=mix('#555555', VAL_TINT), mew=0.85, ls='none', label='validation'),
                Line2D([], [], marker='o', ms=4, color='#555555', ls='none', label='test')]
     fig.legend(handles=hs, loc='lower center', bbox_to_anchor=(0.5, y), ncol=len(hs), frameon=False)
 
