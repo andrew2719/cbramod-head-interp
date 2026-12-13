@@ -16,6 +16,9 @@ python final_report_assets_v2/scripts/make_figures.py       # deterministic
 python final_report_assets_v2/scripts/validate_figures.py   # independent check; writes VALIDATION.md
 ```
 
+`scripts/paper_panels.py` writes shorter copies of four panels (same code and data) into `paper_latex/result_figures/` for the
+8-page paper; the figures and panels here are not changed by it.
+
 | path | contents |
 |---|---|
 | `figures/fig1_ablation` … `fig5_cross_model` (`.png`, `.pdf`) | the five figures, 5.5 in wide |
