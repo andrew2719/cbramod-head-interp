@@ -12,11 +12,9 @@
 \captionsetup[figure]{justification=centering,singlelinecheck=false}
 \captionsetup{justification=centering,singlelinecheck=false,font=small}
 \captionsetup[table]{position=bottom}
+\renewcommand{\arraystretch}{0.95}
 % Replace these three paths with Claude's PNG filenames. Missing images show placeholders.
-\newcommand{\draftdiagram}[3]{\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox[c][#2][c]{0.94\linewidth}{\centering\small\textbf{Methodology diagram placeholder}\\[2pt]#3}}}}
-% A methodology diagram with its caption beside it (#4: \caption{...}\label{...}).
-\newcommand{\sidediagram}[4]{\begin{minipage}[c]{0.62\linewidth}\centering\draftdiagram{#1}{#2}{#3}\end{minipage}\hfill
-\begin{minipage}[c]{0.35\linewidth}\captionsetup{justification=raggedright}#4\end{minipage}}
+\newcommand{\draftdiagram}[4][width=0.62\linewidth]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][#3][c]{0.94\linewidth}{\centering\small\textbf{Methodology diagram placeholder}\\[2pt]#4}}}}
 \title{Do EEG Transformers Have Circuits?\\
 Mechanistic Interpretability of CBraMod and LaBraM
 with a GPT-2 Reference}
@@ -164,11 +162,11 @@ subjects do not overlap between training, validation and test sets (Table~\ref{t
 
 \paragraph{Fine-tuning.}
 Both models are initialized from their published pretrained weights and fine-tuned with the
-same training data and classifier architecture. The classifier uses the flattened
-representations of all 256 EEG patches to predict four classes. Both models are trained for
-50 epochs with AdamW, batch size 64, weight decay 0.05 and learning rates of $10^{-4}$ for
+same training data and classifier architecture, which uses the flattened representations of all 256 EEG patches to predict
+four classes. They are trained for
+50 epochs with AdamW, batch size 64, weight decay 0.05 and learning rates $10^{-4}$ for
 the encoder and $5\times10^{-4}$ for the classifier, using a cosine learning rate schedule,
-cross-entropy loss with label smoothing of 0.1, and seed 3407. Checkpoints are selected by
+cross-entropy loss with label smoothing 0.1, and seed 3407. Checkpoints are selected by
 the highest validation Cohen's kappa: epoch 32 for CBraMod and epoch 49 for LaBraM.
 
 \paragraph{Experimental evaluation.}
@@ -181,21 +179,19 @@ nested subsets for the more detailed residual and selected-head experiments
 
 \begin{table}[!htbp]
 \centering\small
-\begin{minipage}[b]{0.44\linewidth}
+\begin{minipage}[t]{0.44\linewidth}
 \centering
-\begin{tabular}{@{}llrr@{}}\toprule
+\begin{tabular}[t]{@{}llrr@{}}\toprule
 Split & Subject IDs & Subjects & Trials\\\midrule
 Training & S001--S070 & 70 & 6,300\\
 Validation & S071--S089 & 19 & 1,734\\
 Test & S090--S109 & 20 & 1,803\\\midrule
 Total & & 109 & 9,837\\\bottomrule
 \end{tabular}
-\caption{Subject-wise dataset distribution used for both EEG models.}
-\label{tab:data_splits}
 \end{minipage}\hfill
-\begin{minipage}[b]{0.53\linewidth}
+\begin{minipage}[t]{0.53\linewidth}
 \centering
-\begin{tabular}{@{}lrr@{}}\toprule
+\begin{tabular}[t]{@{}lrr@{}}\toprule
 Experiment & Validation & Test\\\midrule
 Zero ablation (trials) & 1,734 & 1,803\\
 Mean ablation (trials) & 1,734 & 1,803\\
@@ -205,6 +201,12 @@ Primary-direction pairs & 1,866 & 2,064\\
 Residual patching (pairs) & 360 & 398\\
 Selected-head patching (pairs) & 694 & 768\\\bottomrule
 \end{tabular}
+\end{minipage}\par\vspace{-\parskip}
+\begin{minipage}[t]{0.44\linewidth}
+\caption{Subject-wise dataset distribution used for both EEG models.}
+\label{tab:data_splits}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.53\linewidth}
 \caption{Evaluation cohorts for the intervention experiments. Activation patching uses pairs
 rather than individual trials.}
 \label{tab:experiment_splits}
@@ -218,15 +220,25 @@ rather than individual trials.}
 
 \paragraph{Ablation.} We replace a selected output with zero or its position-specific training mean (Fig.~\ref{fig:ablation}). On all evaluation trials, we measure subject-averaged balanced accuracy (BA) loss, $100(BA_{\rm clean}-BA_{\rm ablated})$, in percentage points (pp).
 \begin{figure}[!htbp]
-\sidediagram{method_diagrams/ablation.png}{0.57in}{Zero and mean ablation.}{\caption{Zero and mean ablation. A selected
-activation is replaced with zero or its training-set mean, while the remaining computation proceeds normally.}\label{fig:ablation}}
+    \centering
+    \draftdiagram[trim=22 3 0 10,clip,scale=0.4871]{method_diagrams/ablation.png}{0.57in}
+    {Zero and mean ablation.}
+    \caption{Zero and mean ablation. A selected activation is
+    replaced with zero or its training-set mean, while the
+    remaining computation proceeds normally.}
+    \label{fig:ablation}
 \end{figure}
 
 
 \paragraph{Causal tracing.} We cache clean activations, add Gaussian noise to the patch representation, then restore selected clean outputs using the same noise realization (Fig.~\ref{fig:tracing}). We use three draws per trial at $3\sigma$ and $5\sigma$ ($\sigma$: training embedding SD). CBraMod is corrupted after its complete embedder, LaBraM before position embeddings and CLS insertion. For $m=z_y-z_r$ (true class minus strongest incorrect class in the clean run, with rival $r$ fixed), total effect $TE=m_{\rm clean}-m_{\rm noisy}$ and indirect effect $IE=m_{\rm restored}-m_{\rm noisy}$. Recovery is $100\overline{IE}/\overline{TE}$ using subject-averaged effects when $\overline{TE}\geq0.1$. We also measure BA gain. Restoring the entire clean embedding, or the residual state at one depth at a time, provides positive controls. Normalized recovery can be negative (restoring the clean activation makes the corrupted margin worse) or exceed 100\% (the restoration improves the measured margin beyond the average corruption effect).
 \begin{figure}[!htbp]
-\sidediagram{method_diagrams/causal_tracing.png}{0.78in}{Causal tracing.}{\caption{Causal tracing. A clean activation is
-restored into a corrupted execution of the same trial to measure its effect on recovery.}\label{fig:tracing}}
+    \centering
+    \draftdiagram[trim=12 1 0 2,clip,scale=0.4871]{method_diagrams/causal_tracing.png}{0.78in}
+    {Causal tracing.}
+    \caption{Causal tracing. A clean activation is restored
+    into a corrupted execution of the same trial to measure
+    its effect on recovery.}
+    \label{fig:tracing}
 \end{figure}
 
 \paragraph{Activation patching.}
@@ -236,9 +248,14 @@ the model computed for a trial of another class (e.g., right fist); if the outpu
 information. We measure this movement from 0\% (the output does not change) to 100\% (it fully matches the other trial). A control
 swap from a trial of the same class shows how much the output moves without any class change.
 \begin{figure}[!htbp]
-\sidediagram{method_diagrams/activation_patching.png}{0.66in}{Activation patching.}{\caption{Activation patching. A selected
-activation from a source trial is inserted into a base trial to measure transfer toward the source class. A same-class donor
-provides a replacement control.}\label{fig:patching}}
+    \centering
+    \draftdiagram[trim=26 1 0 2,clip,scale=0.4871]{method_diagrams/activation_patching.png}{0.66in}
+    {Activation patching.}
+    \caption{Activation patching. A selected activation from
+    a source trial is inserted into a base trial to measure
+    transfer toward the source class. A same-class donor
+    provides a replacement control.}
+    \label{fig:patching}
 \end{figure}
 
 More precisely, we copy a selected activation from a clean source trial into the run of a different-class base trial (Fig.~\ref{fig:patching}). For $m=z_s-z_b$ (source minus base class logit), the clean gap is $G=m_{\rm source}-m_{\rm base}$ and transfer is $\Delta=m_{\rm patched}-m_{\rm base}$. We report normalized transfer $100\sum\Delta/\sum G$ within directions, equally averaging the four primary directions, and the source-class flip rate. A matched donor of the base's class, subject and run provides a control; its transfer is subtracted before normalization over matched pairs. Normalized transfer is a descriptive effect size: values near 100\% mean that the patched activation reproduces most of the
@@ -269,7 +286,7 @@ model-contrast confidence intervals. GPT-2 uses 1{,}000 pair bootstrap resamples
 We first compare clean decoding performance (Table~\ref{tab:baseline}): the pooled balanced accuracies (BA) of the two
 models differ by about one percentage point on validation and test, both are above the four-class chance level of 25\%, and
 their weighted F1 scores and Cohen's kappa values are also similar. The ablation comparisons below use subject-averaged BA
-losses, so that each subject contributes equally to the estimated effect.
+losses, so that each subject contributes equally.
 
 \paragraph{Network-wide ablation.}
 Replacing all FFN outputs causes a larger BA loss than replacing all
@@ -282,9 +299,9 @@ collective attention ablation than CBraMod.
 
 \begin{table}[!htbp]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{minipage}[b]{0.41\linewidth}
+\begin{minipage}[t]{0.41\linewidth}
 \centering
-\begin{tabular}{@{}lrrrr@{}}\toprule
+\begin{tabular}[t]{@{}lrrrr@{}}\toprule
  & \multicolumn{2}{c}{CBraMod} & \multicolumn{2}{c}{LaBraM-Base}\\
 Metric & V & T & V & T\\\midrule
 Pooled BA & 58.25 & 63.07 & 59.35 & 62.23\\
@@ -292,13 +309,10 @@ Subject BA & 58.55 & 63.03 & 59.71 & 62.24\\
 F1 & 58.17 & 63.09 & 59.46 & 62.43\\
 $\kappa$ & 0.443 & 0.508 & 0.458 & 0.496\\\bottomrule
 \end{tabular}
-\caption{Baseline decoding performance of both EEG models on validation (V) and test (T) sets. Balanced accuracy (BA) and
-weighted F1 in \%; $\kappa$: Cohen's kappa.}
-\label{tab:baseline}
 \end{minipage}\hfill
-\begin{minipage}[b]{0.57\linewidth}
+\begin{minipage}[t]{0.57\linewidth}
 \centering
-\begin{tabular}{@{}llrrrr@{}}\toprule
+\begin{tabular}[t]{@{}llrrrr@{}}\toprule
  & & \multicolumn{2}{c}{CBraMod} & \multicolumn{2}{c}{LaBraM}\\
 Method & Target & V & T & V & T\\\midrule
 Zero & All heads & $4.34^{*}$ & $3.30^{*}$ & $13.38^{*}$ & $13.92^{*}$\\
@@ -312,6 +326,13 @@ Mean & All heads & $3.99^{*}$ & $3.00^{*}$ & $16.96^{*}$ & $17.33^{*}$\\
  & Heads + FFNs & $25.94^{*}$ & $28.76^{*}$ & $34.07^{*}$ & $36.99^{*}$\\
 \bottomrule
 \end{tabular}
+\end{minipage}\par\vspace{-\parskip}
+\begin{minipage}[t]{0.41\linewidth}
+\caption{Baseline decoding performance of both EEG models on validation (V) and test (T) sets. Balanced accuracy (BA) and
+weighted F1 in \%; $\kappa$: Cohen's kappa.}
+\label{tab:baseline}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.57\linewidth}
 \caption{Subject-averaged balanced accuracy loss (pp) under zero and mean ablation. Asterisks indicate statistically
 significant effects ($q<0.05$). V: validation; T: test.}
 \label{tab:components}
@@ -322,7 +343,7 @@ significant effects ($q<0.05$). V: validation; T: test.}
 CBraMod shows a particularly large effect when only its first FFN is ablated: on test, zero and mean ablation reduce BA by
 9.22 pp (95\% CI [7.29, 11.32]) and 19.33 pp ([15.08, 24.08]), respectively, and both effects survive BH correction
 ($q<0.001$). For LaBraM, the corresponding losses are $-0.23$ and $-1.56$ pp ($q=0.837$ and $0.141$); these slight improvements
-do not survive correction. These results motivate testing the first FFN with restoration and donor-based interventions as well.
+do not survive correction. These results motivate testing the first FFN with restoration and donor-based interventions.
 
 \paragraph{Individual and collective attention heads.}
 Figure~\ref{fig:head_ablation} shows the held-out single-head ablation results. Individual effects are small relative to the
@@ -331,7 +352,7 @@ does not imply that individual heads have no effect or that attention is unneces
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{result_figures/fig1b_single_heads_test.png}
+\includegraphics[width=0.96\linewidth]{result_figures/fig1b_single_heads_test.png}
 \caption{Individual-head zero and mean ablation on the test
 set, measured by balanced accuracy loss (pp).}
 \label{fig:head_ablation}
@@ -362,7 +383,7 @@ All heads & $-265.4$ & $-245.4$ & 31.3 & 37.4\\
 First FFN & 100.0 & 95.8 & 15.5 & 9.8\\
 All FFNs & 102.9 & 103.1 & 95.8 & 92.1\\
 \bottomrule
-\end{tabular}\hspace{1.5em}%
+\end{tabular}\hspace{2em}%
 \begin{tabular}[t]{@{}lrrrr@{}}\toprule
  & \multicolumn{4}{c}{Noise $5\sigma$}\\\cmidrule(l){2-5}
  & \multicolumn{2}{c}{CBraMod} & \multicolumn{2}{c}{LaBraM}\\
@@ -397,32 +418,26 @@ We next test whether a component can move a correctly classified base trial's ma
 Table~\ref{tab:patch} summarizes the four primary directions on 1,866
 validation pairs and 2,064 test pairs. Patching the first FFN transfers 96.9\% of the measured clean gap in CBraMod on test, but
 only 5.9\% in LaBraM; the paired model contrast (CBraMod minus LaBraM) is 91.0 percentage points (95\% CI [89.5, 92.2]). The
-source-class flip rates are 93.2\% and 3.9\%, respectively. These results agree with the large first-FFN ablation and restoration
-effects in CBraMod.
+source-class flip rates are 93.2\% and 3.9\%, respectively. This agrees with CBraMod's large first-FFN ablation and restoration effects.
 
 \begin{table}[!htbp]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}[t]{@{}lrrrr@{}}\toprule
- & \multicolumn{2}{c}{CBraMod} & \multicolumn{2}{c}{LaBraM}\\
-Raw transfer & V & T & V & T\\\midrule
-All heads & 12.0 & 10.7 & 59.9 & 62.2\\
-First FFN & 96.7 & 96.9 & 6.7 & 5.9\\
-All FFNs & 99.9 & 99.9 & 87.6 & 89.2\\
-Heads + FFNs & 99.9 & 99.9 & 99.1 & 99.1\\
-Strongest positive head & 2.0 & 1.6 & 8.6 & 7.8\\
-\bottomrule
-\end{tabular}\hspace{1.5em}%
-\begin{tabular}[t]{@{}lrrrr@{}}\toprule
- & \multicolumn{2}{c}{CBraMod} & \multicolumn{2}{c}{LaBraM}\\
-Adjusted transfer & V & T & V & T\\\midrule
-All heads & $-9.0$ & $-9.7$ & 45.5 & 48.3\\
-First FFN & 98.7 & 98.4 & 6.8 & 6.6\\
-All FFNs & 100.2 & 100.1 & 87.1 & 89.8\\
+\centering\footnotesize
+\begin{tabular}{@{}llrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{CBraMod} & \multicolumn{2}{c}{LaBraM}\\
+Metric & Target & V & T & V & T\\\midrule
+Raw transfer & All heads & 12.0 & 10.7 & 59.9 & 62.2\\
+ & First FFN & 96.7 & 96.9 & 6.7 & 5.9\\
+ & All FFNs & 99.9 & 99.9 & 87.6 & 89.2\\
+ & Heads + FFNs & 99.9 & 99.9 & 99.1 & 99.1\\
+ & Strongest positive head & 2.0 & 1.6 & 8.6 & 7.8\\
 \midrule
-Source flips & & & & \\
-All heads & 4.3 & 3.7 & 50.1 & 55.4\\
-First FFN & 91.7 & 93.2 & 4.1 & 3.9\\
-All FFNs & 98.0 & 99.4 & 82.7 & 87.5\\
+Adjusted transfer & All heads & $-9.0$ & $-9.7$ & 45.5 & 48.3\\
+ & First FFN & 98.7 & 98.4 & 6.8 & 6.6\\
+ & All FFNs & 100.2 & 100.1 & 87.1 & 89.8\\
+\midrule
+Source flips & All heads & 4.3 & 3.7 & 50.1 & 55.4\\
+ & First FFN & 91.7 & 93.2 & 4.1 & 3.9\\
+ & All FFNs & 98.0 & 99.4 & 82.7 & 87.5\\
 \bottomrule
 \end{tabular}
 \caption{Raw and control-adjusted normalized transfer and source-class flip rates (\%), averaged equally across the four
@@ -430,10 +445,10 @@ primary patching directions. V: validation; T: test.}
 \label{tab:patch}
 \end{table}
 
-LaBraM's collective attention transfer is substantially larger than CBraMod's (62.2\% versus 10.7\% on test), and the
+LaBraM's collective attention transfer is much larger than CBraMod's (62.2\% versus 10.7\% on test), and the
 same-class control is important for interpreting these results. Among matched test pairs, CBraMod's all-head raw transfer is
-10.6\%, while a same-class donor produces 20.4\%, giving an adjusted transfer of $-9.7\%$; LaBraM's matched raw transfer is
-61.8\%, compared with 13.6\% for the control, giving an adjusted transfer of 48.3\%. The paired adjusted model contrast (LaBraM
+10.6\%, while a same-class donor gives 20.4\%, giving an adjusted transfer of $-9.7\%$; LaBraM's matched raw transfer is
+61.8\%, against 13.6\% for the control, giving an adjusted transfer of 48.3\%. The paired adjusted model contrast (LaBraM
 minus CBraMod) is 58.0 percentage points (95\% CI [53.4, 62.3]). The negative CBraMod adjusted estimate means that the control
 moves the measured margin further toward the source than the different-class donor on the matched pairs.
 
@@ -451,7 +466,7 @@ sensitivity to a representation position, not the physiological origin of the si
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{result_figures/fig3c_temporal_residual.png}
+\includegraphics[width=0.96\linewidth]{result_figures/fig3c_temporal_residual.png}
 \caption{Temporal residual patching across 13 depths for
 CBraMod and LaBraM on validation and test sets.}
 \label{fig:temporal_residual}
@@ -459,18 +474,24 @@ CBraMod and LaBraM on validation and test sets.}
 
 \paragraph{Attention patterns and values.}
 We compare full-head, pattern-only and value-only patching for the three validation-selected heads in each EEG model, keeping
-the selection fixed on test. For all six heads, the value-only transfer is close to the full-head effect, while the pattern-only
+the selection fixed on test. For all six heads, value-only transfer is close to the full-head effect, while the pattern-only
 effect is small. For example, on the nested test subset LaBraM L05-H10 transfers 7.84\% with the full output, 7.41\% with source
 values and $-0.08\%$ with the source attention pattern; the corresponding CBraMod L01-T-H03 effects are 1.45\%, 1.44\% and
-0.03\%. These interventions describe the selected heads rather than all heads, and pattern-only and value-only effects are not
+0.03\%. These interventions describe the selected heads, not all heads, and pattern-only and value-only effects are not
 assumed to add to the full-head effect.
 
 \subsection{GPT-2 reference experiments}
 \label{sec:gpt2_results}
 
-We use the GPT-2 IOI task as a reference with a previously studied circuit~\citep{wang2023ioi}. The task, readout and
-selected prompt pairs differ from the EEG setting, so these measurements provide a reference for the types of effects our
+We use GPT-2 on IOI as a reference with a previously studied circuit~\citep{wang2023ioi}. The task, readout and
+selected prompt pairs differ from the EEG setting, so these measurements show the types of effects our
 interventions can reveal rather than a controlled comparison between modalities.
+\paragraph{Ablation and layerwise transfer.}
+The selected prompts have 100\% clean two-name accuracy by construction. All-head zero ablation reduces accuracy to chance,
+while zeroing all MLPs or only the first MLP yields 41.25\% and 15.83\%, respectively (Table~\ref{tab:gpt2}). With all heads
+zeroed, the paired prompts have the same final-token representation and cannot be distinguished by their two-name readout. The
+first MLP patch transfers 92.1\% of the clean gap, flipping the candidate prediction on 99.2\% of pairs; attention block 8
+transfers 55.9\%, with a 74.2\% flip rate (Figure~\ref{fig:gpt2_detail}, left).
 
 \begin{table}[!htbp]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
@@ -498,13 +519,6 @@ indices are zero-based.}
 \label{tab:gpt2}
 \end{table}
 
-\paragraph{Ablation and layerwise transfer.}
-The selected prompts have 100\% clean two-name accuracy by construction. All-head zero ablation reduces accuracy to chance,
-while zeroing all MLPs or only the first MLP yields 41.25\% and 15.83\%, respectively (Table~\ref{tab:gpt2}). With all heads
-zeroed, the paired prompts have the same final-token representation and cannot be distinguished by their two-name readout. The
-first MLP patch transfers 92.1\% of the clean gap, flipping the candidate prediction on 99.2\% of pairs; attention block 8
-transfers 55.9\%, with a 74.2\% flip rate (Figure~\ref{fig:gpt2_detail}, left).
-
 \paragraph{Individual-head effects.}
 The largest positive single-head transfer is 33.4\% for L5H5 (95\% CI [31.7, 35.3]); L10H7 has a larger absolute effect in
 the opposite direction ($-43.0\%$). For L5H5, pattern-only transfer (33.41\%) is close to full transfer (33.43\%), while
@@ -515,11 +529,11 @@ from the changed name position toward the final token at later depths.
 
 \begin{figure}[!htbp]
 \centering
-\begin{minipage}[c]{0.537\linewidth}
+\begin{minipage}[c]{0.516\linewidth}
     \centering
     \includegraphics[width=\linewidth]{result_figures/fig4b_blocks.png}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.446\linewidth}
+\begin{minipage}[c]{0.428\linewidth}
     \centering
     \includegraphics[width=\linewidth]{result_figures/fig4c_top3_heads.png}
 \end{minipage}
@@ -536,7 +550,7 @@ does not establish that either EEG model lacks a circuit.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{result_figures/fig5ad_transfer.png}
+\includegraphics[width=0.96\linewidth]{result_figures/fig5ad_transfer.png}
 \caption{Normalized activation transfer across CBraMod,
 LaBraM (validation) and the GPT-2 IOI reference.}
 \label{fig:cross_model}
