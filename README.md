@@ -7,10 +7,16 @@ Zero ablation, mean ablation, causal tracing and activation patching of the fine
 reports are in [`results/`](results/README.md); side-by-side tables of both models are in [`results/comparison/`](results/comparison/README.md).
 The complete suite was then repeated once, unchanged, on the held-out test split: [Held-out test run](#held-out-test-run).
 
+**Paper:** the write-up of the study (NeurIPS format) is [`paper_latex/main.pdf`](paper_latex/main.pdf); its LaTeX source,
+bibliography and figures are in [`paper_latex/`](paper_latex/) (rebuild with `latexmk -pdf main.tex` there). The result figures
+are drawn by the scripts in [`final_report_assets_v2/`](final_report_assets_v2/README.md), from the consolidated tables in
+[`final_report_assets/`](final_report_assets/README.md) and the result exports.
+
 **Website** (GitHub Pages, from the repository root): the front page is an **animated one-page summary poster**
 ([`index.html`](index.html); its numbers are `poster/data.js`, generated from `results/` and `results_test/` by
 [`poster/build_data.py`](poster/build_data.py)). It links to the **project page** ([`project/index.html`](project/index.html), a web
-poster with figures in `project/images/`) and to the **interactive research explorer** ([`explorer/index.html`](explorer/index.html),
+poster with figures in `project/images/`), to the **paper** (the PDF above, on GitHub) and to the **interactive research explorer**
+([`explorer/index.html`](explorer/index.html),
 code in [`explorer/`](explorer/README.md)). Old addresses keep working: explorer routes at the root (`#/zero`, ...) are forwarded to
 `explorer/index.html`, and the project page's section links from when it was the front page (`#findings`, ...) to
 `project/index.html`. The explorer is a five-page illustrated website, plus a GPT-2
